@@ -34,7 +34,11 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .unit{display:block;user-select:none;-webkit-user-select:none;touch-action:none}
 .unit.nav{width:205px}.unit.adf{width:190px}.unit.ecp{width:330px}.unit.crs{width:150px}
 .mid{display:flex;justify-content:center}
-#ehsi{width:100%;max-width:440px;display:block}
+#ehsiWrap{width:440px;max-width:100%;aspect-ratio:400/380}
+#ehsi{width:100%;display:block;cursor:zoom-in}
+#ehsi.big{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,94vw,calc(94vh*400/380));cursor:default;filter:drop-shadow(0 12px 32px rgba(0,0,0,.45))}
+#ehsiBack{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.35);cursor:zoom-out}
+#ehsiBack[hidden]{display:none}
 .readout{font-family:'B612 Mono',monospace;font-size:11px;color:var(--dim);line-height:1.6;min-height:70px;background:var(--panel);border-radius:9px;padding:8px 10px}
 .readout b{color:var(--txt);font-weight:400}
 .right{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -91,7 +95,8 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
 <div class="wrap">
  <div class="cockpit">
   <div class="glare" id="glare"></div>
-  <div class="mid"><div class="u"><div class="ul">EHSI <button class="i" data-info="ehsi" aria-label="Explain the EHSI">i</button></div><svg id="ehsi" viewBox="0 0 400 380"></svg></div></div>
+  <div class="mid"><div class="u"><div class="ul">EHSI <button class="i" data-info="ehsi" aria-label="Explain the EHSI">i</button></div><div id="ehsiWrap"><svg id="ehsi" viewBox="0 0 400 380" aria-label="EHSI, tap to enlarge"></svg></div></div></div>
+  <div id="ehsiBack" hidden></div>
   <div class="pedestal" id="pedestal"></div>
  </div>
  <div class="right">
@@ -706,11 +711,24 @@ function renderMap(){
     g += `<text x="${x+14}" y="${y-10}" fill="${col}" font-size="12" font-family="B612 Mono">${st.ident} ${lab}${st.type === 'ILS' ? ' RWY ' + String(Math.round(st.crs/10)%36||36).padStart(2,'0') : ''}</text></g>`;
     s += g;
   }
-  /* position game: guesses, and the answer once revealed */
-  GM.guesses.forEach((p, k) => { const [gx,gy] = toS(p), last = k === GM.guesses.length - 1, col = GM.found && last ? C_G : C_R;
-    s += `<g stroke="${col}" stroke-width="2.5"><line x1="${gx-7}" y1="${gy-7}" x2="${gx+7}" y2="${gy+7}"/><line x1="${gx-7}" y1="${gy+7}" x2="${gx+7}" y2="${gy-7}"/></g>`;
-    if(!GM.hidden && last){ const [ax2,ay2] = toS(S.ac); s += `<line x1="${gx}" y1="${gy}" x2="${ax2}" y2="${ay2}" stroke="${col}" stroke-dasharray="5 4"/>`; } });
-  if(GM.hidden){ s += `<text x="12" y="22" fill="${C_A}" font-size="13" font-family="B612 Mono">Aircraft hidden: click where you think it is</text>`; map.innerHTML = s; return; }
+  /* position game: hexagon layer */
+  if(GM.hexNM){
+    const R = GM.hexNM / Math.sqrt(3), tl2 = toW(0,0), br2 = toW(VW,VH), ans = hexKey(hexOf(S.ac));
+    const cs = [hexOf(tl2), hexOf(br2), hexOf({x:tl2.x, y:br2.y}), hexOf({x:br2.x, y:tl2.y})];
+    const q0 = Math.min(...cs.map(c=>c.q)), q1 = Math.max(...cs.map(c=>c.q)), r0 = Math.min(...cs.map(c=>c.r)) - 1, r1 = Math.max(...cs.map(c=>c.r)) + 1, sp = r1 - r0;
+    let hx = '';
+    for(let r = r0; r <= r1; r++) for(let q = q0 - sp; q <= q1 + sp; q++){
+      const c = hexCenter(q, r); if(c.x < tl2.x - GM.hexNM || c.x > br2.x + GM.hexNM || c.y > tl2.y + GM.hexNM || c.y < br2.y - GM.hexNM) continue;
+      const k = q + ',' + r, pts = Array.from({length:6}, (_, i) => { const a = (60*i - 30)*D2R; return toS({x:c.x + R*Math.cos(a), y:c.y + R*Math.sin(a)}).join(','); }).join(' ');
+      let fill = 'none', fo = 0, st = C_A, so = .4, sw = 1;
+      if(GM.picks.includes(k)){ fill = C_R; fo = .22; st = C_R; so = .8; sw = 1.5; }
+      if(!GM.hidden && k === ans){ fill = C_G; fo = .3; st = C_G; so = 1; sw = 2.5; }
+      if(GM.hidden && k === GM.hover){ fill = C_A; fo = .25; so = .9; sw = 2; }
+      hx += `<polygon points="${pts}" fill="${fill}" fill-opacity="${fo}" stroke="${st}" stroke-opacity="${so}" stroke-width="${sw}"/>`;
+    }
+    s += `<g pointer-events="none">${hx}</g>`;
+  }
+  if(GM.hidden){ s += `<text x="12" y="22" fill="${C_A}" font-size="13" font-family="B612 Mono">Aircraft hidden in one of the ${GM.hexNM} NM hexagons: click it</text>`; map.innerHTML = s; return; }
   /* aircraft */
   const [ax,ay] = toS(S.ac), u = unit(S.ac.hdg);
   s += `<g transform="translate(${ax} ${ay}) rotate(${S.ac.hdg})" data-ac="1" style="cursor:move">
@@ -735,6 +753,7 @@ map.addEventListener('pointerdown', e => {
   map.setPointerCapture(e.pointerId); render();
 });
 map.addEventListener('pointermove', e => {
+  if(!drag && GM.hidden){ const r = map.getBoundingClientRect(), k = hexKey(hexOf(toW(e.clientX - r.left, e.clientY - r.top))); if(k !== GM.hover){ GM.hover = k; renderMap(); } return; }
   if(!drag) return;
   const r = map.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, w = toW(sx, sy);
   if(drag.k === 'pan'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 5) drag.moved = true; S.cam.x = drag.cx - (sx - drag.sx)/S.cam.s; S.cam.y = drag.cy + (sy - drag.sy)/S.cam.s; }
@@ -793,7 +812,7 @@ const INFO = {
    <li>ADI/HSI DIM, DH and TEST are drawn but not simulated.</li></ul><div class="ref">FCOM DSC.34.4.2.8</div>`],
  crs:['CRS 1 – HDG panel', `<ul><li><b>CRS 1:</b> course on the captain's EHSI (yellow pointer).</li><li><b>HDG:</b> heading bug on both EHSIs (blue).</li>
    <li>One click = 1°, double click = 10°, hold to run.</li></ul><div class="ref">FCOM DSC.34.4.2.5</div>`],
- ehsi:['EHSI', `<ul><li><b>Top left:</b> CRS (yellow). <b>Top right:</b> NAV source (VOR1 or ILS1) and DME distance; amber H = DME HOLD.</li>
+ ehsi:['EHSI', `<ul><li><b>Tap the EHSI</b> to enlarge it; tap anywhere outside to bring it back.</li><li><b>Top left:</b> CRS (yellow). <b>Top right:</b> NAV source (VOR1 or ILS1) and DME distance; amber H = DME HOLD.</li>
    <li><b>Course pointer and bar</b> (yellow): deviation, 2 dots each side. <b>TO/FROM</b> (magenta): VOR only.</li>
    <li><b>Glideslope</b> (right, green G): only when an ILS frequency is selected.</li>
    <li><b>Blue pointer</b> (circle) = BRG 1, <b>green pointer</b> (diamond, double line) = BRG 2. Sources listed bottom left.</li>
@@ -807,7 +826,7 @@ const INFO = {
    <li>GS protected volume (FCOM): 10 NM, ±8°, 45–175 % of the glide angle. Outside it a warning is given.</li>
    <li>Treating "no station received" like a failed receiver on the EHSI is an assumption.</li>
    <li>HLD: the knob then tunes the upper window directly (the FCOM doesn't say which window).</li></ul>`],
- game:['Where am I?', `<p>The aircraft is hidden somewhere on the visible map. Read the EHSI (bearing pointers, VOR radial with the CRS knob and TO/FROM, DME, localizer) and click where you think it is. Within 2 NM counts as found; otherwise you are told how far off you are, and you can try again.</p>
+ game:['Where am I?', `<p>The aircraft is hidden in one of the hexagons drawn over the visible map. Their size follows the zoom (5 NM at the default zoom). Read the EHSI (bearing pointers, VOR radial with the CRS knob and TO/FROM, DME, localizer) and click the hexagon it is in. A wrong pick turns red and tells you how far the aircraft is from its centre, or that it is in the next hexagon.</p>
    <ul><li><b>Easy:</b> the aircraft is placed where at least two of the aids you have tuned give a fix.</li>
    <li><b>Medium:</b> your frequencies are scrambled: read the map, dial the nearby beacons yourself.</li>
    <li><b>Hard:</b> as Medium, and the beacons move to new places each round.</li></ul>
@@ -832,7 +851,15 @@ let toastT = 0;
 function toast(msg){ const el = $('toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 6000); }
 
 /* ---------------- position game ---------------- */
-const GM = {level:'easy', hidden:false, guesses:[], found:false, msg:'', cls:''};
+const GM = {level:'easy', hidden:false, picks:[], found:false, msg:'', cls:'', hexNM:0, hover:null};
+/* pointy-top hexagon grid in NM, anchored at the map origin; hexNM = width across flats */
+function hexOf(p){ const R = GM.hexNM / Math.sqrt(3), x = (Math.sqrt(3)/3*p.x - p.y/3)/R, z = (2/3*p.y)/R, y = -x - z;
+  let rx = Math.round(x), ry = Math.round(y), rz = Math.round(z); const dx = Math.abs(rx - x), dy = Math.abs(ry - y), dz = Math.abs(rz - z);
+  if(dx > dy && dx > dz) rx = -ry - rz; else if(dy <= dz) rz = -rx - ry; return {q:rx, r:rz}; }
+function hexCenter(q, r){ const R = GM.hexNM / Math.sqrt(3); return {x: R*Math.sqrt(3)*(q + r/2), y: R*1.5*r}; }
+const hexKey = h => h.q + ',' + h.r;
+const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.q + a.r - b.q - b.r) + Math.abs(a.r - b.r))/2;
+function pickHexSize(){ const raw = 45 / S.cam.s, nice = [1,2,3,5,10,15,20,25,50]; return nice.reduce((b, v) => Math.abs(v - raw) < Math.abs(b - raw) ? v : b, nice[0]); }
 S.gstats = S.gstats || {rounds:0, found:0, first:[]};
 function fixElements(p, onlyTuned){
   const ac = {x:p.x, y:p.y, alt:S.ac.alt};
@@ -875,19 +902,23 @@ function gameNew(){
   if(lv !== 'easy') scrambleRadios();
   S.ac.x = pos.x; S.ac.y = pos.y; S.ac.hdg = Math.floor(Math.random()*360); S.hdgBug = S.ac.hdg; S.rate = 0; syncTop();
   T.dmeRate = null; T.ev = new Set();
-  GM.hidden = true; GM.guesses = []; GM.found = false;
-  GM.msg = lv === 'easy' ? 'Hidden. Your tuned aids reach it: read the EHSI and click the map.' : 'Hidden. Your frequencies are scrambled: dial the nearby beacons, read the EHSI, then click the map.';
+  GM.hidden = true; GM.picks = []; GM.found = false; GM.hexNM = pickHexSize(); GM.hover = null;
+  GM.msg = (lv === 'easy' ? 'Hidden. Your tuned aids reach it.' : 'Hidden. Your frequencies are scrambled: dial the nearby beacons first.') + ` Read the EHSI and click the right ${GM.hexNM} NM hexagon.`;
   GM.cls = ''; S.gstats.rounds++; save(); buildSide(); render();
 }
 function gameGuess(w){
   if(!GM.hidden) return;
-  const d = dist(w, S.ac); GM.guesses.push(w);
-  if(GM.guesses.length === 1) S.gstats.first.push(+d.toFixed(1));
-  if(d <= 2){ GM.found = true; GM.hidden = false; S.gstats.found++; GM.msg = `Found it! You were ${d.toFixed(1)} NM from the aircraft` + (GM.guesses.length > 1 ? ` (${GM.guesses.length} tries).` : '.'); GM.cls = 'ok'; }
-  else { GM.msg = `Not there: ${d.toFixed(1)} NM from the aircraft. Try again.`; GM.cls = 'ko'; }
+  const h = hexOf(w), k = hexKey(h), a = hexOf(S.ac), c = hexCenter(h.q, h.r), d = dist(c, S.ac);
+  if(GM.picks.includes(k)) return;
+  const first = !GM.picks.length;
+  if(first) S.gstats.first.push(+d.toFixed(1));
+  if(k === hexKey(a)){ GM.found = true; GM.hidden = false; S.gstats.found++; GM.msg = 'Found it!' + (first ? ' First try.' : ` (${GM.picks.length + 1} tries)`); GM.cls = 'ok'; }
+  else { GM.picks.push(k); GM.cls = 'ko';
+    GM.msg = hexDist(h, a) === 1 ? `Close: it is in a hexagon next to this one (${d.toFixed(1)} NM from its centre).` : `Not there: the aircraft is ${d.toFixed(1)} NM from the centre of that hexagon.`; }
   save(); buildSide(); render();
 }
-function gameReveal(){ if(!GM.hidden) return; GM.hidden = false; GM.msg = 'Here it was.' + (GM.guesses.length ? ` Your last click was ${dist(GM.guesses[GM.guesses.length-1], S.ac).toFixed(1)} NM away.` : ''); GM.cls = ''; buildSide(); render(); }
+function gameReveal(){ if(!GM.hidden) return; GM.hidden = false; GM.msg = 'Here it was (green hexagon).'; GM.cls = ''; buildSide(); render(); }
+function gameClear(){ GM.hidden = false; GM.hexNM = 0; GM.picks = []; GM.msg = ''; GM.hover = null; }
 
 /* ---------------- side panel ---------------- */
 function buildSide(){
@@ -945,8 +976,14 @@ function buildSide(){
   }
 }
 
+/* ---------------- EHSI: tap to enlarge, tap outside to restore ---------------- */
+function ehsiBig(on){ $('ehsi').classList.toggle('big', on); $('ehsiBack').hidden = !on; }
+$('ehsi').addEventListener('click', () => { if(!$('ehsi').classList.contains('big')) ehsiBig(true); });
+$('ehsiBack').addEventListener('click', () => ehsiBig(false));
+document.addEventListener('keydown', e => { if(e.key === 'Escape') ehsiBig(false); });
+
 /* ---------------- top-level wiring ---------------- */
-$('tabs').onclick = e => { const t = e.target.dataset.t; if(t){ if(t !== 'game' && GM.hidden) gameReveal(); S.tab = t; T.placing = null; save(); buildSide(); render(); } };
+$('tabs').onclick = e => { const t = e.target.dataset.t; if(t){ if(t !== 'game') gameClear(); S.tab = t; T.placing = null; save(); buildSide(); render(); } };
 $('sim').onclick = e => { const r = e.target.dataset.r; if(r !== undefined){ S.rate = +r; save(); syncTop(); } };
 $('theme').onclick = () => { S.theme = S.theme === 'day' ? 'night' : 'day'; save(); syncTop(); render(); };
 $('zin').onclick = () => zoom(1.25); $('zout').onclick = () => zoom(0.8);
