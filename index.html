@@ -826,7 +826,7 @@ const INFO = {
    <li>GS protected volume (FCOM): 10 NM, ±8°, 45–175 % of the glide angle. Outside it a warning is given.</li>
    <li>Treating "no station received" like a failed receiver on the EHSI is an assumption.</li>
    <li>HLD: the knob then tunes the upper window directly (the FCOM doesn't say which window).</li></ul>`],
- game:['Where am I?', `<p>The aircraft is hidden in one of the hexagons drawn over the visible map. Their size follows the zoom (5 NM at the default zoom). Read the EHSI (bearing pointers, VOR radial with the CRS knob and TO/FROM, DME, localizer) and click the hexagon it is in. A wrong pick turns red and tells you how far the aircraft is from its centre, or that it is in the next hexagon.</p>
+ game:['Where am I?', `<p>The aircraft is only hidden where the fix is clear: a VOR/DME, or two position lines crossing at 30° or more. In Hard mode beacons are always at least 15 NM apart.</p><p>The aircraft is hidden in one of the hexagons drawn over the visible map. Their size follows the zoom (5 NM at the default zoom). Read the EHSI (bearing pointers, VOR radial with the CRS knob and TO/FROM, DME, localizer) and click the hexagon it is in. A wrong pick turns red and tells you how far the aircraft is from its centre, or that it is in the next hexagon.</p>
    <ul><li><b>Easy:</b> the aircraft is placed where at least two of the aids you have tuned give a fix.</li>
    <li><b>Medium:</b> your frequencies are scrambled: read the map, dial the nearby beacons yourself.</li>
    <li><b>Hard:</b> as Medium, and the beacons move to new places each round.</li></ul>
@@ -861,19 +861,39 @@ const hexKey = h => h.q + ',' + h.r;
 const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.q + a.r - b.q - b.r) + Math.abs(a.r - b.r))/2;
 function pickHexSize(){ const raw = 45 / S.cam.s, nice = [1,2,3,5,10,15,20,25,50]; return nice.reduce((b, v) => Math.abs(v - raw) < Math.abs(b - raw) ? v : b, nice[0]); }
 S.gstats = S.gstats || {rounds:0, found:0, first:[]};
+/* What the aids give at p: n = position elements, lines = position-line directions (0-180°), vd = a VOR/DME fix */
 function fixElements(p, onlyTuned){
   const ac = {x:p.x, y:p.y, alt:S.ac.alt};
-  let n = 0, near = Infinity;
+  let n = 0, near = Infinity, vd = false; const lines = [];
   const navF = onlyTuned ? S.nav.filter(b => b.pwr !== 'OFF').map(b => b.act) : null;
   for(const st of S.stations){
     const tunedNav = !onlyTuned || (st.type !== 'NDB' && navF.includes(st.freq));
     const tunedAdf = !onlyTuned || (st.type === 'NDB' && S.adf.pwr === 'ADF' && S.adf.act === st.freq);
-    if(st.type === 'NDB'){ if(tunedAdf && dist(st, ac) <= 75){ n++; near = Math.min(near, dist(st, ac)); } continue; }
+    if(st.type === 'NDB'){ if(tunedAdf && dist(st, ac) <= 75){ n++; near = Math.min(near, dist(st, ac)); lines.push(brg(ac, st) % 180); } continue; }
     if(!tunedNav) continue;
-    const r = receiveNav(st.freq, ac); if(r && r.st === st){ n++; near = Math.min(near, r.d); }
-    const d = dmeFor(st.freq, ac); if(d && d.st === st){ n++; near = Math.min(near, d.d); }
+    const r = receiveNav(st.freq, ac), ok = r && r.st === st;
+    if(ok){ n++; near = Math.min(near, r.d); lines.push((st.type === 'ILS' ? st.crs : brg(ac, st)) % 180); }
+    const d = dmeFor(st.freq, ac); if(d && d.st === st){ n++; near = Math.min(near, d.d); if(ok && st.type === 'VOR') vd = true; }
   }
-  return {n, near};
+  let cut = 0;
+  for(let i = 0; i < lines.length; i++) for(let j = i + 1; j < lines.length; j++){ const a = Math.abs(lines[i] - lines[j]) % 180; cut = Math.max(cut, Math.min(a, 180 - a)); }
+  return {n, near, vd, cut};
+}
+/* a usable fix: a VOR/DME, or two position lines crossing at 30° or more (no near-parallel pointers) */
+const MIN_CUT = 30, MIN_SEP = 15;
+const goodFix = f => f.n >= 2 && (f.vd || f.cut >= MIN_CUT);
+function placeStationsApart(P){
+  const placed = [];
+  for(const st of S.stations){
+    let best = null, bestD = -1;
+    for(let k = 0; k < 600; k++){
+      const c = {x:rnd(P.x0, P.x1), y:rnd(P.y0, P.y1)}, d = placed.length ? Math.min(...placed.map(q => dist(q, c))) : Infinity;
+      if(d >= MIN_SEP){ best = c; break; }
+      if(d > bestD){ bestD = d; best = c; }
+    }
+    st.x = best.x; st.y = best.y; placed.push(best);
+    if(st.type === 'ILS') st.crs = (1 + Math.floor(Math.random()*36))*10;
+  }
 }
 function visibleBounds(m){ const a = toW(0,0), b = toW(VW,VH), dx = (b.x - a.x)*m, dy = (a.y - b.y)*m; return {x0:a.x + dx, x1:b.x - dx, y0:b.y + dy, y1:a.y - dy}; }
 const rnd = (a, b) => a + Math.random()*(b - a);
@@ -887,16 +907,16 @@ function scrambleRadios(){
 function gameNew(){
   closePop();
   const lv = GM.level, B = visibleBounds(0.1);
-  if(lv === 'hard'){ const P = visibleBounds(0.08);
-    S.stations.forEach(st => { st.x = rnd(P.x0, P.x1); st.y = rnd(P.y0, P.y1); if(st.type === 'ILS') st.crs = (1 + Math.floor(Math.random()*36))*10; }); }
+  if(lv === 'hard') placeStationsApart(visibleBounds(0.08));
   let pos = null;
-  for(let k = 0; k < 3000 && !pos; k++){
+  for(let k = 0; k < 4000 && !pos; k++){
     const p = {x:rnd(B.x0, B.x1), y:rnd(B.y0, B.y1)};
+    if(S.stations.some(st => dist(st, p) < 4)) continue;
     const f = fixElements(p, lv === 'easy');
-    if(f.n >= 2 && f.near <= (lv === 'easy' ? 35 : 40)) pos = p;
+    if(goodFix(f) && f.near <= (lv === 'easy' ? 35 : 40)) pos = p;
   }
   if(!pos){
-    GM.msg = lv === 'easy' ? 'No position found: tune at least two beacons that are on the visible map (a VOR/DME counts as two), or zoom out.' : 'No position found where two beacons can be received: zoom out or add beacons.';
+    GM.msg = lv === 'easy' ? 'No position found with a clear fix: tune a VOR/DME, or two beacons whose bearings cross well, on the visible map (or zoom out).' : 'No position found with a clear fix: zoom out or add beacons.';
     GM.cls = 'ko'; buildSide(); render(); return;
   }
   if(lv !== 'easy') scrambleRadios();
