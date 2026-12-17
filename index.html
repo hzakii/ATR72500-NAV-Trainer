@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -56,35 +56,54 @@ input[type=text],input[type=number]{font-family:'B612 Mono',monospace;font-size:
 .note b{color:var(--amber);font-weight:400}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-family:'B612 Mono',monospace;font-size:10px;color:var(--dim);margin-top:4px}
 .legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;margin-right:4px}
+button.i{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;font:700 11px/1 Georgia,serif;font-style:italic;color:var(--cyan);margin-left:6px;vertical-align:middle;letter-spacing:0}
+.ul button.i{color:#9EC9D6}
+.pop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pop[hidden]{display:none}
+.popc{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:14px 16px}
+.poph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
+.popb{font-size:13px;line-height:1.6}
+.popb ul{margin:4px 0 8px 18px}.popb li{margin:2px 0}
+.popb .ref{font-family:'B612 Mono',monospace;font-size:10.5px;color:var(--amber);margin-top:8px}
+.popb .live{font-family:'B612 Mono',monospace;font-size:11px;background:var(--panel2);border-radius:8px;padding:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#1E2329;color:#F2F4F6;border:1px solid #EFB54A;border-radius:10px;padding:10px 14px;font-size:13px;max-width:min(520px,92vw);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.toast[hidden]{display:none}
+.lv{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.lv button{text-align:left;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.lv button.on{border-color:var(--cyan)}
+.lv button b{display:block;font-size:12.5px}.lv button span{font-size:11.5px;color:var(--dim)}
+.gmsg{border-radius:9px;padding:9px 10px;margin:8px 0;font-size:13px;background:var(--panel2)}
+.gmsg.ok{border:1px solid var(--green);color:var(--green)}.gmsg.ko{border:1px solid var(--amber)}
+.stats{font-family:'B612 Mono',monospace;font-size:11px;color:var(--dim)}
 @media (max-width:1180px){.wrap{grid-template-columns:1fr}}
 @media (max-width:680px){.wrap{padding:6px}.unit.nav{width:46vw}.unit.adf{width:46vw}.unit.ecp{width:94vw}.unit.crs{width:40vw}#map{height:380px}}
 </style>
 </head>
 <body>
 <div class="top">
- <h1>ATR 72-500 · NAV BOXES &amp; EHSI TRAINER<small>Controls drawn from the FCOM figures (effectivity ALL, so MSN 0903) · DSC.34.4, 34.5, 34.6</small></h1>
- <div class="seg" id="tabs"><button data-t="learn">LEARN THE BOXES</button><button data-t="sand">EHSI SANDBOX</button></div>
+ <h1>ATR 72-500 · NAV &amp; EHSI TRAINER</h1>
+ <div class="seg" id="tabs"><button data-t="sand">EHSI SANDBOX</button><button data-t="game">WHERE AM I?</button><button data-t="learn">LEARN THE BOXES</button></div>
  <div class="seg" id="sim"><button data-r="0">PAUSE</button><button data-r="1">FLY ×1</button><button data-r="5">×5</button><button data-r="20">×20</button></div>
  <button class="btn" id="theme">DAY</button>
 </div>
+<div id="pop" class="pop" hidden><div class="popc" role="dialog" aria-modal="true"><div class="poph"><b id="popT"></b><button class="btn" id="popX">CLOSE</button></div><div id="popB" class="popb"></div></div></div>
+<div id="toast" class="toast" hidden></div>
 <div class="wrap">
  <div class="cockpit">
   <div class="glare" id="glare"></div>
-  <div class="mid"><div class="u"><div class="ul">CAPT EHSI</div><svg id="ehsi" viewBox="0 0 400 380"></svg></div></div>
+  <div class="mid"><div class="u"><div class="ul">EHSI <button class="i" data-info="ehsi" aria-label="Explain the EHSI">i</button></div><svg id="ehsi" viewBox="0 0 400 380"></svg></div></div>
   <div class="pedestal" id="pedestal"></div>
-  <div class="readout" id="readout"></div>
  </div>
  <div class="right">
   <section class="card">
-   <h2><span>MAP · DRAG THE AIRCRAFT AND BEACONS</span><span class="row" style="margin:0"><button class="btn" id="zin">+</button><button class="btn" id="zout">−</button><button class="btn" id="center">CENTER A/C</button></span></h2>
+   <h2><span>MAP <button class="i" data-info="map" aria-label="Explain the map">i</button></span><span class="row" style="margin:0"><button class="btn" id="zin">+</button><button class="btn" id="zout">−</button><button class="btn" id="center">CENTER A/C</button></span></h2>
    <svg id="map"></svg>
    <div class="row">
     <label>HDG</label><input type="range" id="acHdg" min="0" max="359" step="1"><span class="mono" id="acHdgV"></span>
     <label>ALT ft</label><input type="range" id="acAlt" min="0" max="25000" step="100"><span class="mono" id="acAltV"></span>
     <label>GS kt</label><input type="range" id="acSpd" min="80" max="280" step="5"><span class="mono" id="acSpdV"></span>
    </div>
-   <div class="row"><label><input type="checkbox" id="follow"> follow the HDG bug when flying</label><label><input type="checkbox" id="cov"> show coverage</label><label><input type="checkbox" id="geo"> show bearings and courses</label></div>
-   <div class="legend"><span><i style="background:#38D3F0"></i>N°1 bearing</span><span><i style="background:#46E05A"></i>N°2 bearing</span><span><i style="background:#F3E03A"></i>CRS line from NAV 1</span><span><i style="background:#F04BE8"></i>LOC / GS coverage</span></div>
+   <div class="row"><label><input type="checkbox" id="follow"> follow HDG bug</label><label><input type="checkbox" id="cov"> coverage</label><label><input type="checkbox" id="geo"> bearing lines</label></div>
   </section>
   <aside class="card" id="side"></aside>
  </div>
@@ -93,7 +112,7 @@ input[type=text],input[type=number]{font-family:'B612 Mono',monospace;font-size:
 'use strict';
 const $ = id => document.getElementById(id);
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const SK = 'atr72-nav-trainer.v1';
+const SK = 'atr72-nav-trainer.v2';
 const D2R = Math.PI/180, R2D = 180/Math.PI;
 const w360 = a => ((a % 360) + 360) % 360;
 const w180 = a => { a = w360(a); return a > 180 ? a - 360 : a; };
@@ -111,7 +130,7 @@ const adfFmt = t => t % 10 ? (t/10).toFixed(1) : String(t/10);
 /* ---------------- default scenario ---------------- */
 function defaultState(){
   return {
-    tab:'learn', rate:0, theme:'night', follow:true, cov:true, geo:true,
+    tab:'sand', rate:0, theme:'day', follow:true, cov:true, geo:true,
     cam:{x:0, y:0, s:7},
     ac:{x:-28, y:-8, hdg:70, alt:4000, spd:180},
     crs:300, hdgBug:70,
@@ -445,8 +464,9 @@ function bindUnit(svg, i){
   }, {passive:false});
 }
 function buildUnits(){
-  $('glare').innerHTML = `<div class="u"><div class="ul">NAV 1 · glareshield</div>${navBoxSVG(0)}</div><div class="u small"><div class="ul">CRS 1 – HDG</div>${crsHdgSVG()}</div><div class="u"><div class="ul">NAV 2 · glareshield</div>${navBoxSVG(1)}</div>`;
-  $('pedestal').innerHTML = `<div class="u wide"><div class="ul">EFIS CONTROL PANEL · pedestal</div>${ecpSVG()}</div><div class="u"><div class="ul">ADF control box · pedestal</div>${adfBoxSVG()}</div>`;
+  const ib = k => `<button class="i" data-info="${k}" aria-label="Explain">i</button>`;
+  $('glare').innerHTML = `<div class="u"><div class="ul">NAV 1 ${ib('nav')}</div>${navBoxSVG(0)}</div><div class="u small"><div class="ul">CRS 1 – HDG ${ib('crs')}</div>${crsHdgSVG()}</div><div class="u"><div class="ul">NAV 2 ${ib('nav')}</div>${navBoxSVG(1)}</div>`;
+  $('pedestal').innerHTML = `<div class="u wide"><div class="ul">EFIS CONTROL PANEL ${ib('ecp')}</div>${ecpSVG()}</div><div class="u"><div class="ul">ADF ${ib('adf')}</div>${adfBoxSVG()}</div>`;
   [0,1,2].forEach(i => bindUnit($('nb'+i), i));
   const ecp = $('ecp');
   ecp.addEventListener('pointerdown', e => {
@@ -457,6 +477,7 @@ function buildUnits(){
       const P = BRGPOS[c].pos;
       if(el.dataset.p) S.ecp[c] = el.dataset.p;
       else { const r = el.getBoundingClientRect(), down = (e.clientY - r.top) > r.height/2, k = P.indexOf(S.ecp[c]); S.ecp[c] = P[clamp(k + (down ? 1 : -1), 0, 2)]; }
+      if(c === 'b2' && S.ecp.b2 === 'ADF2') toast('ADF 2 is disabled: this aircraft has a single ADF. Use ADF 1 instead, on the left BRG knob (blue pointer).');
     }
     save(); render();
   });
@@ -627,7 +648,7 @@ function renderEHSI(){
   if(gsTxt) lines.push(gsTxt);
   const a = adfOut(); lines.push(`<b>ADF 1</b> ${adfFmt(S.adf.tuned)} kHz: ` + (a.off ? 'OFF or in test' : a.ant ? 'ANT mode, audio only, no bearing' : a.r ? `${a.r.st.ident} NDB, bearing ${pad3(brg(S.ac, a.r.st))}° (relative ${String(Math.round(w360(brg(S.ac, a.r.st) - hdg))).padStart(3,'0')}°)` : 'no NDB received'));
   if(T.ptrHidden) lines.push('ARC mode: a bearing pointer is hidden because its station is outside the ±45° heading scale.');
-  $('readout').innerHTML = lines.join('<br>');
+  T.readout = lines.join('<br>'); if(POP.key === 'ehsi') fillPop();
 }
 /* ---------------- map ---------------- */
 const map = $('map');
@@ -653,7 +674,7 @@ function renderMap(){
     s += `<path d="M ${gx} ${gy} L ${q1.join(' ')} L ${q2.join(' ')} Z" fill="${C_M}" fill-opacity=".12" stroke="${C_M}" stroke-opacity=".6"/>`;
   }
   /* geometry lines */
-  if(S.geo){
+  if(S.geo && !GM.hidden){
     const o = navOut(0);
     if(!o.off && o.r && o.r.kind === 'VOR'){ const st = o.r.st, u = unit(S.crs);
       const a = toS({x:st.x - u.x*80, y:st.y - u.y*80}), b = toS({x:st.x + u.x*80, y:st.y + u.y*80});
@@ -685,6 +706,11 @@ function renderMap(){
     g += `<text x="${x+14}" y="${y-10}" fill="${col}" font-size="12" font-family="B612 Mono">${st.ident} ${lab}${st.type === 'ILS' ? ' RWY ' + String(Math.round(st.crs/10)%36||36).padStart(2,'0') : ''}</text></g>`;
     s += g;
   }
+  /* position game: guesses, and the answer once revealed */
+  GM.guesses.forEach((p, k) => { const [gx,gy] = toS(p), last = k === GM.guesses.length - 1, col = GM.found && last ? C_G : C_R;
+    s += `<g stroke="${col}" stroke-width="2.5"><line x1="${gx-7}" y1="${gy-7}" x2="${gx+7}" y2="${gy+7}"/><line x1="${gx-7}" y1="${gy+7}" x2="${gx+7}" y2="${gy-7}"/></g>`;
+    if(!GM.hidden && last){ const [ax2,ay2] = toS(S.ac); s += `<line x1="${gx}" y1="${gy}" x2="${ax2}" y2="${ay2}" stroke="${col}" stroke-dasharray="5 4"/>`; } });
+  if(GM.hidden){ s += `<text x="12" y="22" fill="${C_A}" font-size="13" font-family="B612 Mono">Aircraft hidden: click where you think it is</text>`; map.innerHTML = s; return; }
   /* aircraft */
   const [ax,ay] = toS(S.ac), u = unit(S.ac.hdg);
   s += `<g transform="translate(${ax} ${ay}) rotate(${S.ac.hdg})" data-ac="1" style="cursor:move">
@@ -699,6 +725,7 @@ map.addEventListener('pointerdown', e => {
   const r = map.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, w = toW(sx, sy);
   if(T.placing){ addStation(T.placing, w); T.placing = null; render(); return; }
   const t = e.target;
+  if(GM.hidden){ drag = {k:'pan', sx, sy, cx:S.cam.x, cy:S.cam.y, guess:true}; map.setPointerCapture(e.pointerId); return; }
   if(t.dataset.rot) drag = {k:'rot'};
   else if(t.dataset.crs) drag = {k:'crs', id:+t.dataset.crs};
   else if(t.closest('[data-ac]')) drag = {k:'ac', dx:w.x - S.ac.x, dy:w.y - S.ac.y};
@@ -710,14 +737,16 @@ map.addEventListener('pointerdown', e => {
 map.addEventListener('pointermove', e => {
   if(!drag) return;
   const r = map.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, w = toW(sx, sy);
-  if(drag.k === 'pan'){ S.cam.x = drag.cx - (sx - drag.sx)/S.cam.s; S.cam.y = drag.cy + (sy - drag.sy)/S.cam.s; }
+  if(drag.k === 'pan'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 5) drag.moved = true; S.cam.x = drag.cx - (sx - drag.sx)/S.cam.s; S.cam.y = drag.cy + (sy - drag.sy)/S.cam.s; }
   else if(drag.k === 'ac'){ S.ac.x = w.x - drag.dx; S.ac.y = w.y - drag.dy; }
   else if(drag.k === 'rot'){ S.ac.hdg = Math.round(brg(S.ac, w)); }
   else if(drag.k === 'st'){ const st = S.stations.find(q => q.id === drag.id); st.x = w.x - drag.dx; st.y = w.y - drag.dy; }
   else if(drag.k === 'crs'){ const st = S.stations.find(q => q.id === drag.id); st.crs = Math.round(w360(brg(w, st))); buildSide(); }
   render();
 });
-map.addEventListener('pointerup', () => { drag = null; save(); });
+map.addEventListener('pointerup', e => {
+  if(drag && drag.guess && !drag.moved){ const r = map.getBoundingClientRect(); gameGuess(toW(e.clientX - r.left, e.clientY - r.top)); }
+  drag = null; save(); });
 map.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1/1.15); }, {passive:false});
 function zoom(f){ S.cam.s = clamp(S.cam.s*f, 2, 40); render(); }
 function addStation(type, w){
@@ -738,19 +767,155 @@ const LESSONS = [
  {t:'ARC mode', p:'Press <b>FULL/ARC</b> on the EFIS control panel. Turn the aircraft on the map (drag the yellow handle) until the NDB is behind you: the blue pointer disappears.', why:'ARC shows 45° either side of the heading. Bearing pointers whose station is outside the scale are not displayed. The heading bug becomes a small blue arrow showing the shortest way to turn.', ref:'FCOM DSC.34.4.2.3', ok:()=>S.ecp.mode === 'ARC' && T.ptrHidden},
  {t:'TO / FROM over a VOR', p:'Tune <b>116.80</b> (BRV) active on NAV 1, set CRS 1 to the bearing to BRV, set the HDG bug towards it and press FLY ×5 with "follow the HDG bug". Watch the magenta TO arrow flip to FROM as you pass the station.', why:'TO/FROM depends only on where you are relative to the course line through the station, not on your heading. It is not shown for a localizer.', ref:'FCOM DSC.34.4.2.2 item 6', ok:()=>T.ev.has('TOFROM_FLIP')}
 ];
-const HELP = `<div class="note"><b>Knobs:</b> click the left half to turn left, the right half to turn right. CRS 1 and HDG: one click = 1°, double click = 10°, hold to run (faster after 2 s). Frequency knobs: the outer ring is MHz (100s of kHz on the ADF), the inner cap the decimals; hold to run. Mouse wheel works on all knobs.<br><b>Toggle:</b> click its upper half for XFR, lower half for MEM. <b>Selector knobs:</b> click a label, or the knob's left/right half.</div>`;
+
+/* ---------------- explanations behind the (i) buttons ---------------- */
+const INFO = {
+ controls:['Using the controls', `<ul><li><b>Knobs:</b> click the left half to turn left, the right half to turn right, or use the mouse wheel. Hold to run.</li>
+   <li><b>CRS 1 and HDG:</b> one click = 1°, double click = 10°, hold to run (faster after 2 s).</li>
+   <li><b>Frequency knobs:</b> outer ring = MHz (hundreds of kHz on the ADF), inner cap = decimals.</li>
+   <li><b>XFR/MEM toggle:</b> upper half = XFR, lower half = MEM.</li>
+   <li><b>Selector knobs</b> (power, BRG): click a label, or the knob's left or right half.</li></ul>`],
+ nav:['NAV control box', `<ul><li><b>Upper window:</b> active frequency (what the receiver is tuned to). <b>Lower window:</b> preset.</li>
+   <li><b>XFR</b> swaps active and preset. The A-C-T letters flash while the receiver retunes.</li>
+   <li><b>MEM</b> loads the next of the 4 memories into the preset window; the MEM annunciator shows a memory is displayed.</li>
+   <li><b>STO:</b> press, the first free channel appears (CH 1–4); MEM changes the channel within 5 s; press STO again to store the preset.</li>
+   <li><b>ACT:</b> hold 2 s, the lower window shows dashes and the knob tunes the active frequency directly; press again to return.</li>
+   <li><b>HLD</b> (power knob): the DME stays on the frequency that was active, shown in the lower window; amber H on the EHSI. The NAV receiver is free for another station.</li>
+   <li><b>TEST:</b> self-test. RMT: remote tuning (not used here).</li></ul><div class="ref">FCOM DSC.34.5.1.5, DSC.34.5.2.1</div>`],
+ adf:['ADF control box', `<ul><li><b>Power/mode knob:</b> OFF, ANT (audio only, no bearing), ADF (bearing), TONE (adds a tone for unmodulated stations).</li>
+   <li><b>Frequency:</b> 190–1799 kHz. Large knob = hundreds of kHz, small knob = 1 kHz steps (0.5 kHz on the first two steps after reversing).</li>
+   <li>XFR, MEM, STO and ACT work as on the NAV box.</li>
+   <li>The aircraft has a single ADF: ADF 2 on the EFIS control panel is not available.</li></ul><div class="ref">FCOM DSC.34.6.1.1, DSC.34.6.2.1</div>`],
+ ecp:['EFIS control panel', `<ul><li><b>FULL/ARC:</b> full compass rose, or 90° arc (45° either side of the heading). FULL at power-up.</li>
+   <li><b>GSPD/TTG:</b> groundspeed or time to go to the DME station. Both are computed from the DME distance.</li>
+   <li><b>Left BRG knob:</b> blue pointer (circle) on VOR 1, ADF 1 or OFF.</li>
+   <li><b>Right BRG knob:</b> green pointer (diamond and double line) on VOR 2, ADF 2 or OFF. ADF 2 is not installed.</li>
+   <li>ADI/HSI DIM, DH and TEST are drawn but not simulated.</li></ul><div class="ref">FCOM DSC.34.4.2.8</div>`],
+ crs:['CRS 1 – HDG panel', `<ul><li><b>CRS 1:</b> course on the captain's EHSI (yellow pointer).</li><li><b>HDG:</b> heading bug on both EHSIs (blue).</li>
+   <li>One click = 1°, double click = 10°, hold to run.</li></ul><div class="ref">FCOM DSC.34.4.2.5</div>`],
+ ehsi:['EHSI', `<ul><li><b>Top left:</b> CRS (yellow). <b>Top right:</b> NAV source (VOR1 or ILS1) and DME distance; amber H = DME HOLD.</li>
+   <li><b>Course pointer and bar</b> (yellow): deviation, 2 dots each side. <b>TO/FROM</b> (magenta): VOR only.</li>
+   <li><b>Glideslope</b> (right, green G): only when an ILS frequency is selected.</li>
+   <li><b>Blue pointer</b> (circle) = BRG 1, <b>green pointer</b> (diamond, double line) = BRG 2. Sources listed bottom left.</li>
+   <li><b>Lost signal:</b> red cross on the scale and its index removed, amber dashes for lost numbers, bearing pointer removed with no flag.</li>
+   <li><b>ARC:</b> pointers outside ±45° are not shown; an off-scale heading bug becomes a small blue arrow.</li></ul>
+   <div class="ref">FCOM DSC.34.4.2.2, 2.3, 2.12 · DSC.34.6.1.1</div><div class="live" id="popLive"></div>`],
+ map:['Map and model', `<ul><li>Drag the aircraft (yellow), its heading handle, and the beacons. Drag empty space to pan, wheel to zoom.</li>
+   <li>Lines: blue = N°1 bearing, green = N°2 bearing, yellow dashes = CRS line through the NAV 1 VOR, pink = LOC and GS coverage.</li>
+   <li>Map north = magnetic north. Ranges are simplified: VOR/DME line of sight (1.23 × √altitude), NDB 75 NM, LOC ±10° to 25 NM and ±35° to 17 NM.</li>
+   <li>Deviation sensitivities are typical values (VOR 5°, LOC 1.25°, GS 0.35° per dot); the FCOM gives none.</li>
+   <li>GS protected volume (FCOM): 10 NM, ±8°, 45–175 % of the glide angle. Outside it a warning is given.</li>
+   <li>Treating "no station received" like a failed receiver on the EHSI is an assumption.</li>
+   <li>HLD: the knob then tunes the upper window directly (the FCOM doesn't say which window).</li></ul>`],
+ game:['Where am I?', `<p>The aircraft is hidden somewhere on the visible map. Read the EHSI (bearing pointers, VOR radial with the CRS knob and TO/FROM, DME, localizer) and click where you think it is. Within 2 NM counts as found; otherwise you are told how far off you are, and you can try again.</p>
+   <ul><li><b>Easy:</b> the aircraft is placed where at least two of the aids you have tuned give a fix.</li>
+   <li><b>Medium:</b> your frequencies are scrambled: read the map, dial the nearby beacons yourself.</li>
+   <li><b>Hard:</b> as Medium, and the beacons move to new places each round.</li></ul>
+   <p>Tip: the CRS knob centres the needle on the radial you are on (FROM), and a VOR/DME gives a fix on its own.</p>`]
+};
+const POP = {key:null};
+function openPop(key){ POP.key = key; $('pop').hidden = false; fillPop(); }
+function fillPop(){
+  const k = POP.key; if(!k) return;
+  let t, b;
+  if(k.startsWith('lesson:')){ const l = LESSONS[+k.slice(7)]; t = l.t; b = `<p>${l.why}</p><div class="ref">${l.ref}</div>`; }
+  else [t, b] = INFO[k];
+  if($('popT').textContent !== t || !$('popB').dataset.k || $('popB').dataset.k !== k){ $('popT').textContent = t; $('popB').innerHTML = b; $('popB').dataset.k = k; }
+  const live = $('popLive'); if(live) live.innerHTML = GM.hidden ? 'Live explanation hidden while the aircraft is hidden.' : (T.readout || '');
+}
+function closePop(){ POP.key = null; $('pop').hidden = true; $('popB').dataset.k = ''; }
+$('popX').onclick = closePop;
+$('pop').addEventListener('click', e => { if(e.target === $('pop')) closePop(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closePop(); });
+document.addEventListener('click', e => { const b = e.target.closest('button.i'); if(b){ e.stopPropagation(); openPop(b.dataset.info); } }, true);
+let toastT = 0;
+function toast(msg){ const el = $('toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 6000); }
+
+/* ---------------- position game ---------------- */
+const GM = {level:'easy', hidden:false, guesses:[], found:false, msg:'', cls:''};
+S.gstats = S.gstats || {rounds:0, found:0, first:[]};
+function fixElements(p, onlyTuned){
+  const ac = {x:p.x, y:p.y, alt:S.ac.alt};
+  let n = 0, near = Infinity;
+  const navF = onlyTuned ? S.nav.filter(b => b.pwr !== 'OFF').map(b => b.act) : null;
+  for(const st of S.stations){
+    const tunedNav = !onlyTuned || (st.type !== 'NDB' && navF.includes(st.freq));
+    const tunedAdf = !onlyTuned || (st.type === 'NDB' && S.adf.pwr === 'ADF' && S.adf.act === st.freq);
+    if(st.type === 'NDB'){ if(tunedAdf && dist(st, ac) <= 75){ n++; near = Math.min(near, dist(st, ac)); } continue; }
+    if(!tunedNav) continue;
+    const r = receiveNav(st.freq, ac); if(r && r.st === st){ n++; near = Math.min(near, r.d); }
+    const d = dmeFor(st.freq, ac); if(d && d.st === st){ n++; near = Math.min(near, d.d); }
+  }
+  return {n, near};
+}
+function visibleBounds(m){ const a = toW(0,0), b = toW(VW,VH), dx = (b.x - a.x)*m, dy = (a.y - b.y)*m; return {x0:a.x + dx, x1:b.x - dx, y0:b.y + dy, y1:a.y - dy}; }
+const rnd = (a, b) => a + Math.random()*(b - a);
+function scrambleRadios(){
+  const used = new Set(S.stations.map(s => s.freq));
+  const vor = () => { let f; do { const m = 108 + Math.floor(Math.random()*10), k = Math.floor(Math.random()*20)*5; f = m*100 + k; } while(isLocF(f) || used.has(f)); return f; };
+  S.nav.forEach(b => { const f = vor(); b.pwr = 'ON'; b.hld = false; b.actMode = false; b.act = b.tuned = f; b.pre = vor(); b.memLit = false; });
+  let a; do { a = (200 + Math.floor(Math.random()*1500))*10; } while(used.has(a));
+  Object.assign(S.adf, {pwr:'ADF', act:a, tuned:a, pre:a, memLit:false, actMode:false});
+}
+function gameNew(){
+  closePop();
+  const lv = GM.level, B = visibleBounds(0.1);
+  if(lv === 'hard'){ const P = visibleBounds(0.08);
+    S.stations.forEach(st => { st.x = rnd(P.x0, P.x1); st.y = rnd(P.y0, P.y1); if(st.type === 'ILS') st.crs = (1 + Math.floor(Math.random()*36))*10; }); }
+  let pos = null;
+  for(let k = 0; k < 3000 && !pos; k++){
+    const p = {x:rnd(B.x0, B.x1), y:rnd(B.y0, B.y1)};
+    const f = fixElements(p, lv === 'easy');
+    if(f.n >= 2 && f.near <= (lv === 'easy' ? 35 : 40)) pos = p;
+  }
+  if(!pos){
+    GM.msg = lv === 'easy' ? 'No position found: tune at least two beacons that are on the visible map (a VOR/DME counts as two), or zoom out.' : 'No position found where two beacons can be received: zoom out or add beacons.';
+    GM.cls = 'ko'; buildSide(); render(); return;
+  }
+  if(lv !== 'easy') scrambleRadios();
+  S.ac.x = pos.x; S.ac.y = pos.y; S.ac.hdg = Math.floor(Math.random()*360); S.hdgBug = S.ac.hdg; S.rate = 0; syncTop();
+  T.dmeRate = null; T.ev = new Set();
+  GM.hidden = true; GM.guesses = []; GM.found = false;
+  GM.msg = lv === 'easy' ? 'Hidden. Your tuned aids reach it: read the EHSI and click the map.' : 'Hidden. Your frequencies are scrambled: dial the nearby beacons, read the EHSI, then click the map.';
+  GM.cls = ''; S.gstats.rounds++; save(); buildSide(); render();
+}
+function gameGuess(w){
+  if(!GM.hidden) return;
+  const d = dist(w, S.ac); GM.guesses.push(w);
+  if(GM.guesses.length === 1) S.gstats.first.push(+d.toFixed(1));
+  if(d <= 2){ GM.found = true; GM.hidden = false; S.gstats.found++; GM.msg = `Found it! You were ${d.toFixed(1)} NM from the aircraft` + (GM.guesses.length > 1 ? ` (${GM.guesses.length} tries).` : '.'); GM.cls = 'ok'; }
+  else { GM.msg = `Not there: ${d.toFixed(1)} NM from the aircraft. Try again.`; GM.cls = 'ko'; }
+  save(); buildSide(); render();
+}
+function gameReveal(){ if(!GM.hidden) return; GM.hidden = false; GM.msg = 'Here it was.' + (GM.guesses.length ? ` Your last click was ${dist(GM.guesses[GM.guesses.length-1], S.ac).toFixed(1)} NM away.` : ''); GM.cls = ''; buildSide(); render(); }
+
+/* ---------------- side panel ---------------- */
 function buildSide(){
   const el = $('side');
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
   if(S.tab === 'learn'){
-    el.innerHTML = `<h2><span>LESSONS · ${Object.keys(S.done).length}/${LESSONS.length} DONE</span><button class="btn" id="resetL">RESET</button></h2>` + LESSONS.map((l, i) =>
-      `<div class="les${S.lesson === i ? ' on' : ''}${S.done[i] ? ' done' : ''}" data-l="${i}"><h3><span>${i+1}. ${l.t}</span><i>${S.done[i] ? 'DONE ✓' : ''}</i></h3><p>${l.p}</p><div class="why">${l.why}</div><div class="ref">${l.ref}</div></div>`).join('') + HELP;
+    el.innerHTML = `<h2><span>LESSONS · ${Object.keys(S.done).length}/${LESSONS.length} DONE <button class="i" data-info="controls" aria-label="How to use the controls">i</button></span><button class="btn" id="resetL">RESET</button></h2>` + LESSONS.map((l, i) =>
+      `<div class="les${S.lesson === i ? ' on' : ''}${S.done[i] ? ' done' : ''}" data-l="${i}"><h3><span>${i+1}. ${l.t}${S.lesson === i ? ` <button class="i" data-info="lesson:${i}" aria-label="Why">i</button>` : ''}</span><i>${S.done[i] ? 'DONE ✓' : ''}</i></h3><p>${l.p}</p></div>`).join('');
     el.querySelectorAll('.les').forEach(d => d.onclick = () => { S.lesson = +d.dataset.l; T.ev = new Set(); save(); buildSide(); });
     $('resetL').onclick = () => { const d = defaultState(); Object.assign(S, {nav:d.nav, adf:d.adf, ecp:d.ecp, ac:d.ac, crs:d.crs, hdgBug:d.hdgBug, stations:d.stations, nextId:d.nextId, done:{}, lesson:0}); T.ev = new Set(); save(); buildSide(); render(); };
     return;
   }
+  if(S.tab === 'game'){
+    const g = S.gstats, avg = g.first.length ? (g.first.reduce((a,b)=>a+b,0)/g.first.length).toFixed(1) : '–';
+    const L = [['easy','Easy','Near the aids you have tuned'],['medium','Medium','Frequencies scrambled: dial the nearby aids'],['hard','Hard','Frequencies scrambled and beacons moved each round']];
+    el.innerHTML = `<h2><span>WHERE AM I? <button class="i" data-info="game" aria-label="Rules">i</button></span></h2>
+      <div class="lv">${L.map(([k,t,d]) => `<button data-lv="${k}" class="${GM.level === k ? 'on' : ''}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+      <div class="row"><button class="btn on" id="gNew">${GM.hidden ? 'NEW POSITION' : 'HIDE THE AIRCRAFT'}</button>${GM.hidden ? '<button class="btn warn" id="gShow">SHOW ME</button>' : ''}</div>
+      ${GM.msg ? `<div class="gmsg ${GM.cls}">${GM.msg}</div>` : ''}
+      <div class="stats">Rounds ${g.rounds} · found ${g.found} · average first click ${avg} NM <button class="btn" id="gReset" style="margin-left:6px">RESET</button></div>`;
+    el.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { GM.level = b.dataset.lv; buildSide(); });
+    $('gNew').onclick = gameNew;
+    if($('gShow')) $('gShow').onclick = gameReveal;
+    $('gReset').onclick = () => { S.gstats = {rounds:0, found:0, first:[]}; save(); buildSide(); };
+    return;
+  }
   const st = S.stations.find(q => q.id === T.sel);
-  let h = `<h2><span>SANDBOX · ADD A BEACON</span></h2><div class="row">${['VOR','VOR/DME','NDB','ILS','ILS/DME'].map(t => `<button class="btn${T.placing === t ? ' on' : ''}" data-add="${t}">+ ${t}</button>`).join('')}</div>`;
+  let h = `<h2><span>ADD A BEACON <button class="i" data-info="map" aria-label="How the model works">i</button></span></h2><div class="row">${['VOR','VOR/DME','NDB','ILS','ILS/DME'].map(t => `<button class="btn${T.placing === t ? ' on' : ''}" data-add="${t}">+ ${t}</button>`).join('')}</div>`;
   if(st){
     const nav = st.type !== 'NDB';
     h += `<h2 style="margin-top:12px"><span>EDIT ${st.type}${st.dme ? '/DME' : ''}</span><button class="btn warn" id="del">DELETE</button></h2><div class="ed">
@@ -758,19 +923,8 @@ function buildSide(){
       <div class="row"><label>FREQ</label><input type="text" id="eF" value="${nav ? navFmt(st.freq) : adfFmt(st.freq)}"><span class="mono" id="eFmsg" style="font-size:10px;color:var(--amber)"></span></div>
       ${nav ? `<div class="row"><label>DME</label><input type="checkbox" id="eD" ${st.dme ? 'checked' : ''}></div>` : ''}
       ${st.type === 'ILS' ? `<div class="row"><label>RWY CRS</label><input type="number" id="eC" min="1" max="360" value="${st.crs}"></div><div class="row"><label>GS °</label><input type="number" id="eG" min="2.5" max="4.5" step="0.1" value="${st.gs}"></div>` : ''}
-      <div class="note">${st.type === 'ILS' ? 'The square is the threshold; the runway extends along the course. Drag the pink dot to turn it. Localizer frequencies: 108.10–111.95 with an odd tenths digit.' : st.type === 'VOR' ? 'VOR frequencies: 108.00–117.95; between 108 and 111.95 only the even tenths digits are VORs.' : 'NDB: 190–1799 kHz.'}</div></div>`;
-  } else h += `<div class="note">Click a beacon on the map to edit it, or add one.</div>`;
-  h += `<h2 style="margin-top:12px"><span>HOW THIS MODEL WORKS</span></h2><div class="note">
-    · Controls and EHSI symbols follow the FCOM figures (DSC.34.4.2, 34.5.2.1, 34.6.2.1). Those pages are marked ALL, so they apply to MSN 0903.<br>
-    · Map north is magnetic north (no variation).<br>
-    · <b>Simplified ranges:</b> VOR and DME line of sight (1.23 × √altitude), NDB 75 NM, LOC ±10° to 25 NM and ±35° to 17 NM, GS shown to 18 NM.<br>
-    · GS protected volume per FCOM: 10 NM, ±8°, 45–175 % of the glide angle. Outside it the GS is still shown, with a warning.<br>
-    · <b>Typical sensitivities, not from the FCOM:</b> VOR 5° per dot, LOC 1.25° per dot, GS 0.35° per dot.<br>
-    · GSPD and TTG come from the rate of change of the DME distance, as the FCOM says.<br>
-    · <b>Lost signal</b> is shown as an EHSI source failure (FCOM DSC.34.4.2.12): red cross on the scale and indexes removed, amber dashes for lost digital values (DME, GSPD/TTG), bearing pointer removed with no flag. Treating "no station received" the same way as a failed receiver is my assumption: the receiver then flags its output invalid.<br>
-    · The GS scale shows only when an ILS frequency is selected; TO/FROM is not shown on a localizer (FCOM DSC.34.4.2.2 items 6, 7).<br>
-    · <b>HLD:</b> the FCOM says HLD lets you change the NAV frequency while the DME holds, and the lower window shows the held DME frequency. Here the knob then tunes the upper window directly.<br>
-    · Volume, DIM and DH knobs, RMT and the EFIS TEST are drawn but not simulated.</div>` + HELP;
+      <div class="note">${st.type === 'ILS' ? 'Drag the pink dot to turn the runway. LOC: 108.10–111.95, odd tenths.' : st.type === 'VOR' ? 'VOR: 108.00–117.95 (even tenths below 112).' : 'NDB: 190–1799 kHz.'}</div></div>`;
+  } else h += `<div class="note">Click a beacon on the map to edit it.</div>`;
   el.innerHTML = h;
   el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { T.placing = b.dataset.add; buildSide(); render(); });
   if(st){
@@ -792,11 +946,11 @@ function buildSide(){
 }
 
 /* ---------------- top-level wiring ---------------- */
-$('tabs').onclick = e => { const t = e.target.dataset.t; if(t){ S.tab = t; T.placing = null; save(); buildSide(); render(); } };
+$('tabs').onclick = e => { const t = e.target.dataset.t; if(t){ if(t !== 'game' && GM.hidden) gameReveal(); S.tab = t; T.placing = null; save(); buildSide(); render(); } };
 $('sim').onclick = e => { const r = e.target.dataset.r; if(r !== undefined){ S.rate = +r; save(); syncTop(); } };
 $('theme').onclick = () => { S.theme = S.theme === 'day' ? 'night' : 'day'; save(); syncTop(); render(); };
 $('zin').onclick = () => zoom(1.25); $('zout').onclick = () => zoom(0.8);
-$('center').onclick = () => { S.cam.x = S.ac.x; S.cam.y = S.ac.y; render(); };
+$('center').onclick = () => { if(GM.hidden){ toast('The aircraft is hidden: find it first.'); return; } S.cam.x = S.ac.x; S.cam.y = S.ac.y; render(); };
 $('follow').onchange = e => { S.follow = e.target.checked; save(); };
 $('cov').onchange = e => { S.cov = e.target.checked; save(); render(); };
 $('geo').onchange = e => { S.geo = e.target.checked; save(); render(); };
