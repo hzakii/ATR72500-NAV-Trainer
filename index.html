@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ATR 72 NAV Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0E13;--panel:#121926;--panel2:#0E141D;--line:#1D2938;--cyan:#3FC6E0;--green:#4ADE80;--amber:#EFB54A;--txt:#D9E1EA;--dim:#7E8CA0;--map:#0D1520;--grid:#172333;--deck:#1E2329}
+html[data-theme="day"]{--bg:#F4F2EC;--panel:#FFFFFF;--panel2:#EDEAE1;--line:#D9D4C6;--cyan:#0A7C99;--green:#157A43;--amber:#8F6710;--txt:#1E242B;--dim:#68727E;--map:#E9EEF2;--grid:#D3DBE2;--deck:#3A4048}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--txt)}
+body{font-family:'B612',sans-serif;font-size:13px;line-height:1.45}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.mono{font-family:'B612 Mono',monospace}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:13px;letter-spacing:.05em;flex:1;min-width:180px}
+.top h1 small{display:block;font-family:'B612 Mono',monospace;font-size:10px;color:var(--dim);font-weight:400}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font-family:'B612 Mono',monospace;font-size:11px;padding:6px 10px;color:var(--dim)}
+.seg button.on{background:var(--cyan);color:var(--bg);font-weight:700}
+.btn{font-family:'B612 Mono',monospace;font-size:11px;border:1px solid var(--line);border-radius:7px;padding:5px 9px;color:var(--txt);background:var(--panel)}
+.btn.on{border-color:var(--cyan);color:var(--cyan)}
+.btn.warn{color:var(--amber)}
+.wrap{display:grid;grid-template-columns:minmax(620px,1.1fr) minmax(0,1fr);gap:12px;padding:12px;max-width:1750px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.card h2{font-family:'B612 Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:var(--dim);font-weight:400;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.cockpit{background:var(--deck);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.glare,.pedestal{display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.u{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ul{font-family:'B612 Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#9AA4B0;text-transform:uppercase}
+.unit{display:block;user-select:none;-webkit-user-select:none;touch-action:none}
+.unit.nav{width:205px}.unit.adf{width:190px}.unit.ecp{width:330px}.unit.crs{width:150px}
+.mid{display:flex;justify-content:center}
+#ehsi{width:100%;max-width:440px;display:block}
+.readout{font-family:'B612 Mono',monospace;font-size:11px;color:var(--dim);line-height:1.6;min-height:70px;background:var(--panel);border-radius:9px;padding:8px 10px}
+.readout b{color:var(--txt);font-weight:400}
+.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.row label{font-family:'B612 Mono',monospace;font-size:10.5px;color:var(--dim)}
+input[type=range]{accent-color:var(--cyan);width:100px}
+input[type=text],input[type=number]{font-family:'B612 Mono',monospace;font-size:12px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:90px}
+#map{width:100%;height:460px;display:block;background:var(--map);border-radius:9px;touch-action:none;cursor:grab}
+.les{border:1px solid var(--line);border-radius:9px;padding:8px;margin-bottom:7px;cursor:pointer}
+.les.on{border-color:var(--cyan)}.les.done{border-color:var(--green)}
+.les h3{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;gap:6px}
+.les h3 i{font-style:normal;font-family:'B612 Mono',monospace;font-size:10px;color:var(--green)}
+.les p,.les .why,.les .ref{display:none}
+.les.on p{display:block;font-size:12px;margin-top:4px}
+.les.on .why{display:block;font-size:11.5px;color:var(--dim);margin-top:5px;border-left:2px solid var(--cyan);padding-left:7px;border-radius:0}
+.les.on .ref{display:block;font-family:'B612 Mono',monospace;font-size:10px;color:var(--amber);margin-top:4px}
+.ed .row label{min-width:54px}
+.note{font-size:11.5px;color:var(--dim);margin-top:6px}
+.note b{color:var(--amber);font-weight:400}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-family:'B612 Mono',monospace;font-size:10px;color:var(--dim);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;margin-right:4px}
+@media (max-width:1180px){.wrap{grid-template-columns:1fr}}
+@media (max-width:680px){.wrap{padding:6px}.unit.nav{width:46vw}.unit.adf{width:46vw}.unit.ecp{width:94vw}.unit.crs{width:40vw}#map{height:380px}}
+</style>
+</head>
+<body>
+<div class="top">
+ <h1>ATR 72-500 · NAV BOXES &amp; EHSI TRAINER<small>Controls drawn from the FCOM figures (effectivity ALL, so MSN 0903) · DSC.34.4, 34.5, 34.6</small></h1>
+ <div class="seg" id="tabs"><button data-t="learn">LEARN THE BOXES</button><button data-t="sand">EHSI SANDBOX</button></div>
+ <div class="seg" id="sim"><button data-r="0">PAUSE</button><button data-r="1">FLY ×1</button><button data-r="5">×5</button><button data-r="20">×20</button></div>
+ <button class="btn" id="theme">DAY</button>
+</div>
+<div class="wrap">
+ <div class="cockpit">
+  <div class="glare" id="glare"></div>
+  <div class="mid"><div class="u"><div class="ul">CAPT EHSI</div><svg id="ehsi" viewBox="0 0 400 380"></svg></div></div>
+  <div class="pedestal" id="pedestal"></div>
+  <div class="readout" id="readout"></div>
+ </div>
+ <div class="right">
+  <section class="card">
+   <h2><span>MAP · DRAG THE AIRCRAFT AND BEACONS</span><span class="row" style="margin:0"><button class="btn" id="zin">+</button><button class="btn" id="zout">−</button><button class="btn" id="center">CENTER A/C</button></span></h2>
+   <svg id="map"></svg>
+   <div class="row">
+    <label>HDG</label><input type="range" id="acHdg" min="0" max="359" step="1"><span class="mono" id="acHdgV"></span>
+    <label>ALT ft</label><input type="range" id="acAlt" min="0" max="25000" step="100"><span class="mono" id="acAltV"></span>
+    <label>GS kt</label><input type="range" id="acSpd" min="80" max="280" step="5"><span class="mono" id="acSpdV"></span>
+   </div>
+   <div class="row"><label><input type="checkbox" id="follow"> follow the HDG bug when flying</label><label><input type="checkbox" id="cov"> show coverage</label><label><input type="checkbox" id="geo"> show bearings and courses</label></div>
+   <div class="legend"><span><i style="background:#38D3F0"></i>N°1 bearing</span><span><i style="background:#46E05A"></i>N°2 bearing</span><span><i style="background:#F3E03A"></i>CRS line from NAV 1</span><span><i style="background:#F04BE8"></i>LOC / GS coverage</span></div>
+  </section>
+  <aside class="card" id="side"></aside>
+ </div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SK = 'atr72-nav-trainer.v1';
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+const w360 = a => ((a % 360) + 360) % 360;
+const w180 = a => { a = w360(a); return a > 180 ? a - 360 : a; };
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const brg = (a,b) => w360(Math.atan2(b.x - a.x, b.y - a.y) * R2D);
+const dist = (a,b) => Math.hypot(b.x - a.x, b.y - a.y);
+const unit = d => ({x: Math.sin(d*D2R), y: Math.cos(d*D2R)});
+/* ---------------- frequencies ---------------- */
+const navFmt = f => (f/100).toFixed(2);
+const isLocF = f => { const m = Math.floor(f/100); return m >= 108 && m <= 111 && Math.floor((f%100)/10) % 2 === 1; };
+const navStep = (f, ring, dir) => { let m = Math.floor(f/100), k = f%100;
+  if(ring === 'o') m = 108 + ((m - 108 + dir + 10) % 10); else k = (k + dir*5 + 100) % 100; return m*100 + k; };
+const adfFmt = t => t % 10 ? (t/10).toFixed(1) : String(t/10);
+
+/* ---------------- default scenario ---------------- */
+function defaultState(){
+  return {
+    tab:'learn', rate:0, theme:'night', follow:true, cov:true, geo:true,
+    cam:{x:0, y:0, s:7},
+    ac:{x:-28, y:-8, hdg:70, alt:4000, spd:180},
+    crs:300, hdgBug:70,
+    ecp:{mode:'FULL', gspd:true, b1:'VOR1', b2:'VOR2'},
+    nav:[
+      {name:'NAV 1', pwr:'ON', act:11680, pre:11430, mem:[11430,11680,0,11500], memLit:false, memIdx:-1, actMode:false, hld:false, dmeHeld:0, tuned:11680},
+      {name:'NAV 2', pwr:'ON', act:11430, pre:11680, mem:[11680,11430,11030,0], memLit:false, memIdx:-1, actMode:false, hld:false, dmeHeld:0, tuned:11430}],
+    adf:{name:'ADF 1', pwr:'ADF', act:3500, pre:3820, mem:[3820,3500,0,0], memLit:false, memIdx:-1, actMode:false, tuned:3500},
+    stations:[
+      {id:1, type:'VOR', ident:'ALP', freq:11430, dme:true,  x:0,   y:0},
+      {id:2, type:'VOR', ident:'BRV', freq:11680, dme:false, x:-30, y:22},
+      {id:3, type:'NDB', ident:'NB',  freq:3820,  x:12,  y:-15},
+      {id:4, type:'ILS', ident:'IAL', freq:11030, dme:false, x:22, y:3, crs:270, gs:3.0, len:1.4}],
+    nextId:5, lesson:0, done:{}
+  };
+}
+let S = Object.assign(defaultState(), store.get(SK, {}));
+['nav','adf','ecp','ac','cam'].forEach(k => { if(!S[k]) S[k] = defaultState()[k]; });
+const save = () => store.set(SK, S);
+
+/* transient (not saved) */
+const T = {sto:[null,null,null], tuneAt:[0,0,0], test:[0,0,0], ev:new Set(), lastTo:null, dmeHist:[], sel:null, placing:null, actHold:[0,0,0], adfDir:0, adfHalf:0};
+const boxOf = i => i < 2 ? S.nav[i] : S.adf;
+
+/* ---------------- reception model (simplified, see About) ---------------- */
+const losNM = alt => 1.23 * Math.sqrt(Math.max(alt, 50));
+function locGeom(st){ const u = unit(st.crs); return {
+  ant:{x: st.x + u.x*st.len, y: st.y + u.y*st.len},
+  gsa:{x: st.x + u.x*0.16, y: st.y + u.y*0.16}}; }
+function receiveNav(freq, ac){
+  let best = null;
+  for(const st of S.stations){
+    if(st.freq !== freq || st.type === 'NDB') continue;
+    if(st.type === 'VOR'){
+      const d = dist(st, ac); if(d > Math.min(130, losNM(ac.alt))) continue;
+      if(!best || d < best.d) best = {st, d, kind:'VOR'};
+    } else {
+      const g = locGeom(st), d = dist(g.ant, ac), R = brg(g.ant, ac);
+      const fa = Math.abs(w180(R - (st.crs + 180))), ba = Math.abs(w180(R - st.crs));
+      const a = Math.min(fa, ba);
+      if(!((a <= 10 && d <= 25) || (a <= 35 && d <= 17))) continue;
+      if(!best || d < best.d) best = {st, d, kind:'LOC'};
+    }
+  }
+  return best;
+}
+function dmeFor(freq, ac){
+  let best = null;
+  for(const st of S.stations){
+    if(st.freq !== freq || !st.dme || st.type === 'NDB') continue;
+    const p = st.type === 'ILS' ? locGeom(st).gsa : st;
+    const h = dist(p, ac); if(h > Math.min(199, losNM(ac.alt))) continue;
+    const slant = Math.hypot(h, ac.alt/6076.1);
+    if(!best || slant < best.d) best = {st, d:slant};
+  }
+  return best;
+}
+function receiveNdb(freq, ac){
+  let best = null;
+  for(const st of S.stations){ if(st.type !== 'NDB' || st.freq !== freq) continue;
+    const d = dist(st, ac); if(d > 75) continue; if(!best || d < best.d) best = {st, d}; }
+  return best;
+}
+function gsInfo(st, ac){
+  const g = locGeom(st), d = dist(g.gsa, ac), R = brg(g.gsa, ac);
+  const lat = Math.abs(w180(R - (st.crs + 180)));
+  if(lat > 60 || d > 18) return null;
+  const elev = Math.atan2(ac.alt/6076.1, d) * R2D;
+  const prot = d <= 10 && lat <= 8 && elev >= 0.45*st.gs && elev <= 1.75*st.gs;
+  return {dev:(elev - st.gs)/0.35, elev, prot, d, lat};
+}
+
+/* ---------------- what each radio is delivering now ---------------- */
+function navOut(i){
+  const b = S.nav[i]; if(b.pwr === 'OFF' || T.test[i]) return {off:true};
+  const r = receiveNav(b.tuned, S.ac);
+  const dmeF = b.hld ? b.dmeHeld : b.tuned;
+  return {r, dme: dmeFor(dmeF, S.ac), ils: isLocF(b.tuned), hld:b.hld};
+}
+function adfOut(){
+  const b = S.adf; if(b.pwr === 'OFF' || T.test[2]) return {off:true};
+  if(b.pwr === 'ANT') return {ant:true};
+  return {r: receiveNdb(b.tuned, S.ac)};
+}
+
+/* ---------------- control box logic ---------------- */
+function tuneLater(i){ T.tuneAt[i] = performance.now() + 900; setTimeout(() => { if(T.tuneAt[i] && performance.now() >= T.tuneAt[i] - 5){ boxOf(i).tuned = boxOf(i).act; T.tuneAt[i] = 0; render(); } }, 910); }
+function knob(i, ring, dir){
+  const b = boxOf(i); if(b.pwr === 'OFF') return;
+  if(T.sto[i]) return;
+  const direct = b.actMode || (i < 2 && b.hld);
+  if(i < 2){
+    if(direct){ b.act = navStep(b.act, ring, dir); tuneLater(i); }
+    else { b.pre = navStep(b.pre, ring, dir); b.memLit = false; }
+  } else {
+    let v = direct ? b.act : b.pre;
+    if(ring === 'o') v = clamp(v + dir*1000, 1900, 17995);
+    else {
+      if(T.adfDir && dir !== T.adfDir) T.adfHalf = 2;
+      const stp = T.adfHalf > 0 ? 5 : 10; if(T.adfHalf > 0) T.adfHalf--;
+      T.adfDir = dir; v = clamp(v + dir*stp, 1900, 17995);
+    }
+    if(direct){ b.act = v; tuneLater(i); } else { b.pre = v; b.memLit = false; }
+  }
+  T.ev.add('KNOB'); render();
+}
+function xfr(i){
+  const b = boxOf(i); if(b.pwr === 'OFF' || b.actMode || (i < 2 && b.hld) || T.sto[i]) return;
+  [b.act, b.pre] = [b.pre, b.act]; b.memLit = false; tuneLater(i); T.ev.add('XFR'); render();
+}
+function mem(i){
+  const b = boxOf(i); if(b.pwr === 'OFF') return;
+  if(T.sto[i]){ T.sto[i].ch = (T.sto[i].ch + 1) % 4; T.sto[i].t = performance.now(); T.ev.add('STO_CH'); render(); return; }
+  if(b.actMode || (i < 2 && b.hld)) return;
+  for(let n = 0; n < 4; n++){ b.memIdx = (b.memIdx + 1) % 4; if(b.mem[b.memIdx]) break; }
+  if(!b.mem[b.memIdx]) return;
+  b.pre = b.mem[b.memIdx]; b.memLit = true; T.ev.add('MEM'); render();
+}
+function sto(i){
+  const b = boxOf(i); if(b.pwr === 'OFF' || b.actMode || (i < 2 && b.hld)) return;
+  if(!T.sto[i]){ let ch = b.mem.findIndex(m => !m); if(ch < 0) ch = 0; T.sto[i] = {ch, t:performance.now()}; T.ev.add('STO1'); }
+  else { b.mem[T.sto[i].ch] = b.pre; T.ev.add('STO2'); T.sto[i] = null; }
+  render();
+}
+function actToggle(i){ const b = boxOf(i); if(b.pwr === 'OFF' || (i < 2 && b.hld)) return; b.actMode = !b.actMode; T.ev.add(b.actMode ? 'ACT_ON' : 'ACT_OFF'); render(); }
+function test(i){ if(boxOf(i).pwr === 'OFF') return; T.test[i] = performance.now() + 2500; T.ev.add('TEST'); render(); }
+function power(i, p){
+  const b = boxOf(i);
+  if(i < 2){
+    if(p === 'HLD' && !b.hld){ b.hld = true; b.dmeHeld = b.tuned; b.actMode = false; T.ev.add('HLD'); }
+    if(p !== 'HLD' && b.hld){ b.hld = false; T.ev.add('HLD_OFF'); }
+  }
+  b.pwr = p; T.sto[i] = null; render();
+}
+
+/* ---------------- control box UI ---------------- */
+/* ---------------- colours ---------------- */
+const C_Y = '#F3E03A', C_W = '#F2F4F6', C_B = '#38D3F0', C_G = '#46E05A', C_M = '#F04BE8', C_A = '#FFB020', C_R = '#FF4D4D', ORG = '#FF9A1F';
+
+/* ---------------- 7-segment digits ---------------- */
+const SEG = {'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg','-':'g','C':'afed','H':'fbgec',' ':''};
+function seg7(text, right, top, h, col){
+  const cells = [];
+  for(const c of String(text)){ if(c === '.' && cells.length) cells[cells.length-1].dot = true; else cells.push({c, dot:false}); }
+  const W = h*0.5, gap = h*0.24, t = h*0.12, dw = h*0.16;
+  const total = cells.length*W + (cells.length-1)*gap + cells.filter(c=>c.dot).length*dw;
+  let x = right - total, out = '';
+  const hz = (x1, x2, yc) => `${x1},${yc} ${x1+t/2},${yc-t/2} ${x2-t/2},${yc-t/2} ${x2},${yc} ${x2-t/2},${yc+t/2} ${x1+t/2},${yc+t/2}`;
+  const vt = (xc, y1, y2) => `${xc},${y1} ${xc+t/2},${y1+t/2} ${xc+t/2},${y2-t/2} ${xc},${y2} ${xc-t/2},${y2-t/2} ${xc-t/2},${y1+t/2}`;
+  for(const cell of cells){
+    const segs = SEG[cell.c] || '', y = top, g = t*0.18, P = [];
+    if(segs.includes('a')) P.push(hz(x+g+t/2, x+W-g-t/2, y+t/2));
+    if(segs.includes('g')) P.push(hz(x+g+t/2, x+W-g-t/2, y+h/2));
+    if(segs.includes('d')) P.push(hz(x+g+t/2, x+W-g-t/2, y+h-t/2));
+    if(segs.includes('f')) P.push(vt(x+t/2, y+t/2+g, y+h/2-g));
+    if(segs.includes('b')) P.push(vt(x+W-t/2, y+t/2+g, y+h/2-g));
+    if(segs.includes('e')) P.push(vt(x+t/2, y+h/2+g, y+h-t/2-g));
+    if(segs.includes('c')) P.push(vt(x+W-t/2, y+h/2+g, y+h-t/2-g));
+    out += P.map(p => `<polygon points="${p}" fill="${col}"/>`).join('');
+    x += W;
+    if(cell.dot){ out += `<rect x="${x+gap*0.3}" y="${top+h-t}" width="${t}" height="${t}" fill="${col}"/>`; x += dw; }
+    x += gap;
+  }
+  return `<g transform="skewX(-5)" style="transform-box:fill-box">${out}</g>`;
+}
+
+/* ---------------- shared knob drawing ---------------- */
+function beadRing(cx, cy, r, n, fill, rot){
+  let s = '';
+  for(let k = 0; k < n; k++){ const a = (k*360/n + (rot||0))*D2R; s += `<circle cx="${cx + r*Math.sin(a)}" cy="${cy - r*Math.cos(a)}" r="${r*0.13}" fill="${fill}"/>`; }
+  return s;
+}
+const posPt = (cx, cy, r, a) => [cx + r*Math.sin(a*D2R), cy - r*Math.cos(a*D2R)];
+const PWR = {nav:{pos:['OFF','ON','HLD'], ang:[-100,-55,0]}, adf:{pos:['OFF','ANT','ADF','TONE'], ang:[-112,-76,-30,14]}};
+T.kRot = [0,0,0,0,0]; T.tog = [0,0,0];
+
+/* ---------------- NAV control box (FCOM DSC.34.5.2.1 figure) ---------------- */
+function navBoxSVG(i){
+  const p = PWR.nav, kc = [75,223], fc = [213,207];
+  const lab = p.pos.map((q,k) => { const [x,y] = posPt(kc[0], kc[1], 46, p.ang[k]);
+    return `<text data-c="pos" data-p="${q}" x="${x}" y="${y+4}" fill="#E8E8E8" font-size="11" text-anchor="middle" font-family="Arial" style="cursor:pointer">${q}</text>`; }).join('');
+  return `<svg viewBox="0 0 283 293" class="unit nav" id="nb${i}" data-box="${i}">
+    <rect x="0" y="0" width="283" height="293" rx="4" fill="#0B0B0B"/>
+    <rect x="0" y="28" width="283" height="110" fill="#4A4A4A"/>
+    <text x="22" y="47" fill="${ORG}" font-size="9" font-family="Arial" text-anchor="middle" id="nb${i}act">A</text>
+    <text x="22" y="58" fill="${ORG}" font-size="9" font-family="Arial" text-anchor="middle" class="actl">C</text>
+    <text x="22" y="69" fill="${ORG}" font-size="9" font-family="Arial" text-anchor="middle" class="actl">T</text>
+    <g id="nb${i}up"></g><g id="nb${i}lo"></g>
+    <text x="240" y="60" fill="${ORG}" font-size="12" font-family="Arial" text-anchor="middle">XFR</text>
+    <text x="240" y="125" fill="${ORG}" font-size="12" font-family="Arial" text-anchor="middle">MEM</text>
+    <g data-c="tog" style="cursor:pointer"><rect x="222" y="64" width="36" height="50" fill="transparent"/>
+      <circle cx="240" cy="89" r="12" fill="#BDBDBD" stroke="#777"/><circle cx="240" cy="89" r="8" fill="#9A9A9A"/>
+      <g id="nb${i}lever"><path d="M 236 89 L 233 72 Q 240 64 247 72 L 244 89 Z" fill="#D9D9D9" stroke="#666"/></g></g>
+    <text x="44" y="132" fill="${ORG}" font-size="11" font-family="Arial" id="nb${i}mem">MEM</text>
+    <text x="78" y="132" fill="${ORG}" font-size="11" font-family="Arial" id="nb${i}rmt">RMT</text>
+    <text x="186" y="132" fill="${ORG}" font-size="11" font-family="Arial" id="nb${i}hld">HLD</text>
+    <line x1="${posPt(kc[0],kc[1],46,0)[0]}" y1="${kc[1]-38}" x2="${posPt(kc[0],kc[1],46,0)[0]}" y2="${kc[1]-30}" stroke="#E8E8E8" stroke-width="2"/>
+    ${lab}
+    <g data-c="pwr" style="cursor:pointer"><circle cx="${kc[0]}" cy="${kc[1]}" r="31" fill="#5E5E5E"/>${beadRing(kc[0],kc[1],28,18,'#3E3E3E')}
+      <circle cx="${kc[0]}" cy="${kc[1]}" r="21" fill="#707070" stroke="#4A4A4A"/><g id="nb${i}pwr"></g>
+      <text x="${kc[0]}" y="${kc[1]+5}" fill="#EEE" font-size="14" font-family="Arial" text-anchor="middle" pointer-events="none">V</text></g>
+    <text x="153" y="187" fill="#E8E8E8" font-size="11" font-family="Arial" text-anchor="middle">STO</text>
+    <circle data-c="sto" cx="153" cy="203" r="10" fill="#9D9D9D" stroke="#666" style="cursor:pointer"/>
+    <text x="153" y="254" fill="#E8E8E8" font-size="11" font-family="Arial" text-anchor="middle">TEST</text>
+    <circle data-c="test" cx="153" cy="271" r="10" fill="#9D9D9D" stroke="#666" style="cursor:pointer"/>
+    <text x="213" y="254" fill="#E8E8E8" font-size="11" font-family="Arial" text-anchor="middle">ACT</text>
+    <circle data-c="actpb" cx="213" cy="271" r="10" fill="#9D9D9D" stroke="#666" style="cursor:pointer"/>
+    <circle id="nb${i}actring" cx="213" cy="271" r="13" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="0 82" transform="rotate(-90 213 271)"/>
+    ${beadRing(118,271,3.2,6,'#777')}<circle cx="118" cy="271" r="1.4" fill="#777"/>
+    <text x="240" y="160" fill="#E8E8E8" font-size="17" font-family="Arial" text-anchor="middle">NAV</text>
+    <g data-c="freq" style="cursor:pointer"><circle data-ring="o" cx="${fc[0]}" cy="${fc[1]}" r="37" fill="#5B5B5B"/><g id="nb${i}kno" pointer-events="none"></g>
+      <circle data-ring="i" cx="${fc[0]}" cy="${fc[1]}" r="23" fill="#6E6E6E" stroke="#3A3A3A" stroke-width="3"/><g id="nb${i}kni" pointer-events="none"></g></g>
+  </svg>`;
+}
+/* ---------------- ADF control box (FCOM DSC.34.6.2.1 figure) ---------------- */
+function adfBoxSVG(){
+  const p = PWR.adf, kc = [62,196], fc = [180,170];
+  const lab = p.pos.map((q,k) => { const [x,y] = posPt(kc[0], kc[1], 42, p.ang[k]);
+    return `<text data-c="pos" data-p="${q}" x="${x}" y="${y+4}" fill="#F2F2F2" font-size="10" text-anchor="middle" font-family="Times New Roman,serif" style="cursor:pointer">${q}</text>`; }).join('');
+  return `<svg viewBox="0 0 233 247" class="unit adf" id="nb2" data-box="2">
+    <rect x="0" y="0" width="233" height="247" rx="3" fill="#585858"/>
+    <text x="8" y="19" fill="#F2F2F2" font-size="15" font-family="Times New Roman,serif">Collins</text>
+    <text x="216" y="19" fill="#222" font-size="13" text-anchor="middle">⊗</text>
+    <rect x="0" y="27" width="233" height="90" fill="#050505"/>
+    <text x="11" y="45" fill="#F2F2F2" font-size="11" font-family="Times New Roman,serif" text-anchor="middle" id="nb2act">A</text>
+    <text x="11" y="57" fill="#F2F2F2" font-size="11" font-family="Times New Roman,serif" text-anchor="middle" class="actl">C</text>
+    <text x="11" y="69" fill="#F2F2F2" font-size="11" font-family="Times New Roman,serif" text-anchor="middle" class="actl">T</text>
+    <g id="nb2up"></g><g id="nb2lo"></g>
+    <text x="200" y="60" fill="#F2F2F2" font-size="11" font-family="Times New Roman,serif" text-anchor="middle">XFR</text>
+    <text x="200" y="110" fill="#F2F2F2" font-size="11" font-family="Times New Roman,serif" text-anchor="middle">MEM</text>
+    <g data-c="tog" style="cursor:pointer"><rect x="186" y="62" width="28" height="38" fill="transparent"/>
+      <circle cx="200" cy="81" r="10" fill="#C9C9C9" stroke="#777"/><circle id="nb2lever" cx="200" cy="81" r="5" fill="#8C8C8C"/></g>
+    <text x="36" y="112" fill="${ORG}" font-size="12" font-family="Times New Roman,serif" id="nb2mem">MEM</text>
+    ${lab}
+    <line x1="${posPt(kc[0],kc[1],34,-28)[0]}" y1="${posPt(kc[0],kc[1],34,-28)[1]}" x2="${posPt(kc[0],kc[1],28,-28)[0]}" y2="${posPt(kc[0],kc[1],28,-28)[1]}" stroke="#111" stroke-width="2"/>
+    <g data-c="pwr" style="cursor:pointer"><circle cx="${kc[0]}" cy="${kc[1]}" r="25" fill="#8F8F8F" stroke="#3A3A3A" stroke-width="2"/><circle cx="${kc[0]}" cy="${kc[1]}" r="15" fill="#4C4C4C"/><g id="nb2pwr"></g></g>
+    <text x="118" y="149" fill="#F2F2F2" font-size="12" font-family="Times New Roman,serif" text-anchor="middle">STO</text>
+    <circle data-c="sto" cx="118" cy="163" r="8.5" fill="#6A6A6A" stroke="#222" style="cursor:pointer"/>
+    <text x="116" y="203" fill="#F2F2F2" font-size="12" font-family="Times New Roman,serif" text-anchor="middle">TEST</text>
+    <circle data-c="test" cx="124" cy="216" r="8.5" fill="#6A6A6A" stroke="#222" style="cursor:pointer"/>
+    <text x="212" y="217" fill="#F2F2F2" font-size="12" font-family="Times New Roman,serif" text-anchor="middle">ACT</text>
+    <circle data-c="actpb" cx="186" cy="214" r="8.5" fill="#6A6A6A" stroke="#222" style="cursor:pointer"/>
+    <circle id="nb2actring" cx="186" cy="214" r="11.5" fill="none" stroke="${C_B}" stroke-width="2.5" stroke-dasharray="0 73" transform="rotate(-90 186 214)"/>
+    ${beadRing(96,215,3,6,'#333')}<circle cx="96" cy="215" r="1.3" fill="#333"/>
+    <text x="208" y="138" fill="#F2F2F2" font-size="16" font-family="Times New Roman,serif" text-anchor="middle">ADF</text>
+    <text x="15" y="236" fill="#222" font-size="12" text-anchor="middle">⊗</text><text x="216" y="236" fill="#222" font-size="12" text-anchor="middle">⊗</text>
+    <g data-c="freq" style="cursor:pointer"><circle data-ring="o" cx="${fc[0]}" cy="${fc[1]}" r="30" fill="#2B2B2B"/><g id="nb2kno" pointer-events="none"></g>
+      <circle data-ring="i" cx="${fc[0]}" cy="${fc[1]}" r="17" fill="#4A4A4A" stroke="#1A1A1A" stroke-width="3"/><g id="nb2kni" pointer-events="none"></g></g>
+  </svg>`;
+}
+/* ---------------- ECP (FCOM DSC.34.4.2.8 figure) ---------------- */
+const BRGPOS = {b1:{pos:['ADF1','VOR1','OFF'], ang:[55,90,125], side:1}, b2:{pos:['ADF2','VOR2','OFF'], ang:[-55,-90,-125], side:-1}};
+function ecpSVG(){
+  const screw = (x,y) => `<circle cx="${x}" cy="${y}" r="15" fill="#E9E9E9" stroke="#333" stroke-width="2"/><line x1="${x-9}" y1="${y+9}" x2="${x+9}" y2="${y-9}" stroke="#333" stroke-width="3"/>`;
+  const brg = (k, cx) => { const P = BRGPOS[k];
+    return P.pos.map((q,j) => { const [x,y] = posPt(cx, 117, 33, P.ang[j]);
+      return `<line x1="${posPt(cx,117,24,P.ang[j])[0]}" y1="${posPt(cx,117,24,P.ang[j])[1]}" x2="${posPt(cx,117,29,P.ang[j])[0]}" y2="${posPt(cx,117,29,P.ang[j])[1]}" stroke="#F2F2F2"/>
+      <text data-c="${k}" data-p="${q}" x="${x + P.side*4}" y="${y+3.5}" fill="#F2F2F2" font-size="9.5" font-family="Arial" text-anchor="${P.side > 0 ? 'start' : 'end'}" style="cursor:pointer">${q}</text>`; }).join('')
+      + `<g data-c="${k}" style="cursor:pointer"><circle cx="${cx}" cy="117" r="21" fill="#0A0A0A" stroke="#333" stroke-width="2"/><g id="e_${k}"></g></g>`; };
+  return `<svg viewBox="0 0 428 160" class="unit ecp" id="ecp">
+    <path d="M 14 0 H 414 L 428 14 V 146 L 414 160 H 14 L 0 146 V 14 Z" fill="#6B6B6B"/>
+    ${screw(18,40)}${screw(18,118)}${screw(410,40)}${screw(410,118)}
+    <g data-c="fullarc" style="cursor:pointer"><rect x="94" y="12" width="46" height="48" rx="6" fill="#0A0A0A"/><text x="117" y="31" fill="#F2F2F2" font-size="11" font-family="Arial" text-anchor="middle">FULL</text>
+      <line x1="103" y1="36" x2="131" y2="36" stroke="#F2F2F2"/><text x="117" y="51" fill="#F2F2F2" font-size="11" font-family="Arial" text-anchor="middle">ARC</text></g>
+    <g data-c="gsttg" style="cursor:pointer"><rect x="288" y="12" width="46" height="48" rx="6" fill="#0A0A0A"/><text x="311" y="31" fill="#F2F2F2" font-size="11" font-family="Arial" text-anchor="middle">GSPD</text>
+      <line x1="297" y1="36" x2="325" y2="36" stroke="#F2F2F2"/><text x="311" y="51" fill="#F2F2F2" font-size="11" font-family="Arial" text-anchor="middle">TTG</text></g>
+    ${brg('b1', 64)}${brg('b2', 364)}
+    <text x="52" y="152" fill="#F2F2F2" font-size="9" font-family="Arial" text-anchor="middle">BRG</text><circle cx="70" cy="149" r="4.5" fill="#BDBDBD" stroke="#333"/>
+    <text x="348" y="152" fill="#F2F2F2" font-size="9" font-family="Arial" text-anchor="middle">BRG</text><path d="M 366 144 L 371 149 L 366 154 L 361 149 Z" fill="#BDBDBD" stroke="#333"/>
+    <text x="378" y="153" fill="#F2F2F2" font-size="8" font-family="Arial">✦ SPERRY</text>
+    <g><circle cx="169" cy="104" r="22" fill="#0A0A0A" stroke="#333" stroke-width="2"/><circle cx="169" cy="104" r="14" fill="#0A0A0A" stroke="#F2F2F2"/><text x="169" y="108" fill="#F2F2F2" font-size="9" font-family="Arial" text-anchor="middle">TEST</text>
+      <line x1="155" y1="118" x2="150" y2="123" stroke="#F2F2F2" stroke-width="2.5"/><text x="150" y="133" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="end">OFF</text>
+      <text x="146" y="141" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">ADI</text><text x="146" y="152" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">DIM</text>
+      <text x="194" y="141" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">DH</text><text x="194" y="152" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">TEST</text></g>
+    <g><circle cx="262" cy="117" r="21" fill="#0A0A0A" stroke="#333" stroke-width="2"/><line x1="262" y1="117" x2="250" y2="130" stroke="#F2F2F2" stroke-width="2.5"/><text x="240" y="134" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="end">OFF</text>
+      <text x="240" y="152" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">HSI DIM</text><text x="290" y="152" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">WX DIM</text></g>
+  </svg>`;
+}
+/* ---------------- CRS1-HDG panel (FCOM DSC.34.4.2.5 figure) ---------------- */
+function crsHdgSVG(){
+  const oct = (cx, cy, r) => Array.from({length:8}, (_,k) => posPt(cx, cy, r, k*45 + 22.5).join(',')).join(' ');
+  return `<svg viewBox="0 0 457 255" class="unit crs" id="crshdg">
+    <rect x="2" y="2" width="453" height="251" rx="16" fill="#666666" stroke="#222" stroke-width="3"/>
+    <text x="40" y="44" fill="#111" font-size="34" text-anchor="middle">⊕</text><text x="418" y="235" fill="#111" font-size="34" text-anchor="middle">⊕</text>
+    <text x="150" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">CRS1</text>
+    <text x="330" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">HDG</text>
+    <text x="40" y="228" fill="#F2F2F2" font-size="26" font-family="Times New Roman,serif">✧ SPERRY</text>
+    <g data-c="crs" style="cursor:pointer"><circle cx="150" cy="148" r="60" fill="#8A8A8A" stroke="#222" stroke-width="3"/><g id="crsBeads"></g>
+      <circle cx="150" cy="148" r="45" fill="#050505" stroke="#222" stroke-width="3"/>
+      <path d="M 145 185 V 135 H 136 L 150 115 L 164 135 H 155 V 185 Z" fill="${ORG}" stroke="#111"/></g>
+    <g data-c="hdg" style="cursor:pointer"><polygon points="${oct(330,148,62)}" fill="#8A8A8A" stroke="#222" stroke-width="3"/><polygon points="${oct(330,148,52)}" fill="#6A6A6A" stroke="#222" stroke-width="2"/>
+      <circle cx="330" cy="148" r="42" fill="#050505"/>
+      <path d="M 302 140 H 322 L 316 156 H 302 Z M 358 140 H 338 L 344 156 H 358 Z" fill="${C_B}"/></g>
+  </svg>`;
+}
+
+/* ---------------- wiring of the units ---------------- */
+/* long-press repeat: starts after 450 ms, steps every 90 ms, x5 after 2 s of holding */
+let rep = null;
+function startRepeat(fn){ stopRepeat(); const t0 = performance.now();
+  rep = {to: setTimeout(function go(){ const held = performance.now() - t0; fn(held > 2000 ? 5 : 1); rep.to = setTimeout(go, held > 1200 ? 60 : 90); }, 450)}; }
+function stopRepeat(){ if(rep){ clearTimeout(rep.to); rep = null; } }
+T.actTimer = [0,0,0];
+function holdAct(i, on){
+  clearTimeout(T.actTimer[i]);
+  if(on && boxOf(i).actMode){ T.actHold[i] = 0; actToggle(i); return; }   /* second press: back to normal (FCOM item 7) */
+  if(on){ T.actHold[i] = performance.now(); T.actTimer[i] = setTimeout(() => { T.actHold[i] = 0; actToggle(i); }, 2000); }
+  else T.actHold[i] = 0;
+}
+function bindUnit(svg, i){
+  const dirOf = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) < r.width/2 ? -1 : 1; };
+  svg.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, b = boxOf(i);
+    const pk = i < 2 ? PWR.nav : PWR.adf;
+    if(c === 'freq'){ const ring = e.target.dataset.ring || 'o', d = dirOf(e, el.querySelector('[data-ring="o"]'));
+      knob(i, ring, d); T.kRot[i] += 12*d; (()=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}})();
+      startRepeat(() => { knob(i, ring, d); T.kRot[i] += 12*d; render(); }); }
+    else if(c === 'tog'){ const r = el.getBoundingClientRect(), up = (e.clientY - r.top) < r.height/2; T.tog[i] = up ? 1 : -1; setTimeout(() => { T.tog[i] = 0; render(); }, 220); up ? xfr(i) : mem(i); }
+    else if(c === 'sto') sto(i);
+    else if(c === 'test') test(i);
+    else if(c === 'actpb'){ holdAct(i, true); (()=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}})(); }
+    else if(c === 'pos') power(i, el.dataset.p);
+    else if(c === 'pwr'){ const k = pk.pos.indexOf(b.pwr), n = clamp(k + dirOf(e, el), 0, pk.pos.length-1); power(i, pk.pos[n]); }
+    render();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => svg.addEventListener(ev, () => { holdAct(i, false); stopRepeat(); }));
+  svg.addEventListener('wheel', e => {
+    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, dir = e.deltaY < 0 ? 1 : -1;
+    if(c === 'freq'){ e.preventDefault(); knob(i, e.target.dataset.ring || 'o', dir); T.kRot[i] += 12*dir; render(); }
+    else if(c === 'pwr'){ e.preventDefault(); const pk = i < 2 ? PWR.nav : PWR.adf, k = pk.pos.indexOf(boxOf(i).pwr); power(i, pk.pos[clamp(k + dir, 0, pk.pos.length-1)]); }
+  }, {passive:false});
+}
+function buildUnits(){
+  $('glare').innerHTML = `<div class="u"><div class="ul">NAV 1 · glareshield</div>${navBoxSVG(0)}</div><div class="u small"><div class="ul">CRS 1 – HDG</div>${crsHdgSVG()}</div><div class="u"><div class="ul">NAV 2 · glareshield</div>${navBoxSVG(1)}</div>`;
+  $('pedestal').innerHTML = `<div class="u wide"><div class="ul">EFIS CONTROL PANEL · pedestal</div>${ecpSVG()}</div><div class="u"><div class="ul">ADF control box · pedestal</div>${adfBoxSVG()}</div>`;
+  [0,1,2].forEach(i => bindUnit($('nb'+i), i));
+  const ecp = $('ecp');
+  ecp.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c;
+    if(c === 'fullarc') S.ecp.mode = S.ecp.mode === 'FULL' ? 'ARC' : 'FULL';
+    else if(c === 'gsttg') S.ecp.gspd = !S.ecp.gspd;
+    else if(c === 'b1' || c === 'b2'){
+      const P = BRGPOS[c].pos;
+      if(el.dataset.p) S.ecp[c] = el.dataset.p;
+      else { const r = el.getBoundingClientRect(), down = (e.clientY - r.top) > r.height/2, k = P.indexOf(S.ecp[c]); S.ecp[c] = P[clamp(k + (down ? 1 : -1), 0, 2)]; }
+    }
+    save(); render();
+  });
+  const ch = $('crshdg');
+  const turn = (c, n) => { if(c === 'crs') S.crs = w360(S.crs + n) || 360; else S.hdgBug = w360(S.hdgBug + n) || 360; T.kRot[c === 'crs' ? 3 : 4] += 8*Math.sign(n); render(); };
+  /* click = ±1, double click = ±10 in all, long press = repeat, faster the longer you hold */
+  let lastClick = {c:null, dir:0, t:0};
+  ch.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, r = el.getBoundingClientRect();
+    const dir = (e.clientX - r.left) < r.width/2 ? -1 : 1, now = performance.now();
+    const dbl = lastClick.c === c && lastClick.dir === dir && now - lastClick.t < 380;
+    turn(c, dir*(e.shiftKey ? 10 : dbl ? 9 : 1)); lastClick = dbl ? {c:null, dir:0, t:0} : {c, dir, t:now};
+    (()=>{try{ch.setPointerCapture(e.pointerId)}catch(_){}})();
+    startRepeat(n => turn(c, dir*n));
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => ch.addEventListener(ev, () => { stopRepeat(); save(); }));
+  ch.addEventListener('wheel', e => { const el = e.target.closest('[data-c]'); if(!el) return; e.preventDefault(); turn(el.dataset.c, (e.deltaY < 0 ? 1 : -1)*(e.shiftKey ? 10 : 1)); save(); }, {passive:false});
+}
+function renderUnits(now){
+  [0,1,2].forEach(i => {
+    const b = boxOf(i), nav = i < 2, fmt = nav ? navFmt : (t => (t/10).toFixed(1));
+    const off = b.pwr === 'OFF', testing = T.test[i] > now, st = T.sto[i];
+    let up = fmt(b.act), lo = fmt(b.pre);
+    if(testing){ up = nav ? '888.88' : '1888.8'; lo = up; }
+    else if(st){ up = 'CH ' + (st.ch + 1); }
+    else if(nav && b.hld){ lo = fmt(b.dmeHeld); }
+    else if(b.actMode){ lo = nav ? '---.--' : '----.-'; }
+    const H = nav ? 34 : 33, R = nav ? 212 : 178, col = ORG;
+    $('nb'+i+'up').innerHTML = off ? '' : seg7(up, R, nav ? 40 : 33, H, col);
+    $('nb'+i+'lo').innerHTML = off ? '' : seg7(lo, R, nav ? 84 : 76, H, col);
+    const lit = (id, on) => { const el = $(id); if(el) el.style.opacity = (!off && on) ? 1 : 0; };
+    lit('nb'+i+'mem', testing || (b.memLit && !st && !b.actMode && !(nav && b.hld)));
+    lit('nb'+i+'rmt', testing);
+    if(nav) lit('nb'+i+'hld', testing || b.hld);
+    const mismatch = !off && b.tuned !== b.act, actOn = testing || (mismatch && Math.floor(now/250) % 2);
+    const actEls = [$('nb'+i+'act'), ...$('nb'+i).querySelectorAll('.actl')];
+    actEls.forEach(el => el.style.opacity = (!off && actOn) ? 1 : 0);
+    const pk = nav ? PWR.nav : PWR.adf, a = pk.ang[pk.pos.indexOf(b.pwr)];
+    const kc = nav ? [75,223] : [62,196], rr = nav ? 18 : 13;
+    $('nb'+i+'pwr').innerHTML = `<line x1="${kc[0]}" y1="${kc[1]}" x2="${posPt(kc[0],kc[1],rr,a)[0]}" y2="${posPt(kc[0],kc[1],rr,a)[1]}" stroke="${nav ? '#F2F2F2' : '#F2F2F2'}" stroke-width="3" stroke-linecap="round"/>`;
+    const fc = nav ? [213,207] : [180,170], ro = nav ? 33 : 26, ri = nav ? 19 : 13;
+    $('nb'+i+'kno').innerHTML = beadRing(fc[0], fc[1], ro, nav ? 20 : 18, nav ? '#3A3A3A' : '#5A5A5A', T.kRot[i]);
+    $('nb'+i+'kni').innerHTML = beadRing(fc[0], fc[1], ri, 10, nav ? '#555' : '#2E2E2E', -T.kRot[i]);
+    const lv = $('nb'+i+'lever');
+    if(nav) lv.setAttribute('transform', T.tog[i] ? `rotate(${T.tog[i] > 0 ? 0 : 180} 240 89)` : `scale(1 0.55) translate(0 ${89/0.55 - 89})`);
+    else lv.setAttribute('cy', 81 - T.tog[i]*6);
+    const ring = $('nb'+i+'actring'), circ = 2*Math.PI*(nav ? 13 : 11.5), p = T.actHold[i] ? Math.min(1, (now - T.actHold[i])/2000) : 0;
+    ring.setAttribute('stroke-dasharray', `${p*circ} ${circ}`);
+  });
+  /* ECP knobs */
+  ['b1','b2'].forEach(k => { const P = BRGPOS[k], cx = k === 'b1' ? 64 : 364, a = P.ang[P.pos.indexOf(S.ecp[k])];
+    $('e_'+k).innerHTML = `<line x1="${cx}" y1="117" x2="${posPt(cx,117,19,a)[0]}" y2="${posPt(cx,117,19,a)[1]}" stroke="#F2F2F2" stroke-width="3.5" stroke-linecap="round"/>`; });
+  $('crsBeads').innerHTML = beadRing(150, 148, 52, 20, '#B5B5B5', T.kRot[3]);
+}
+
+/* ---------------- EHSI (FCOM DSC.34.4.2.2 / 2.3 figures) ---------------- */
+function pt(c, r, a){ return [c.x + r*Math.sin(a*D2R), c.y - r*Math.cos(a*D2R)]; }
+const pad3 = v => String(Math.round(v) % 360 || 360).padStart(3,'0');
+function renderEHSI(){
+  const ac = S.ac, hdg = ac.hdg, arc = S.ecp.mode === 'ARC';
+  const C = arc ? {x:200, y:262} : {x:205, y:176}, R = arc ? 172 : 104;
+  const vis = rel => !arc || Math.abs(w180(rel)) <= 45.5;
+  const F = 'font-family="Arial"';
+  let s = `<defs><clipPath id="scr"><rect x="28" y="22" width="344" height="294"/></clipPath></defs>
+    <path d="M 26 2 H 374 L 398 26 V 320 L 374 344 H 26 L 2 320 V 26 Z" fill="#8C8C8C"/>
+    <path d="M 96 344 H 304 L 290 378 H 110 Z" fill="#8C8C8C"/><text x="140" y="368" fill="#333" font-size="16" text-anchor="middle">⊕</text><text x="260" y="368" fill="#333" font-size="16" text-anchor="middle">⊕</text>
+    <rect x="28" y="22" width="344" height="294" rx="8" fill="#000"/>`;
+  let g = '';
+  /* heading scale */
+  for(let d = 0; d < 360; d += 5){
+    const rel = w180(d - hdg); if(!vis(rel)) continue;
+    const big = d % 10 === 0, [x1,y1] = pt(C, R, rel), [x2,y2] = pt(C, R - (big ? 11 : 6), rel);
+    g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C_W}" stroke-width="${big ? 1.8 : 1.2}"/>`;
+    if(d % 30 === 0 && (!arc || Math.abs(rel) <= 40)){ const [tx,ty] = pt(C, R - 20, rel), lab = {0:'N',90:'E',180:'S',270:'W'}[d] || String(d/10);
+      g += `<text x="${tx}" y="${ty+4.5}" fill="${C_W}" font-size="13" text-anchor="middle" ${F} transform="rotate(${rel} ${tx} ${ty})">${lab}</text>`; }
+  }
+  if(arc){ g += `<path d="M ${pt(C,R,-45.5).join(' ')} A ${R} ${R} 0 0 1 ${pt(C,R,45.5).join(' ')}" fill="none" stroke="${C_W}" stroke-width="1.5"/>`;
+    g += `<rect x="184" y="${C.y-R-34}" width="32" height="17" fill="none" stroke="${C_W}"/><text x="200" y="${C.y-R-21}" fill="${C_W}" font-size="13" text-anchor="middle" ${F}>${pad3(hdg)}</text>`;
+    g += `<path d="M 192 ${C.y-R-17} v 6 M 208 ${C.y-R-17} v 6" stroke="${C_W}"/>`; }
+  else g += `<path d="M ${C.x} ${C.y-R-2} l -6 -11 h 12 z" fill="${C_W}"/>`;
+  /* heading bug */
+  const hb = w180(S.hdgBug - hdg);
+  if(vis(hb)) g += `<path transform="translate(${C.x} ${C.y}) rotate(${hb})" d="M -11 ${-R-3} V ${-R+6} H -4 L 0 ${-R+1} L 4 ${-R+6} H 11 V ${-R-3}" fill="none" stroke="${C_B}" stroke-width="2"/>`;
+  else { const right = hb > 0; const [ax, ay] = pt(C, R + 4, right ? 47 : -47);
+    g += `<path transform="translate(${ax} ${ay}) rotate(${right ? 47 : -47})" d="${right ? 'M -6 -5 L 6 0 L -6 5 Z' : 'M 6 -5 L -6 0 L 6 5 Z'}" fill="${C_B}"/>`; }
+  /* bearing pointers: stubs from the dial towards the centre, circle (N°1) or diamond (N°2) */
+  const bp = (src, col, dia) => {
+    if(src === 'OFF') return {txt:''};
+    let b = null;
+    if(src.startsWith('VOR')){ const o = navOut(src === 'VOR1' ? 0 : 1); if(!o.off && o.r && o.r.kind === 'VOR') b = brg(S.ac, o.r.st); }
+    else if(src === 'ADF1'){ const o = adfOut(); if(o.r) b = brg(S.ac, o.r.st); }
+    const txt = src.replace(/(\d)$/, ' $1');
+    if(b === null) return {txt, none:true};
+    const rel = w180(b - hdg); if(!vis(rel)) return {txt, hid:true};
+    /* FCOM DSC.34.4.2.2 / 34.6.1.1 figures: N°1 = line ending in a circle; N°2 = line, diamond, then two parallel lines */
+    const top = -R + (arc ? 4 : 10);
+    let h = `<g transform="translate(${C.x} ${C.y}) rotate(${rel})" stroke="${col}" fill="none" stroke-width="2">`;
+    if(!dia){ const cy = -R*0.56; h += `<path d="M 0 ${top} V ${cy - 6}"/><circle cx="0" cy="${cy}" r="6"/>`; }
+    else { const dy = -R*0.64, leg = -R*0.42;
+      h += `<path d="M 0 ${top} V ${dy - 6.5}"/><path d="M 0 ${dy - 6.5} L 6.5 ${dy} L 0 ${dy + 6.5} L -6.5 ${dy} Z"/>`
+        + `<path d="M -4.5 ${dy + 2} V ${leg} M 4.5 ${dy + 2} V ${leg}"/>`; }
+    return {txt, html: h + '</g>'};
+  };
+  const p1 = bp(S.ecp.b1, C_B, false), p2 = bp(S.ecp.b2, C_G, true);
+  g += (p1.html || '') + (p2.html || '');
+  T.ptrHidden = !!(p1.hid || p2.hid);
+  /* course pointer, deviation, TO/FROM */
+  const o = navOut(0), b0 = S.nav[0], crsRel = w180(S.crs - hdg);
+  let dev = null, tofrom = null, devTxt = '';
+  if(!o.off && o.r){
+    if(o.r.kind === 'VOR'){
+      const Rr = brg(o.r.st, S.ac), diff = w180(Rr - S.crs);
+      if(Math.abs(diff) <= 90){ tofrom = 'FROM'; dev = -diff/5; } else { tofrom = 'TO'; dev = w180(Rr - (S.crs + 180))/5; }
+      devTxt = `radial ${pad3(Rr)}°, ${tofrom}`;
+    } else {
+      const st = o.r.st, gg = locGeom(st), Rr = brg(gg.ant, S.ac), front = Math.abs(w180(Rr - (st.crs + 180))) <= 90;
+      dev = (front ? w180(Rr - (st.crs + 180)) : -w180(Rr - st.crs)) / 1.25;
+      devTxt = (front ? 'front course sector' : 'back course sector') + `, LOC course ${pad3(st.crs)}°` + (Math.abs(w180(S.crs - st.crs)) > 3 ? ' (CRS is not set to the LOC course, so the picture is rotated)' : '');
+    }
+  }
+  if(T.lastTo && tofrom && T.lastTo !== tofrom) T.ev.add('TOFROM_FLIP');
+  T.lastTo = tofrom;
+  const Lc = arc ? {head0:-(R-10), head1:-74, bar:30, tail0:40, tail1:62, dx:22, tf:-58} : {head0:-(R-12), head1:-58, bar:40, tail0:58, tail1:R-14, dx:22, tf:-48};
+  let cp = `<g transform="translate(${C.x} ${C.y}) rotate(${crsRel})" fill="none" stroke="${C_Y}" stroke-width="1.8">`;
+  cp += `<path d="M -4 ${Lc.head1} V ${Lc.head0+16} H -9 L 0 ${Lc.head0} L 9 ${Lc.head0+16} H 4 V ${Lc.head1} Z"/>`;
+  cp += `<rect x="-4" y="${Lc.tail0}" width="8" height="${Lc.tail1 - Lc.tail0}" rx="3"/>`;
+  for(const k of [-2,-1,1,2]) cp += `<circle cx="${k*Lc.dx}" cy="0" r="3.4" stroke="${C_W}" stroke-width="1.5"/>`;
+  if(dev === null) cp += `<path d="M ${-2.6*Lc.dx} -15 L ${2.6*Lc.dx} 15 M ${-2.6*Lc.dx} 15 L ${2.6*Lc.dx} -15" stroke="${C_R}" stroke-width="2"/>`;
+  if(dev !== null){ const dd = clamp(dev, -2.4, 2.4); cp += `<rect x="${dd*Lc.dx - 4}" y="${-Lc.bar}" width="8" height="${2*Lc.bar}" rx="3"/>`;
+    if(tofrom) cp += `<path d="${tofrom === 'TO' ? `M -7 ${Lc.tf+6} L 0 ${Lc.tf-7} L 7 ${Lc.tf+6} Z` : `M -7 ${Lc.tf-6} L 0 ${Lc.tf+7} L 7 ${Lc.tf-6} Z`}" stroke="${C_M}" stroke-width="2"/>`; }
+  cp += '</g>';
+  g += cp;
+  /* aircraft symbol */
+  g += `<g transform="translate(${C.x} ${C.y})" stroke="${C_W}" stroke-width="2.2" fill="none"><path d="M 0 -12 V 16 M -13 0 H 13 M -5 13 H 5"/></g>`;
+  /* glide slope (only with an ILS frequency) */
+  let gsTxt = '';
+  const ilsSel = isLocF(b0.act);
+  if(ilsSel){
+    const gx = 352, gy = arc ? 150 : C.y;
+    g += [-2,-1,1,2].map(k => `<circle cx="${gx}" cy="${gy + k*20}" r="3.4" fill="none" stroke="${C_W}" stroke-width="1.5"/>`).join('') + `<rect x="${gx-7}" y="${gy-2.5}" width="14" height="5" fill="none" stroke="${C_W}" stroke-width="1.5"/>`;
+    const gi = !o.off && o.r && o.r.kind === 'LOC' ? gsInfo(o.r.st, S.ac) : null;
+    if(gi){ const y = gy + clamp(gi.dev, -2.4, 2.4)*20;
+      g += `<rect x="${gx-7}" y="${y-7}" width="14" height="14" fill="none" stroke="${C_G}" stroke-width="1.6"/><text x="${gx}" y="${y+4.5}" fill="${C_G}" font-size="11" text-anchor="middle" ${F}>G</text>`;
+      gsTxt = `GS: elevation ${gi.elev.toFixed(2)}° vs ${o.r.st.gs.toFixed(1)}°` + (gi.prot ? '' : ' · OUTSIDE the protected volume, false captures possible'); }
+    else { g += `<path d="M ${gx-11} ${gy-50} L ${gx+11} ${gy+50} M ${gx+11} ${gy-50} L ${gx-11} ${gy+50}" stroke="${C_R}" stroke-width="2"/>`; gsTxt = 'GS: no valid signal (red cross, index removed)'; }
+  }
+  s += `<g clip-path="url(#scr)">${g}</g>`;
+  /* data around the dial */
+  const src = isLocF(b0.act) ? 'ILS1' : 'VOR1', dm = o.off ? null : o.dme;
+  s += `<text x="40" y="44" fill="${C_W}" font-size="11" ${F}>CRS</text><text x="40" y="62" fill="${C_Y}" font-size="13" ${F}>${pad3(S.crs)}</text>`;
+  s += `<text x="360" y="44" fill="${C_W}" font-size="12" text-anchor="end" ${F}>${src}</text>`;
+  s += `<text x="360" y="62" text-anchor="end" font-size="13" ${F}><tspan fill="${dm ? C_B : C_A}">${dm ? (dm.d < 100 ? dm.d.toFixed(1) : Math.round(dm.d)) : '---'}</tspan><tspan fill="${C_W}" font-size="11"> NM</tspan></text>`;
+  if(o.hld && !o.off) s += `<text x="${arc ? 262 : 282}" y="62" fill="${C_A}" font-size="13" text-anchor="middle" ${F}>H</text>`;
+  const lg = (y, p, col, dia) => p.txt ? (dia ? `<path d="M 40 ${y-12} l 6 6 l -6 6 l -6 -6 z" fill="none" stroke="${col}" stroke-width="1.8"/>` : `<circle cx="40" cy="${y-6}" r="5" fill="none" stroke="${col}" stroke-width="1.8"/>`)
+      + `<text x="${dia ? 34 : 34}" y="${y+10}" fill="${C_W}" font-size="11" ${F}>${p.txt}</text>` : '';
+  s += lg(arc ? 200 : 222, p1, C_B, false) + lg(arc ? 236 : 254, p2, C_G, true);
+  s += `<text x="40" y="282" fill="${C_W}" font-size="11" ${F}>HDG</text><text x="40" y="300" fill="${C_B}" font-size="13" ${F}>${pad3(S.hdgBug)}</text>`;
+  const rate = dm ? (S.rate === 0 ? 0 : T.dmeRate) : null;
+  if(S.ecp.gspd){ const v = rate == null ? null : Math.round(Math.abs(rate));
+    s += `<text x="360" y="282" fill="${C_W}" font-size="11" text-anchor="end" ${F}>GSPD</text><text x="360" y="300" text-anchor="end" font-size="13" ${F}><tspan fill="${v == null ? C_A : C_B}">${v == null ? '---' : v}</tspan><tspan fill="${C_W}" font-size="11"> KTS</tspan></text>`; }
+  else { const t = (dm && rate != null && rate < -5) ? Math.round(dm.d / -rate * 60) : null;
+    s += `<text x="360" y="282" fill="${C_W}" font-size="11" text-anchor="end" ${F}>TTG</text><text x="360" y="300" text-anchor="end" font-size="13" ${F}><tspan fill="${t == null ? C_A : C_B}">${t == null ? '--' : t}</tspan><tspan fill="${C_W}" font-size="11"> MIN</tspan></text>`; }
+  $('ehsi').innerHTML = s;
+  /* readout */
+  const lines = [];
+  lines.push(`<b>NAV 1</b> tuned ${navFmt(b0.tuned)}${b0.tuned !== b0.act ? ' (retuning)' : ''}: ` + (o.off ? 'box OFF or in test' : o.r ? `${o.r.st.ident} ${o.r.kind === 'VOR' ? 'VOR' : 'LOC'} received, ${devTxt}${dev !== null ? `, bar ${Math.abs(dev) < .05 ? 'centred' : (Math.abs(dev).toFixed(1) + ' dot' + (dev < 0 ? ' left' : ' right'))}${Math.abs(dev) > 2.4 ? ' (full scale)' : ''}` : ''}` : 'no valid signal: red cross on the deviation scale, bar and TO/FROM removed'));
+  lines.push(`<b>DME 1</b> on ${navFmt(o.hld ? b0.dmeHeld : b0.tuned)}${o.hld ? ' (HELD)' : ''}: ` + (dm ? `${dm.st.ident} ${dm.d.toFixed(1)} NM slant range` : 'no DME on that frequency in range: amber dashes'));
+  if(gsTxt) lines.push(gsTxt);
+  const a = adfOut(); lines.push(`<b>ADF 1</b> ${adfFmt(S.adf.tuned)} kHz: ` + (a.off ? 'OFF or in test' : a.ant ? 'ANT mode, audio only, no bearing' : a.r ? `${a.r.st.ident} NDB, bearing ${pad3(brg(S.ac, a.r.st))}° (relative ${String(Math.round(w360(brg(S.ac, a.r.st) - hdg))).padStart(3,'0')}°)` : 'no NDB received'));
+  if(T.ptrHidden) lines.push('ARC mode: a bearing pointer is hidden because its station is outside the ±45° heading scale.');
+  $('readout').innerHTML = lines.join('<br>');
+}
+/* ---------------- map ---------------- */
+const map = $('map');
+let VW = 800, VH = 560;
+function toS(p){ return [VW/2 + (p.x - S.cam.x)*S.cam.s, VH/2 - (p.y - S.cam.y)*S.cam.s]; }
+function toW(sx, sy){ return {x: S.cam.x + (sx - VW/2)/S.cam.s, y: S.cam.y - (sy - VH/2)/S.cam.s}; }
+function renderMap(){
+  const r = map.getBoundingClientRect(); VW = r.width || 800; VH = r.height || 560;
+  map.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
+  const grid = getComputedStyle(document.documentElement).getPropertyValue('--grid'), dim = getComputedStyle(document.documentElement).getPropertyValue('--dim');
+  let s = '';
+  const step = S.cam.s > 12 ? 5 : 10, tl = toW(0,0), br = toW(VW,VH);
+  for(let x = Math.floor(tl.x/step)*step; x <= br.x; x += step){ const [sx] = toS({x, y:0}); s += `<line x1="${sx}" y1="0" x2="${sx}" y2="${VH}" stroke="${grid}"/>`; }
+  for(let y = Math.floor(br.y/step)*step; y <= tl.y; y += step){ const [,sy] = toS({x:0, y}); s += `<line x1="0" y1="${sy}" x2="${VW}" y2="${sy}" stroke="${grid}"/>`; }
+  s += `<text x="${VW-12}" y="22" fill="${dim}" font-size="12" text-anchor="end" font-family="B612 Mono">N ↑ · grid ${step} NM</text>`;
+  /* coverage */
+  if(S.cov) for(const st of S.stations){ if(st.type !== 'ILS') continue;
+    const g = locGeom(st), A = g.ant, back = st.crs + 180;
+    const wedge = (ang, d) => { const [ax,ay] = toS(A), p1 = toS({x:A.x + unit(back-ang).x*d, y:A.y + unit(back-ang).y*d}), p2 = toS({x:A.x + unit(back+ang).x*d, y:A.y + unit(back+ang).y*d});
+      return `<path d="M ${ax} ${ay} L ${p1.join(' ')} A ${d*S.cam.s} ${d*S.cam.s} 0 0 1 ${p2.join(' ')} Z" fill="${C_M}" fill-opacity=".06" stroke="${C_M}" stroke-opacity=".35" stroke-dasharray="4 4"/>`; };
+    s += wedge(35, 17) + wedge(10, 25);
+    const G = g.gsa, [gx,gy] = toS(G), q1 = toS({x:G.x + unit(back-8).x*10, y:G.y + unit(back-8).y*10}), q2 = toS({x:G.x + unit(back+8).x*10, y:G.y + unit(back+8).y*10});
+    s += `<path d="M ${gx} ${gy} L ${q1.join(' ')} L ${q2.join(' ')} Z" fill="${C_M}" fill-opacity=".12" stroke="${C_M}" stroke-opacity=".6"/>`;
+  }
+  /* geometry lines */
+  if(S.geo){
+    const o = navOut(0);
+    if(!o.off && o.r && o.r.kind === 'VOR'){ const st = o.r.st, u = unit(S.crs);
+      const a = toS({x:st.x - u.x*80, y:st.y - u.y*80}), b = toS({x:st.x + u.x*80, y:st.y + u.y*80});
+      s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C_Y}" stroke-dasharray="7 5" stroke-opacity=".7"/>`; }
+    const line = (st, col) => { const [x1,y1] = toS(S.ac), [x2,y2] = toS(st); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-opacity=".55" stroke-width="1.5"/>`; };
+    const pr = (src, col) => { if(src.startsWith('VOR')){ const q = navOut(src === 'VOR1' ? 0 : 1); if(!q.off && q.r && q.r.kind === 'VOR') line(q.r.st, col); }
+      else if(src === 'ADF1'){ const q = adfOut(); if(q.r) line(q.r.st, col); } };
+    pr(S.ecp.b1, C_B); pr(S.ecp.b2, C_G);
+  }
+  /* stations */
+  for(const st of S.stations){
+    const [x,y] = toS(st), sel = T.sel === st.id, col = sel ? C_A : 'currentColor';
+    let g = `<g data-st="${st.id}" style="cursor:move;color:var(--txt)">`;
+    if(st.type === 'VOR'){
+      g += `<path d="M ${x-9} ${y} L ${x-4.5} ${y-8} L ${x+4.5} ${y-8} L ${x+9} ${y} L ${x+4.5} ${y+8} L ${x-4.5} ${y+8} Z" fill="none" stroke="${col}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="1.8" fill="${col}"/>`;
+      if(st.dme) g += `<rect x="${x-12}" y="${y-11}" width="24" height="22" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+    } else if(st.type === 'NDB'){
+      g += `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="2 3"/><circle cx="${x}" cy="${y}" r="3" fill="${col}"/>`;
+    } else {
+      const u = unit(st.crs), e = toS({x:st.x + u.x*st.len, y:st.y + u.y*st.len});
+      g += `<line x1="${x}" y1="${y}" x2="${e[0]}" y2="${e[1]}" stroke="${col}" stroke-width="6" stroke-linecap="butt" stroke-opacity=".8"/>`;
+      const f = toS({x:st.x - u.x*10, y:st.y - u.y*10});
+      g += `<line x1="${x}" y1="${y}" x2="${f[0]}" y2="${f[1]}" stroke="${C_M}" stroke-width="1.2" stroke-dasharray="6 4"/>`;
+      const h = toS({x:st.x - u.x*3, y:st.y - u.y*3});
+      g += `<circle data-crs="${st.id}" cx="${h[0]}" cy="${h[1]}" r="7" fill="${C_M}" fill-opacity=".35" stroke="${C_M}" style="cursor:grab"><title>drag to turn the runway</title></circle>`;
+      if(st.dme) g += `<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+    }
+    const lab = st.type === 'NDB' ? adfFmt(st.freq) : navFmt(st.freq);
+    g += `<text x="${x+14}" y="${y-10}" fill="${col}" font-size="12" font-family="B612 Mono">${st.ident} ${lab}${st.type === 'ILS' ? ' RWY ' + String(Math.round(st.crs/10)%36||36).padStart(2,'0') : ''}</text></g>`;
+    s += g;
+  }
+  /* aircraft */
+  const [ax,ay] = toS(S.ac), u = unit(S.ac.hdg);
+  s += `<g transform="translate(${ax} ${ay}) rotate(${S.ac.hdg})" data-ac="1" style="cursor:move">
+    <path d="M 0 -15 L 3 -5 L 15 2 L 15 5 L 3 2 L 2 10 L 6 13 L 6 15 L 0 13 L -6 15 L -6 13 L -2 10 L -3 2 L -15 5 L -15 2 L -3 -5 Z" fill="${C_A}" stroke="#000" stroke-width="1"/></g>`;
+  s += `<line x1="${ax}" y1="${ay}" x2="${ax + u.x*42}" y2="${ay - u.y*42}" stroke="${C_A}" stroke-dasharray="3 3"/><circle data-rot="1" cx="${ax + u.x*42}" cy="${ay - u.y*42}" r="7" fill="${C_A}" fill-opacity=".4" stroke="${C_A}" style="cursor:grab"><title>drag to set heading</title></circle>`;
+  if(T.placing) s += `<text x="12" y="22" fill="${C_A}" font-size="13" font-family="B612 Mono">Click the map to place the ${T.placing}</text>`;
+  map.innerHTML = s;
+}
+/* map interaction */
+let drag = null;
+map.addEventListener('pointerdown', e => {
+  const r = map.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, w = toW(sx, sy);
+  if(T.placing){ addStation(T.placing, w); T.placing = null; render(); return; }
+  const t = e.target;
+  if(t.dataset.rot) drag = {k:'rot'};
+  else if(t.dataset.crs) drag = {k:'crs', id:+t.dataset.crs};
+  else if(t.closest('[data-ac]')) drag = {k:'ac', dx:w.x - S.ac.x, dy:w.y - S.ac.y};
+  else if(t.closest('[data-st]')){ const id = +t.closest('[data-st]').dataset.st, st = S.stations.find(q => q.id === id);
+    T.sel = id; drag = {k:'st', id, dx:w.x - st.x, dy:w.y - st.y}; buildSide(); }
+  else drag = {k:'pan', sx, sy, cx:S.cam.x, cy:S.cam.y};
+  map.setPointerCapture(e.pointerId); render();
+});
+map.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const r = map.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, w = toW(sx, sy);
+  if(drag.k === 'pan'){ S.cam.x = drag.cx - (sx - drag.sx)/S.cam.s; S.cam.y = drag.cy + (sy - drag.sy)/S.cam.s; }
+  else if(drag.k === 'ac'){ S.ac.x = w.x - drag.dx; S.ac.y = w.y - drag.dy; }
+  else if(drag.k === 'rot'){ S.ac.hdg = Math.round(brg(S.ac, w)); }
+  else if(drag.k === 'st'){ const st = S.stations.find(q => q.id === drag.id); st.x = w.x - drag.dx; st.y = w.y - drag.dy; }
+  else if(drag.k === 'crs'){ const st = S.stations.find(q => q.id === drag.id); st.crs = Math.round(w360(brg(w, st))); buildSide(); }
+  render();
+});
+map.addEventListener('pointerup', () => { drag = null; save(); });
+map.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1/1.15); }, {passive:false});
+function zoom(f){ S.cam.s = clamp(S.cam.s*f, 2, 40); render(); }
+function addStation(type, w){
+  const id = S.nextId++;
+  const base = {VOR:{type:'VOR', freq:11300, dme:false}, 'VOR/DME':{type:'VOR', freq:11320, dme:true}, NDB:{type:'NDB', freq:3300}, ILS:{type:'ILS', freq:10910, dme:false, crs:360, gs:3, len:1.4}, 'ILS/DME':{type:'ILS', freq:10950, dme:true, crs:360, gs:3, len:1.4}}[type];
+  S.stations.push(Object.assign({id, ident:'NEW' + id, x:w.x, y:w.y}, base)); T.sel = id; buildSide(); save();
+}
+
+/* ---------------- side panel: lessons / editor ---------------- */
+/* ---------------- side panel: lessons / editor ---------------- */
+const LESSONS = [
+ {t:'XFR: preset to active', p:'On the NAV 1 box, turn the big NAV knob (click its left or right half; the inner cap is the decimals) to set <b>114.30</b> in the lower window. Then flick the toggle up to <b>XFR</b>.', why:'The upper window is the active frequency the receiver is on. The lower one is a preset you prepare without disturbing navigation. XFR exchanges them. The A-C-T letters flash while the receiver retunes.', ref:'FCOM DSC.34.5.2.1 items 2, 3, 4, 5', ok:()=>S.nav[0].act === 11430 && T.ev.has('XFR')},
+ {t:'STO: store a frequency', p:'Set <b>110.30</b> in the lower window. Press <b>STO</b>: the upper window shows the first free channel (CH 3). Within 5 s, flick the toggle down (MEM) to change channel if you want. Press <b>STO</b> again to store.', why:'Four memory channels per box. If you wait more than 5 s the box returns to normal and nothing is stored.', ref:'FCOM DSC.34.5.2.1 item 6', ok:()=>S.nav[0].mem.includes(11030) && T.ev.has('STO2')},
+ {t:'MEM: recall a frequency', p:'Flick the toggle down to <b>MEM</b> until 110.30 is in the lower window: the MEM annunciator comes on. Then flick it up to XFR to make it active.', why:'Each MEM action loads the next memory into the preset window. Turning the knob afterwards puts out MEM: the preset is then your own value.', ref:'FCOM DSC.34.5.2.1 items 4, 9', ok:()=>S.nav[0].act === 11030 && T.ev.has('MEM')},
+ {t:'ACT: tune the active directly', p:'Hold <b>ACT</b> for 2 s (a ring fills around it): the lower window shows dashes. The knob now changes the <b>active</b> frequency: set <b>116.80</b>. Press ACT again to return to normal.', why:'For a quick change of the active frequency only. The preset is not shown in this mode.', ref:'FCOM DSC.34.5.2.1 item 7', ok:()=>S.nav[0].act === 11680 && T.ev.has('ACT_ON') && !S.nav[0].actMode},
+ {t:'DME HOLD', p:'Put <b>114.30</b> (ALP, VOR/DME) active on NAV 1. Turn the left knob to <b>HLD</b>: the HLD annunciator comes on, the lower window shows the held DME frequency and an amber <b>H</b> appears on the EHSI. Now tune the ILS <b>110.30</b> with the NAV knob: ILS1 deviation on the EHSI, distance still from ALP.', why:'With HLD the DME stays locked on the frequency that was active when you selected it, so the NAV receiver is free for another station. Typical use: keep a VOR/DME distance while flying an ILS without its own DME.', ref:'FCOM DSC.34.5.1.5 and DSC.34.5.2.1 items 1, 9 · EHSI H: DSC.34.4.2.2 item 11', ok:()=>S.nav[0].hld && S.nav[0].dmeHeld === 11430 && S.nav[0].tuned === 11030},
+ {t:'ADF and the blue pointer', p:'On the ADF box (pedestal), turn the left knob to <b>ADF</b>, put <b>382</b> (NB) active, and on the EFIS control panel turn the left BRG knob to <b>ADF1</b>. The blue pointer (circle) now points to the NDB. Try ANT: the pointer goes away.', why:'ANT gives audio reception only, ADF gives the bearing, TONE adds a tone for unmodulated stations. The left BRG knob selects VOR 1 or ADF 1 for the blue pointer; the right one selects VOR 2 or ADF 2 for the green pointer (diamond).', ref:'FCOM DSC.34.6.2.1 · ECP: DSC.34.4.2.8 items 5, 6', ok:()=>S.adf.pwr === 'ADF' && S.adf.tuned === 3820 && S.ecp.b1 === 'ADF1'},
+ {t:'ARC mode', p:'Press <b>FULL/ARC</b> on the EFIS control panel. Turn the aircraft on the map (drag the yellow handle) until the NDB is behind you: the blue pointer disappears.', why:'ARC shows 45° either side of the heading. Bearing pointers whose station is outside the scale are not displayed. The heading bug becomes a small blue arrow showing the shortest way to turn.', ref:'FCOM DSC.34.4.2.3', ok:()=>S.ecp.mode === 'ARC' && T.ptrHidden},
+ {t:'TO / FROM over a VOR', p:'Tune <b>116.80</b> (BRV) active on NAV 1, set CRS 1 to the bearing to BRV, set the HDG bug towards it and press FLY ×5 with "follow the HDG bug". Watch the magenta TO arrow flip to FROM as you pass the station.', why:'TO/FROM depends only on where you are relative to the course line through the station, not on your heading. It is not shown for a localizer.', ref:'FCOM DSC.34.4.2.2 item 6', ok:()=>T.ev.has('TOFROM_FLIP')}
+];
+const HELP = `<div class="note"><b>Knobs:</b> click the left half to turn left, the right half to turn right. CRS 1 and HDG: one click = 1°, double click = 10°, hold to run (faster after 2 s). Frequency knobs: the outer ring is MHz (100s of kHz on the ADF), the inner cap the decimals; hold to run. Mouse wheel works on all knobs.<br><b>Toggle:</b> click its upper half for XFR, lower half for MEM. <b>Selector knobs:</b> click a label, or the knob's left/right half.</div>`;
+function buildSide(){
+  const el = $('side');
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+  if(S.tab === 'learn'){
+    el.innerHTML = `<h2><span>LESSONS · ${Object.keys(S.done).length}/${LESSONS.length} DONE</span><button class="btn" id="resetL">RESET</button></h2>` + LESSONS.map((l, i) =>
+      `<div class="les${S.lesson === i ? ' on' : ''}${S.done[i] ? ' done' : ''}" data-l="${i}"><h3><span>${i+1}. ${l.t}</span><i>${S.done[i] ? 'DONE ✓' : ''}</i></h3><p>${l.p}</p><div class="why">${l.why}</div><div class="ref">${l.ref}</div></div>`).join('') + HELP;
+    el.querySelectorAll('.les').forEach(d => d.onclick = () => { S.lesson = +d.dataset.l; T.ev = new Set(); save(); buildSide(); });
+    $('resetL').onclick = () => { const d = defaultState(); Object.assign(S, {nav:d.nav, adf:d.adf, ecp:d.ecp, ac:d.ac, crs:d.crs, hdgBug:d.hdgBug, stations:d.stations, nextId:d.nextId, done:{}, lesson:0}); T.ev = new Set(); save(); buildSide(); render(); };
+    return;
+  }
+  const st = S.stations.find(q => q.id === T.sel);
+  let h = `<h2><span>SANDBOX · ADD A BEACON</span></h2><div class="row">${['VOR','VOR/DME','NDB','ILS','ILS/DME'].map(t => `<button class="btn${T.placing === t ? ' on' : ''}" data-add="${t}">+ ${t}</button>`).join('')}</div>`;
+  if(st){
+    const nav = st.type !== 'NDB';
+    h += `<h2 style="margin-top:12px"><span>EDIT ${st.type}${st.dme ? '/DME' : ''}</span><button class="btn warn" id="del">DELETE</button></h2><div class="ed">
+      <div class="row"><label>IDENT</label><input type="text" id="eId" maxlength="4" value="${st.ident}"></div>
+      <div class="row"><label>FREQ</label><input type="text" id="eF" value="${nav ? navFmt(st.freq) : adfFmt(st.freq)}"><span class="mono" id="eFmsg" style="font-size:10px;color:var(--amber)"></span></div>
+      ${nav ? `<div class="row"><label>DME</label><input type="checkbox" id="eD" ${st.dme ? 'checked' : ''}></div>` : ''}
+      ${st.type === 'ILS' ? `<div class="row"><label>RWY CRS</label><input type="number" id="eC" min="1" max="360" value="${st.crs}"></div><div class="row"><label>GS °</label><input type="number" id="eG" min="2.5" max="4.5" step="0.1" value="${st.gs}"></div>` : ''}
+      <div class="note">${st.type === 'ILS' ? 'The square is the threshold; the runway extends along the course. Drag the pink dot to turn it. Localizer frequencies: 108.10–111.95 with an odd tenths digit.' : st.type === 'VOR' ? 'VOR frequencies: 108.00–117.95; between 108 and 111.95 only the even tenths digits are VORs.' : 'NDB: 190–1799 kHz.'}</div></div>`;
+  } else h += `<div class="note">Click a beacon on the map to edit it, or add one.</div>`;
+  h += `<h2 style="margin-top:12px"><span>HOW THIS MODEL WORKS</span></h2><div class="note">
+    · Controls and EHSI symbols follow the FCOM figures (DSC.34.4.2, 34.5.2.1, 34.6.2.1). Those pages are marked ALL, so they apply to MSN 0903.<br>
+    · Map north is magnetic north (no variation).<br>
+    · <b>Simplified ranges:</b> VOR and DME line of sight (1.23 × √altitude), NDB 75 NM, LOC ±10° to 25 NM and ±35° to 17 NM, GS shown to 18 NM.<br>
+    · GS protected volume per FCOM: 10 NM, ±8°, 45–175 % of the glide angle. Outside it the GS is still shown, with a warning.<br>
+    · <b>Typical sensitivities, not from the FCOM:</b> VOR 5° per dot, LOC 1.25° per dot, GS 0.35° per dot.<br>
+    · GSPD and TTG come from the rate of change of the DME distance, as the FCOM says.<br>
+    · <b>Lost signal</b> is shown as an EHSI source failure (FCOM DSC.34.4.2.12): red cross on the scale and indexes removed, amber dashes for lost digital values (DME, GSPD/TTG), bearing pointer removed with no flag. Treating "no station received" the same way as a failed receiver is my assumption: the receiver then flags its output invalid.<br>
+    · The GS scale shows only when an ILS frequency is selected; TO/FROM is not shown on a localizer (FCOM DSC.34.4.2.2 items 6, 7).<br>
+    · <b>HLD:</b> the FCOM says HLD lets you change the NAV frequency while the DME holds, and the lower window shows the held DME frequency. Here the knob then tunes the upper window directly.<br>
+    · Volume, DIM and DH knobs, RMT and the EFIS TEST are drawn but not simulated.</div>` + HELP;
+  el.innerHTML = h;
+  el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { T.placing = b.dataset.add; buildSide(); render(); });
+  if(st){
+    $('del').onclick = () => { S.stations = S.stations.filter(q => q.id !== st.id); T.sel = null; save(); buildSide(); render(); };
+    $('eId').oninput = e => { st.ident = e.target.value.toUpperCase(); save(); render(); };
+    $('eF').onchange = e => {
+      const v = parseFloat(e.target.value), msg = $('eFmsg'); msg.textContent = '';
+      if(nav){ const f = Math.round(v*100);
+        if(!(f >= 10800 && f <= 11795 && f % 5 === 0)){ msg.textContent = 'invalid NAV frequency'; return; }
+        if(st.type === 'ILS' && !isLocF(f)){ msg.textContent = 'not a LOC frequency'; return; }
+        if(st.type === 'VOR' && isLocF(f)){ msg.textContent = 'that is a LOC frequency'; return; }
+        st.freq = f; }
+      else { const f = Math.round(v*10); if(!(f >= 1900 && f <= 17995)){ msg.textContent = 'out of range'; return; } st.freq = f; }
+      save(); render(); };
+    if($('eD')) $('eD').onchange = e => { st.dme = e.target.checked; save(); buildSide(); render(); };
+    if($('eC')) $('eC').onchange = e => { st.crs = w360(+e.target.value) || 360; save(); render(); };
+    if($('eG')) $('eG').onchange = e => { st.gs = clamp(+e.target.value, 2.5, 4.5); save(); render(); };
+  }
+}
+
+/* ---------------- top-level wiring ---------------- */
+$('tabs').onclick = e => { const t = e.target.dataset.t; if(t){ S.tab = t; T.placing = null; save(); buildSide(); render(); } };
+$('sim').onclick = e => { const r = e.target.dataset.r; if(r !== undefined){ S.rate = +r; save(); syncTop(); } };
+$('theme').onclick = () => { S.theme = S.theme === 'day' ? 'night' : 'day'; save(); syncTop(); render(); };
+$('zin').onclick = () => zoom(1.25); $('zout').onclick = () => zoom(0.8);
+$('center').onclick = () => { S.cam.x = S.ac.x; S.cam.y = S.ac.y; render(); };
+$('follow').onchange = e => { S.follow = e.target.checked; save(); };
+$('cov').onchange = e => { S.cov = e.target.checked; save(); render(); };
+$('geo').onchange = e => { S.geo = e.target.checked; save(); render(); };
+$('acHdg').oninput = e => { S.ac.hdg = +e.target.value; render(); };
+$('acAlt').oninput = e => { S.ac.alt = +e.target.value; render(); };
+$('acSpd').oninput = e => { S.ac.spd = +e.target.value; render(); };
+function syncTop(){
+  document.documentElement.dataset.theme = S.theme; $('theme').textContent = S.theme === 'day' ? 'DAY' : 'NIGHT';
+  document.querySelectorAll('#sim button').forEach(b => b.classList.toggle('on', +b.dataset.r === S.rate));
+  $('follow').checked = S.follow; $('cov').checked = S.cov; $('geo').checked = S.geo;
+}
+function render(){
+  $('acHdg').value = Math.round(S.ac.hdg) % 360; $('acHdgV').textContent = pad3(S.ac.hdg) + '°';
+  $('acAlt').value = S.ac.alt; $('acAltV').textContent = S.ac.alt;
+  $('acSpd').value = S.ac.spd; $('acSpdV').textContent = S.ac.spd;
+  renderUnits(performance.now()); renderEHSI(); renderMap(); checkLesson();
+}
+function checkLesson(){
+  if(S.tab !== 'learn') return;
+  const l = LESSONS[S.lesson]; if(l && !S.done[S.lesson] && l.ok()){ S.done[S.lesson] = true; save(); buildSide(); }
+}
+
+/* ---------------- main loop ---------------- */
+let last = performance.now(), lastR = 0, lastD = null, saveT = 0;
+function tick(now){
+  const dt = Math.min(0.1, (now - last)/1000); last = now;
+  let dirty = false;
+  for(let i = 0; i < 3; i++){
+    const b = boxOf(i);
+    if(T.tuneAt[i] && now >= T.tuneAt[i]){ b.tuned = b.act; T.tuneAt[i] = 0; dirty = true; }
+    if(T.sto[i] && now - T.sto[i].t > 5000){ T.sto[i] = null; dirty = true; }
+    if(T.test[i] && now > T.test[i]){ T.test[i] = 0; dirty = true; }
+    if(T.actHold[i]) dirty = true;
+    if(b.tuned !== b.act) dirty = true;
+  }
+  if(S.rate > 0){
+    const t = dt * S.rate;
+    if(S.follow){ const d = w180(S.hdgBug - S.ac.hdg), m = 3*t; S.ac.hdg = w360(S.ac.hdg + clamp(d, -m, m)); }
+    const u = unit(S.ac.hdg), nm = S.ac.spd/3600*t;
+    S.ac.x += u.x*nm; S.ac.y += u.y*nm; dirty = true;
+  }
+  if(now - lastR > 500){
+    const o = navOut(0), d = (!o.off && o.dme) ? o.dme.d : null;
+    if(d != null && lastD != null && S.rate > 0) T.dmeRate = (d - lastD.d) / ((now - lastD.t)/1000 * S.rate) * 3600;
+    else if(S.rate === 0 || d == null) T.dmeRate = null;
+    lastD = d != null ? {d, t:now} : null; lastR = now; dirty = true;
+  }
+  if(dirty) render();
+  if(now - saveT > 2000){ save(); saveT = now; }
+  requestAnimationFrame(tick);
+}
+buildUnits(); buildSide(); syncTop(); render();
+window.addEventListener('resize', render);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
