@@ -3,59 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ATR 72 NAV Trainer</title>
+<title>ATR 72-500 IFR Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0A0E13;--panel:#121926;--panel2:#0E141D;--line:#1D2938;--cyan:#3FC6E0;--green:#4ADE80;--amber:#EFB54A;--txt:#D9E1EA;--dim:#7E8CA0;--map:#0D1520;--grid:#172333;--deck:#1E2329}
 html[data-theme="day"]{--bg:#F4F2EC;--panel:#FFFFFF;--panel2:#EDEAE1;--line:#D9D4C6;--cyan:#0A7C99;--green:#157A43;--amber:#8F6710;--txt:#1E242B;--dim:#68727E;--map:#E9EEF2;--grid:#D3DBE2;--deck:#3A4048}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--txt)}
 body{font-family:'B612',sans-serif;font-size:13px;line-height:1.45}
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .mono{font-family:'B612 Mono',monospace}
-.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.top h1{font-size:13px;letter-spacing:.05em;flex:1;min-width:180px}
-.top h1 small{display:block;font-family:'B612 Mono',monospace;font-size:10px;color:var(--dim);font-weight:400}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{font-family:'B612 Mono',monospace;font-size:11px;padding:6px 10px;color:var(--dim)}
 .seg button.on{background:var(--cyan);color:var(--bg);font-weight:700}
 .btn{font-family:'B612 Mono',monospace;font-size:11px;border:1px solid var(--line);border-radius:7px;padding:5px 9px;color:var(--txt);background:var(--panel)}
 .btn.on{border-color:var(--cyan);color:var(--cyan)}
 .btn.warn{color:var(--amber)}
-.wrap{display:grid;grid-template-columns:minmax(620px,1.1fr) minmax(0,1fr);gap:12px;padding:12px;max-width:1750px;margin:0 auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
 .card h2{font-family:'B612 Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:var(--dim);font-weight:400;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px;align-items:center}
-.cockpit{background:var(--deck);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
-.glare,.pedestal{display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
 .u{display:flex;flex-direction:column;align-items:center;gap:3px}
-.ul{font-family:'B612 Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#9AA4B0;text-transform:uppercase}
 .unit{display:block;user-select:none;-webkit-user-select:none;touch-action:none}
-.unit.nav{width:205px}.unit.adf{width:190px}.unit.ecp{width:330px}.unit.crs{width:150px}
-.mid{display:flex;justify-content:center}
-#ehsiWrap{width:440px;max-width:100%;aspect-ratio:400/380}
-#ehsi{width:100%;display:block;cursor:zoom-in}
-#ehsi.big{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,94vw,calc(94vh*400/380));cursor:default;filter:drop-shadow(0 12px 32px rgba(0,0,0,.45))}
-#ehsiBack{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.35);cursor:zoom-out}
-#ehsiBack[hidden]{display:none}
 .readout{font-family:'B612 Mono',monospace;font-size:11px;color:var(--dim);line-height:1.6;min-height:70px;background:var(--panel);border-radius:9px;padding:8px 10px}
 .readout b{color:var(--txt);font-weight:400}
-.right{display:flex;flex-direction:column;gap:12px;min-width:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
 .row label{font-family:'B612 Mono',monospace;font-size:10.5px;color:var(--dim)}
 input[type=range]{accent-color:var(--cyan);width:100px}
 input[type=text],input[type=number]{font-family:'B612 Mono',monospace;font-size:12px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:90px}
-#map{width:100%;height:460px;display:block;background:var(--map);border-radius:9px;touch-action:none;cursor:grab}
-.les{border:1px solid var(--line);border-radius:9px;padding:8px;margin-bottom:7px;cursor:pointer}
-.les.on{border-color:var(--cyan)}.les.done{border-color:var(--green)}
-.les h3{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;gap:6px}
-.les h3 i{font-style:normal;font-family:'B612 Mono',monospace;font-size:10px;color:var(--green)}
-.les p,.les .why,.les .ref{display:none}
-.les.on p{display:block;font-size:12px;margin-top:4px}
-.les.on .why{display:block;font-size:11.5px;color:var(--dim);margin-top:5px;border-left:2px solid var(--cyan);padding-left:7px;border-radius:0}
-.les.on .ref{display:block;font-family:'B612 Mono',monospace;font-size:10px;color:var(--amber);margin-top:4px}
-.ed .row label{min-width:54px}
 .note{font-size:11.5px;color:var(--dim);margin-top:6px}
 .note b{color:var(--amber);font-weight:400}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-family:'B612 Mono',monospace;font-size:10px;color:var(--dim);margin-top:4px}
@@ -72,13 +46,6 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
 .popb .live{font-family:'B612 Mono',monospace;font-size:11px;background:var(--panel2);border-radius:8px;padding:8px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#1E2329;color:#F2F4F6;border:1px solid #EFB54A;border-radius:10px;padding:10px 14px;font-size:13px;max-width:min(520px,92vw);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .toast[hidden]{display:none}
-.lv{display:flex;flex-direction:column;gap:6px;margin:6px 0}
-.lv button{text-align:left;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
-.lv button.on{border-color:var(--cyan)}
-.lv button b{display:block;font-size:12.5px}.lv button span{font-size:11.5px;color:var(--dim)}
-.gmsg{border-radius:9px;padding:9px 10px;margin:8px 0;font-size:13px;background:var(--panel2)}
-.gmsg.ok{border:1px solid var(--green);color:var(--green)}.gmsg.ko{border:1px solid var(--amber)}
-.stats{font-family:'B612 Mono',monospace;font-size:11px;color:var(--dim)}
 .navtab table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
 .navtab th{font-family:'B612 Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:var(--dim);font-weight:400;text-align:left;padding:4px;border-bottom:1px solid var(--line)}
 .navtab td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -88,46 +55,73 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
 .navtab .tp{font-family:'B612 Mono',monospace;font-size:10.5px;white-space:nowrap}
 .navtab td.act{white-space:nowrap;text-align:right}.navtab td.act button{border:1px solid var(--line);border-radius:6px;width:26px;height:24px;margin-left:3px}
 .navtab .err{font-family:'B612 Mono',monospace;font-size:10px;color:#E5484D}
-@media (max-width:1180px){.wrap{grid-template-columns:1fr}}
-@media (max-width:680px){.wrap{padding:6px}.unit.nav{width:46vw}.unit.adf{width:46vw}.unit.ecp{width:94vw}.unit.crs{width:40vw}#map{height:380px}}
+
+[hidden]{display:none!important}
+.toast{left:auto;right:16px;bottom:14px;transform:none;max-width:min(460px,92vw)}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:13px;letter-spacing:.05em;flex:1;min-width:170px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:10px;padding:10px;max-width:1900px;margin:0 auto;align-items:start}
+.cockpit{container-type:inline-size;background:var(--deck);border-radius:12px;padding:8px}
+.deck{--u:min(1cqw,1.03vh);display:flex;flex-direction:column;gap:calc(1*var(--u))}
+.glare{display:flex;gap:calc(1.2*var(--u));justify-content:center;align-items:flex-end}
+.gc{display:flex;flex-direction:column;align-items:center;gap:2px}.gr{display:flex;gap:calc(.8*var(--u));align-items:flex-end}
+.u{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ul{font-family:'B612 Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#C3CBD4;text-transform:uppercase;white-space:nowrap;min-height:18px;display:flex;align-items:center}
+.unit.nav{width:calc(21*var(--u))}.unit.crs{width:calc(12.6*var(--u))}.unit.afcs{width:calc(27.4*var(--u))}.unit.adu{width:calc(33*var(--u))}
+.main{display:grid;grid-template-columns:calc(25*var(--u)) calc(34*var(--u)) calc(25*var(--u));gap:calc(.6*var(--u)) calc(1.4*var(--u));justify-content:center;align-items:center}
+.main svg{width:100%;display:block;user-select:none;-webkit-user-select:none;touch-action:none}
+.cell{position:relative;min-width:0}.cell>.i{position:absolute;right:0;top:0;z-index:3;background:var(--deck)}
+.strip{display:flex;justify-content:center;gap:10px;align-items:center;margin-bottom:3px}
+.apoff{background:#0a0303;border:2px solid #666;border-radius:4px;font:700 11px/1 Arial;color:#3a1414;padding:4px 9px}
+.fdsw{font:10px/1 Arial;color:#F2F2F2;border:1px solid #888;border-radius:4px;padding:4px 7px;background:#333}.fdsw.off{color:#888}
+.big{cursor:zoom-in}
+.cell svg.big.on{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,94vw,calc(94vh*400/380));cursor:default;filter:drop-shadow(0 12px 32px rgba(0,0,0,.45))}
+#bigBack{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.35);cursor:zoom-out}
+.right{display:flex;flex-direction:column;gap:10px;min-width:0}
+#map{width:100%;height:max(270px,calc(100vh - 545px));display:block;background:var(--map);border-radius:9px;touch-action:none;cursor:grab}
+.pedestal{background:var(--deck);border-radius:12px;padding:8px;display:grid;grid-template-columns:1.62fr 1fr;gap:6px 10px;align-items:end}
+.pedestal .u{min-width:0}.pedestal svg.unit{width:100%}.pedestal .g3 svg,.pedestal .g4 svg{max-height:158px}.pedestal .g2 svg{max-height:138px}.pedestal .g1 svg{max-height:124px}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}.deck{--u:1cqw}#map{height:380px}}
+@media (max-width:640px){.wrap{padding:5px}.cockpit{padding:5px}.glare{flex-wrap:wrap}.gc{order:-1;width:100%}.unit.nav{width:calc(46*var(--u))}.unit.crs{width:calc(23*var(--u))}.unit.afcs{width:calc(50*var(--u))}.unit.adu{width:calc(80*var(--u))}
+ .main{grid-template-columns:1fr 1fr}.cell.ce,.cell.ch{grid-column:1/3;width:84%;justify-self:center}.cell.ce{order:-2}.cell.ch{order:-1}.pedestal{grid-template-columns:1fr 1fr}.pedestal .g1{grid-column:1/3}.pedestal .g2{order:3}}
 </style>
 </head>
 <body>
 <div class="top">
- <h1>ATR 72-500 · NAV &amp; EHSI TRAINER</h1>
- <div class="seg" id="tabs"><button data-t="sand">EHSI SANDBOX</button><button data-t="game">WHERE AM I?</button><button data-t="learn">LEARN THE BOXES</button></div>
- <div class="seg" id="sim"><button data-r="0">PAUSE</button><button data-r="1">FLY ×1</button><button data-r="5">×5</button><button data-r="20">×20</button></div>
- <button class="btn" id="theme">DAY</button>
+ <h1>ATR 72-500 · IFR TRAINER</h1>
+ <div class="seg" id="side" role="group" aria-label="Seat"><button data-s="0">CAPT</button><button data-s="1">F/O</button></div>
+ <div class="seg" id="sim"><button data-r="0">PAUSE</button><button data-r="1">×1</button><button data-r="5">×5</button><button data-r="20">×20</button></div>
+ <button class="btn" id="reset">RESET FLIGHT</button><button class="btn" id="snd">SOUND</button><button class="btn" id="theme">DAY</button>
 </div>
 <div id="pop" class="pop" hidden><div class="popc" role="dialog" aria-modal="true"><div class="poph"><b id="popT"></b><button class="btn" id="popX">CLOSE</button></div><div id="popB" class="popb"></div></div></div>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div><div id="bigBack" hidden></div>
 <div class="wrap">
- <div class="cockpit">
+ <div class="cockpit"><div class="deck">
   <div class="glare" id="glare"></div>
-  <div class="mid"><div class="u"><div class="ul">EHSI <button class="i" data-info="ehsi" aria-label="Explain the EHSI">i</button></div><div id="ehsiWrap"><svg id="ehsi" viewBox="0 0 400 380" aria-label="EHSI, tap to enlarge"></svg></div></div></div>
-  <div id="ehsiBack" hidden></div>
-  <div class="pedestal" id="pedestal"></div>
- </div>
+  <div class="strip"><span class="apoff" id="apoff">AP/OFF</span><button class="fdsw" id="fdsw">FD BARS</button></div>
+  <div class="main">
+   <div class="cell"><button class="i" data-info="asi" aria-label="Explain">i</button><svg id="asi" viewBox="0 0 200 200"></svg></div>
+   <div class="cell ce"><button class="i" data-info="eadi" aria-label="Explain the EADI">i</button><svg id="eadi" class="big" viewBox="0 0 400 344"></svg></div>
+   <div class="cell"><svg id="alti" viewBox="0 0 200 200"></svg></div>
+   <div class="cell"><button class="i" data-info="rmi" aria-label="Explain">i</button><svg id="rmi" viewBox="0 0 200 200"></svg></div>
+   <div class="cell ch"><button class="i" data-info="ehsi" aria-label="Explain the EHSI">i</button><svg id="ehsi" class="big" viewBox="0 0 400 380"></svg></div>
+   <div class="cell"><svg id="vsi" viewBox="0 0 200 200"></svg></div>
+  </div>
+ </div></div>
  <div class="right">
   <section class="card">
-   <h2><span>MAP <button class="i" data-info="map" aria-label="Explain the map">i</button></span><span class="row" style="margin:0"><button class="btn" id="zin">+</button><button class="btn" id="zout">−</button><button class="btn" id="center">CENTER A/C</button></span></h2>
+   <h2><span>MAP <button class="i" data-info="map" aria-label="Explain the map">i</button></span><span class="row" style="margin:0"><button class="btn" id="navT">NAVAIDS</button><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="center">CENTER A/C</button><button class="btn" id="clr">CLEAR TRACK</button></span></h2>
    <svg id="map"></svg>
-   <div class="row">
-    <label>HDG</label><input type="range" id="acHdg" min="0" max="359" step="1"><span class="mono" id="acHdgV"></span>
-    <label>ALT ft</label><input type="range" id="acAlt" min="0" max="25000" step="100"><span class="mono" id="acAltV"></span>
-    <label>GS kt</label><input type="range" id="acSpd" min="80" max="280" step="5"><span class="mono" id="acSpdV"></span>
-   </div>
-   <div class="row"><label><input type="checkbox" id="follow"> follow HDG bug</label><label><input type="checkbox" id="cov"> coverage</label><label><input type="checkbox" id="geo"> bearing lines</label></div>
-   <div id="navtab" class="navtab"></div>
+   <div id="navdrawer" hidden><div class="row" id="addrow"></div><div class="row"><label><input type="checkbox" id="cov"> ILS coverage</label><label><input type="checkbox" id="geo"> bearing lines</label></div><div id="navtab" class="navtab"></div></div>
   </section>
-  <aside class="card" id="side"></aside>
+  <div class="pedestal" id="pedestal"></div>
  </div>
 </div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const SK = 'atr72-nav-trainer.v2';
+const SK = 'atr72-ifr-trainer.v1';
 const D2R = Math.PI/180, R2D = 180/Math.PI;
 const w360 = a => ((a % 360) + 360) % 360;
 const w180 = a => { a = w360(a); return a > 180 ? a - 360 : a; };
@@ -145,25 +139,29 @@ const adfFmt = t => t % 10 ? (t/10).toFixed(1) : String(t/10);
 /* ---------------- default scenario ---------------- */
 function defaultState(){
   return {
-    tab:'sand', rate:0, theme:'day', follow:true, cov:true, geo:true,
-    cam:{x:0, y:0, s:7},
-    ac:{x:-28, y:-8, hdg:70, alt:4000, spd:180},
-    crs:300, hdgBug:70,
-    ecp:{mode:'FULL', gspd:true, b1:'VOR1', b2:'VOR2'},
+    rate:1, theme:'day', cov:false, geo:false, follow:true, navOpen:false, snd:true, side:0,
+    cam:{x:-14, y:0, s:7},
+    ac:{x:-28, y:-8, hdg:70, alt:5000, tas:0, ias:200, gam:0, pitch:0, bank:0, vs:0, tq:50},
+    pw:{pl:.5, lim:'CRZ'},
+    crs:[300, 70], hdgBug:70, spdBug:200,
+    ecp:[{mode:'FULL', gspd:true, b1:'VOR1', b2:'VOR2'}, {mode:'FULL', gspd:true, b1:'VOR1', b2:'VOR2'}],
+    rmi:[{a:'VOR', b:'VOR'}, {a:'VOR', b:'VOR'}],
+    af:{ap:true, yd:true, cpl:0, dual:false, bankLo:false, lat:'HDG', latCap:false, latArm:null, vert:'ALT', vCap:false, altArm:false, gsArm:false,
+      presel:5000, vs:0, ias:200, alt:5000, pit:0, hdgRef:70, bankRef:null, hErr:0},
     nav:[
       {name:'NAV 1', pwr:'ON', act:11680, pre:11430, mem:[11430,11680,0,11500], memLit:false, memIdx:-1, actMode:false, hld:false, dmeHeld:0, tuned:11680},
       {name:'NAV 2', pwr:'ON', act:11430, pre:11680, mem:[11680,11430,11030,0], memLit:false, memIdx:-1, actMode:false, hld:false, dmeHeld:0, tuned:11430}],
-    adf:{name:'ADF 1', pwr:'ADF', act:3500, pre:3820, mem:[3820,3500,0,0], memLit:false, memIdx:-1, actMode:false, tuned:3500},
+    adf:{name:'ADF 1', pwr:'ADF', act:3820, pre:3500, mem:[3820,3500,0,0], memLit:false, memIdx:-1, actMode:false, tuned:3820},
     stations:[
       {id:1, type:'VOR', ident:'ALP', freq:11430, dme:true,  x:0,   y:0},
       {id:2, type:'VOR', ident:'BRV', freq:11680, dme:false, x:-30, y:22},
       {id:3, type:'NDB', ident:'NB',  freq:3820,  x:12,  y:-15},
-      {id:4, type:'ILS', ident:'IAL', freq:11030, dme:false, x:22, y:3, crs:270, gs:3.0, len:1.4}],
-    nextId:5, lesson:0, done:{}
+      {id:4, type:'ILS', ident:'IAL', freq:11030, dme:true, x:22, y:3, crs:270, gs:3.0, len:1.4}],
+    nextId:5
   };
 }
 let S = Object.assign(defaultState(), store.get(SK, {}));
-['nav','adf','ecp','ac','cam'].forEach(k => { if(!S[k]) S[k] = defaultState()[k]; });
+['nav','adf','ecp','ac','cam','af','pw','rmi','crs'].forEach(k => { if(!S[k]) S[k] = defaultState()[k]; });
 const save = () => store.set(SK, S);
 
 /* transient (not saved) */
@@ -280,7 +278,199 @@ function power(i, p){
   }
   b.pwr = p; T.sto[i] = null; render();
 }
+/* ---------------- flight model: 21 t, ISA, clean, two engines ---------------- */
+const W_N = 21000*9.80665, S_REF = 61, KT = 0.514444, FT = 0.3048;
+function isa(hft){ const T = 288.15 - 0.0019812*hft, th = T/288.15; return {T, sigma: Math.pow(th, 4.25588), delta: Math.pow(th, 5.25588), a: 661.479*Math.sqrt(th)}; }
+/* IAS taken as CAS */
+function casToTas(cas, h){ const s = isa(h), qc = Math.pow(1 + 0.2*(cas/661.479)**2, 3.5) - 1; return s.a*Math.sqrt(5*(Math.pow(qc/s.delta + 1, 2/7) - 1)); }
+function tasToCas(tas, h){ const s = isa(h), qc = s.delta*(Math.pow(1 + 0.2*(tas/s.a)**2, 3.5) - 1); return 661.479*Math.sqrt(5*(Math.pow(qc + 1, 2/7) - 1)); }
+const lerpT = (xs, ys, x) => { if(x <= xs[0]) return ys[0]; for(let i = 1; i < xs.length; i++) if(x <= xs[i]) return ys[i-1] + (ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]); return ys[ys.length-1]; };
+/* rated torque at ISA, from the climb and cruise power tables */
+const TQ_CLB = {h:[0,4000,6000,8000,10000,12000,14000,16000,18000,20000,22000,24000,25000],
+  v:{170:[97.2,97.2,95.1,91,87,83.9,80.5,76.6,72.3,67.9,63.7,59.8,57.9], 190:[97.2,97.2,96.6,92.5,88.4,85.3,82.1,78.7,74.4,70.1,66,62.1,60.3]}};
+const TQ_CRZ = {h:[0,5000,7500,10000,12500,15000,17500,20000,22500,25000],
+  v:{170:[94.5,93.5,89.1,84,78.9,75.9,70.8,65.7,60.7,56.2], 190:[94.5,94.2,90.7,85.6,80.6,77.5,73,67.9,63.1,58.6], 210:[94.5,94.5,92.2,87.4,82.5,79.1,75.3,70.5,65.7,61.3],
+     230:[94.5,94.5,93.8,89.4,84.7,81,78,73.3,68.7,64.3], 250:[94.5,94.5,94.4,91.6,87.1,82.8,80.6,76.3,71.9,67.7]}};
+function maxTq(h, ias, lim){ const t = lim === 'CLB' ? TQ_CLB : TQ_CRZ, ks = Object.keys(t.v).map(Number); return lerpT(ks, ks.map(k => lerpT(t.h, t.v[k], h)), ias); }
+const CD0 = .03587, KI = .03071, TQ_FI = 2, CL0 = .36, CLA = .096, CL_MAX = 1.6, CL_WARN = 1.35, G0 = 9.80665, MASS = 21000, FPM = 196.8504;
+const etaP = V => .9914 + .1372*(V/KT - 230)/100;
+const alphaFor = (q, n) => (n*W_N/(q*S_REF) - CL0)/CLA;
+const vmoCas = h => Math.min(250, tasToCas(.55*isa(h).a, h));
+function forces(ac){
+  const V = Math.max(ac.tas, 60)*KT, q = .5*1.225*isa(ac.alt).sigma*V*V, al = ac.pitch - ac.gam, CL = clamp(CL0 + CLA*al, -.6, CL_MAX);
+  const D = q*S_REF*(CD0 + KI*CL*CL + (CL0 + CLA*al > CL_MAX ? .05 : 0)), P = 2*2750*745.7*.82*ac.tq/100;
+  return {V, q, CL, al, L:q*S_REF*CL, D, T:etaP(V)*P/V};
+}
+/* steady level flight at the present speed and altitude */
+function trimLevel(ias){
+  const ac = S.ac; if(ias) ac.ias = ias; ac.tas = casToTas(ac.ias, ac.alt); ac.gam = 0; ac.bank = 0; ac.vs = 0;
+  const V = ac.tas*KT, q = .5*1.225*isa(ac.alt).sigma*V*V; ac.pitch = alphaFor(q, 1);
+  const CL = W_N/(q*S_REF), D = q*S_REF*(CD0 + KI*CL*CL);
+  ac.tq = D*V/etaP(V)/(2*2750*745.7*.82)*100;
+  S.pw.pl = clamp((ac.tq - TQ_FI)/(maxTq(ac.alt, ac.ias, S.pw.lim) - TQ_FI), 0, 1);
+}
 
+/* ---------------- AFCS ---------------- */
+Object.assign(T, {msg:null, rst:false, tcs:false, hx:0, hy:0, latT:0, vT:0, apFlash:0, shaker:false, ovs:false, altZone:false, box:{lat:-99, vert:-99}, sim:0});
+const A = () => S.af;
+const beep = k => { if(typeof sound === 'function') sound(k); };
+const say = m => { if(typeof toast === 'function') toast(m); };
+const setMsg = (t, flash) => { T.msg = {t, flash:!!flash}; };
+const fdOn = a => !!(a.lat || a.vert || a.latArm || a.gsArm);
+function syncBasicLat(){ const a = A(), b = S.ac.bank; if(Math.abs(b) < 6){ a.bankRef = null; a.hdgRef = null; } else a.bankRef = clamp(b, -35, 35); }
+function setVert(m){ const a = A(); if(m === a.vert && m !== 'GS') return; a.vert = m; a.vCap = false; T.vT = T.sim; T.box.vert = m ? T.sim : -99; if(m === null) a.pit = clamp(S.ac.pitch, -15, 15); if(m !== null && m !== 'GS') { /* GS stays armed under any vertical mode but GA */ } a.altArm = false; }
+function setLat(m, cap){ const a = A(); a.lat = m; a.latCap = !!cap; T.latT = T.sim; T.box.lat = m ? T.sim : -99; if(m === null) syncBasicLat(); if(m === 'HDG') a.hErr = w180(S.hdgBug - S.ac.hdg); }
+function apOff(auto, what){
+  const a = A(); if(!a.ap && what !== 'YD') return; const had = a.ap; a.ap = false; a.dual = false; if(what) a.yd = false;
+  setMsg(had ? (what ? 'AP/YD DISENGAGED' : 'AP DISENGAGED') : 'YD DISENGAGED', auto);
+  if(had){ T.rst = true; T.apFlash = auto ? 2 : 1; beep('cav'); }
+}
+const clearDisc = () => { T.msg = null; T.rst = false; T.apFlash = 0; };
+function apPb(){
+  const a = A(); if(a.ap){ apOff(false); return; }
+  if(T.shaker){ setMsg('ENGAGE INHIBIT'); return; }
+  a.ap = a.yd = true; clearDisc(); if(a.vert === 'GA'){ setVert(null); setLat(null); }
+  if(!a.lat) syncBasicLat(); if(!a.vert) a.pit = clamp(S.ac.pitch, -15, 15);
+}
+function ydPb(){ const a = A(); if(a.yd){ if(a.ap) apOff(false, 'both'); else apOff(false, 'YD'); } else { a.yd = true; if(T.msg && /YD/.test(T.msg.t)) clearDisc(); } }
+function quickDisc(){ if(A().ap) apOff(false); else clearDisc(); }
+function cplPb(){ const a = A(); a.cpl = 1 - a.cpl; a.dual = false; if(['VOR','LOC','BC'].includes(a.lat)) setLat(null); if(a.vert === 'GS') setVert(null); a.latArm = null; a.gsArm = false; }
+function stbyPb(){ const a = A(); setLat(null); setVert(null); a.latArm = null; a.gsArm = false; a.altArm = false; a.dual = false; }
+function bankPb(){ const a = A(); a.bankLo = !a.bankLo; }
+function latPb(k){
+  const a = A(), f = S.nav[a.cpl], loc = isLocF(f.tuned), off = f.pwr === 'OFF';
+  if(k === 'HDG'){ if(a.lat === 'HDG') setLat(null); else setLat('HDG'); if(a.vert === 'GS') setVert(null); return; }
+  const isNav = m => m === 'VOR' || m === 'LOC', app = a.gsArm || a.vert === 'GS';
+  const cancel = () => { a.latArm = null; if(a.lat && a.lat !== 'HDG' && a.lat !== 'GAH') setLat(null); if(a.vert === 'GS') setVert(null); a.gsArm = false; a.dual = false; };
+  if(k === 'NAV' && !app && (isNav(a.latArm) || isNav(a.lat))) return cancel();
+  if(k === 'APP' && app) return cancel();
+  if(k === 'BC' && (a.latArm === 'BC' || a.lat === 'BC')) return cancel();
+  if(off || (k !== 'NAV' && !loc)){ setMsg('CHECK NAV SOURCE'); say(`${k === 'NAV' ? 'NAV' : k} needs ${off ? 'the coupled NAV receiver switched ON' : 'an ILS frequency on the coupled NAV receiver (NAV ' + (a.cpl + 1) + ')'}.`); return; }
+  if(T.msg && T.msg.t === 'CHECK NAV SOURCE') T.msg = null;
+  const want = k === 'BC' ? 'BC' : loc ? 'LOC' : 'VOR';
+  if(k === 'APP') a.gsArm = true; else { a.gsArm = false; if(a.vert === 'GS') setVert(null); }
+  if(a.lat !== want){ a.latArm = want; if(a.lat === 'VOR' || a.lat === 'LOC' || a.lat === 'BC') setLat(null); }
+  const r = receiveNav(f.tuned, S.ac);
+  if(loc && r && Math.abs(w180(S.crs[a.cpl] - r.st.crs)) > 3) say(`CRS ${a.cpl + 1} is ${String(S.crs[a.cpl]).padStart(3,'0')}°, the localizer front course is ${String(r.st.crs).padStart(3,'0')}°: the AFCS steers on the selected course. Set it first.`);
+}
+function vertPb(k){
+  const a = A(), ac = S.ac;
+  if(a.vert === k || (k === 'ALT' && a.vert === 'ALTC')){ setVert(null); return; }
+  if(k === 'IAS') a.ias = Math.round(ac.ias);
+  if(k === 'VS') a.vs = Math.round(ac.vs/100)*100;
+  if(k === 'ALT') a.alt = ac.alt;
+  setVert(k);
+}
+function wheel(n){ /* n > 0 = nose up */
+  const a = A();
+  if(a.vert === 'VS'){ a.vs = clamp(a.vs + n*100, -6000, 6000); if(a.vs > 0 && n > 0 && !T.vsHint){ T.vsHint = true; say('Climbing in VS mode is prohibited (it can lead to a stall as performance falls): climb in IAS.'); } }
+  else if(a.vert === 'IAS') a.ias = clamp(a.ias - n, 90, 250);
+  else if(!a.vert && a.ap) a.pit = clamp(a.pit + n*.5, -15, 15);
+}
+function altKnob(n){ const a = A(); a.presel = clamp(a.presel + n*100, 0, 25000); if(a.vert === 'ALTC') setVert(null); }
+function hdgKnob(n){ const a = A(); S.hdgBug = w360(Math.round(S.hdgBug) + n) || 360; a.hErr += n; if(Math.abs(a.hErr) >= 360) a.hErr = w180(a.hErr); }
+function gaPb(){ const a = A(); if(a.ap) apOff(false); a.latArm = null; a.gsArm = false; a.dual = false; setLat('GAH'); a.hdgRef = S.ac.hdg; setVert('GA'); }
+function tcs(on){
+  const a = A(); if(on === T.tcs) return; T.tcs = on;
+  if(on){ if(a.vert === 'GA'){ setVert(null); setLat(null); } return; }
+  if(!a.lat) syncBasicLat(); if(!a.vert) a.pit = clamp(S.ac.pitch, -15, 15);
+  if(a.vert === 'IAS') a.ias = Math.round(S.ac.ias); if(a.vert === 'VS') a.vs = Math.round(S.ac.vs/100)*100; if(a.vert === 'ALT') a.alt = S.ac.alt;
+}
+
+/* position relative to the selected course line: right of course (NM), deviation in dots */
+function courseGeom(side){
+  const f = S.nav[side]; if(f.pwr === 'OFF' || T.test[side]) return null; const r = receiveNav(f.tuned, S.ac); if(!r) return null;
+  const c = S.crs[side], st = r.st;
+  if(r.kind === 'VOR'){ const dx = S.ac.x - st.x, dy = S.ac.y - st.y, u = unit(c), rt = dx*u.y - dy*u.x, d = Math.hypot(dx, dy);
+    return {kind:'VOR', st, d, xt:rt, dots:Math.asin(clamp(rt/Math.max(d, .01), -1, 1))*R2D/5, cone: d < Math.max(.4, 1.2*S.ac.alt/6076.1)}; }
+  const g = locGeom(st).ant, dx = S.ac.x - g.x, dy = S.ac.y - g.y, u = unit(st.crs), rt = dx*u.y - dy*u.x, d = Math.hypot(dx, dy);
+  return {kind:'LOC', st, d, xt:rt, dots:Math.asin(clamp(rt/Math.max(d, .01), -1, 1))*R2D/1.25};
+}
+function trackBank(crs, xt, lim){ const psi = crs - clamp(xt*40, -45, 45); return clamp(1.8*w180(psi - S.ac.hdg), -lim, lim); }
+function afcs(dt){
+  const a = A(), ac = S.ac, cs = a.cpl, f = S.nav[cs], g = courseGeom(cs), loc = isLocF(f.tuned), crs = S.crs[cs];
+  /* source no longer suits the mode */
+  const bad = m => (m === 'VOR' && loc) || ((m === 'LOC' || m === 'BC') && !loc);
+  if(bad(a.lat) || bad(a.latArm)){ if(bad(a.lat)) setLat(null); a.latArm = null; a.gsArm = false; if(a.vert === 'GS') setVert(null); setMsg('CHECK NAV SOURCE'); }
+  /* lateral capture */
+  if(a.latArm && g && !g.cone){
+    const back = a.latArm === 'BC', dir = back ? crs + 180 : crs, xt = back ? -g.xt : g.xt, dpsi = w180(ac.hdg - dir), ad = Math.abs(dpsi);
+    const V = ac.tas*KT, R = V*V/(G0*Math.tan(28*D2R))/1852, closing = xt*dpsi < 0;
+    const lead = Math.max(Math.min(ad, 45)/40, 1.2*R*(1 - Math.cos(ad*D2R)));
+    if(ad <= 120 && ((closing && Math.abs(xt) <= lead && Math.abs(g.dots) <= 2.4) || Math.abs(g.dots) < .3)){ const m = a.latArm; a.latArm = null; setLat(m, true); }
+  }
+  if(['VOR','LOC','BC'].includes(a.lat)){
+    if(g){ const dir = a.lat === 'BC' ? crs + 180 : crs; if(a.latCap && Math.abs(g.dots) < .4 && Math.abs(w180(ac.hdg - dir)) < 6 && Math.abs(ac.bank) < 8){ a.latCap = false; } if(T.msg && T.msg.t === 'CPL DATA INVALID') T.msg = null; }
+    else if(!T.msg) setMsg('CPL DATA INVALID');
+  }
+  /* glide slope */
+  const gi = g && g.kind === 'LOC' ? gsInfo(g.st, ac) : null;
+  if(a.gsArm && a.lat === 'LOC' && gi && Math.abs(gi.dev) <= .5 && a.vert !== 'GA'){ a.gsArm = false; setVert('GS'); a.vCap = true; if(!gi.prot) say('Glide slope captured outside its protected volume (10 NM, ±8°): check for a false capture.'); }
+  if(a.vert === 'GS' && a.vCap && gi && Math.abs(gi.dev) < .25 && T.sim - T.vT > 4) a.vCap = false;
+  const both = [0,1].every(i => S.nav[i].pwr !== 'OFF' && isLocF(S.nav[i].tuned) && receiveNav(S.nav[i].tuned, ac));
+  a.dual = a.lat === 'LOC' && !a.latCap && a.vert === 'GS' && !a.vCap && both;
+  /* altitude select */
+  const err = a.presel - ac.alt, up = Math.sign(err);
+  if([null, 'IAS', 'VS'].includes(a.vert) && (a.ap || fdOn(a))){
+    if(!a.altArm && Math.abs(err) > 30 && ac.vs*up > 100) a.altArm = true; else if(a.altArm && ac.vs*up < -100) a.altArm = false;
+    if(a.altArm && ac.vs*up > 0 && Math.abs(err) <= Math.max(Math.abs(ac.vs)/5, 30)){ setVert('ALTC'); }
+  } else a.altArm = false;
+  if(a.vert === 'ALTC' && Math.abs(err) < 20 && Math.abs(ac.vs) < 200){ a.alt = a.presel; setVert('ALT'); T.box.vert = -99; }
+  /* ---- commands ---- */
+  let phi = null, th = null;
+  if(a.lat === 'HDG') phi = clamp(1.8*a.hErr, a.bankLo ? -15 : -27, a.bankLo ? 15 : 27);
+  else if(a.lat === 'GAH') phi = clamp(1.8*w180(a.hdgRef - ac.hdg), -15, 15);
+  else if(a.lat === 'VOR') phi = !g ? 0 : g.cone ? clamp(1.8*w180(crs - ac.hdg), -30, 30) : trackBank(crs, g.xt, 30);
+  else if(a.lat === 'LOC') phi = !g ? 0 : trackBank(crs, g.xt, 30);
+  else if(a.lat === 'BC') phi = !g ? 0 : trackBank(crs + 180, -g.xt, 30);
+  const F = forces(ac), n = 1/Math.max(.5, Math.cos(ac.bank*D2R)), aReq = alphaFor(F.q, n);
+  const forVs = v => Math.asin(clamp(v/FPM/F.V, -.3, .3))*R2D + aReq;
+  if(a.vert === 'VS') th = forVs(a.vs);
+  else if(a.vert === 'ALT') th = forVs(clamp((a.alt - ac.alt)*6, -1000, 1000));
+  else if(a.vert === 'ALTC') th = forVs(err*5);
+  else if(a.vert === 'GA') th = 8;
+  else if(a.vert === 'GS'){
+    if(gi && gi.d > .3){ const he = ac.alt - Math.tan(g.st.gs*D2R)*gi.d*6076.1; T.gsVs = -ac.tas*101.27*Math.tan(g.st.gs*D2R) - clamp(he*6, -1000, 1000); }
+    th = forVs(T.gsVs || 0);
+  } else if(a.vert === 'IAS'){
+    const h2 = casToTas(ac.ias, ac.alt + 200), k = 1 + F.V/G0*(h2 - ac.tas)*KT/(200*FT), ex = (F.T - F.D)/W_N;
+    const lim = Math.min(.03, .6*Math.abs(ex) + .004), acc = clamp(.12*(a.ias - ac.ias)*KT*(ac.tas/ac.ias)/G0, -lim, lim);
+    th = Math.asin(clamp((ex - acc)/k, -.16, .2))*R2D + aReq;
+  }
+  if(th !== null) th = clamp(th, -15, 15);
+  T.fdRoll = phi; T.fdPitch = th;
+  /* basic modes, AP only */
+  if(a.ap && phi === null){
+    if(a.bankRef != null) phi = a.bankRef;
+    else { if(a.hdgRef == null && Math.abs(ac.bank) < 1) a.hdgRef = ac.hdg; phi = a.hdgRef == null ? 0 : clamp(1.8*w180(a.hdgRef - ac.hdg), -27, 27); }
+  }
+  if(a.ap && th === null) th = a.pit;
+  return {phi, th};
+}
+
+/* ---------------- one integration step ---------------- */
+function fly(dt){
+  const ac = S.ac, a = A(); T.sim += dt;
+  const cmd = afcs(dt), hand = !a.ap || T.tcs;
+  if(hand){ ac.bank = clamp(ac.bank + T.hx*9*dt, -60, 60); ac.pitch = clamp(ac.pitch + T.hy*2.5*dt, -20, 25); }
+  else { ac.bank += clamp(1.2*(cmd.phi - ac.bank), -5, 5)*dt; ac.pitch += clamp(1.5*(cmd.th - ac.pitch), -2, 2)*dt; }
+  const mx = maxTq(ac.alt, ac.ias, S.pw.lim); ac.tq += (TQ_FI + S.pw.pl*(mx - TQ_FI) - ac.tq)*Math.min(1, dt/1.5);
+  const f = forces(ac); if(CL0 + CLA*f.al > CL_MAX) ac.pitch -= 4*dt;
+  const V2 = Math.max(60*KT, f.V + ((f.T - f.D)/MASS - G0*Math.sin(ac.gam*D2R))*dt);
+  ac.gam = clamp(ac.gam + (f.L*Math.cos(ac.bank*D2R) - W_N*Math.cos(ac.gam*D2R))/(MASS*f.V)*R2D*dt, -30, 25);
+  const dpsi = f.L*Math.sin(ac.bank*D2R)/(MASS*f.V*Math.cos(ac.gam*D2R))*R2D*dt; ac.hdg = w360(ac.hdg + dpsi); a.hErr -= dpsi;
+  ac.tas = V2/KT; let h = ac.alt + V2*Math.sin(ac.gam*D2R)*dt/FT;
+  if(h <= 0 && ac.gam <= 0){ h = 0; ac.gam = 0; if(a.vert !== 'ALT' && ac.alt > 0){ if(a.vert !== 'GA'){ a.gsArm = false; a.alt = 0; setVert('ALT'); } say('0 ft: descent stopped. Landing is not simulated; climb away, or reposition the aircraft on the map.'); } if(hand && ac.pitch < alphaFor(f.q, 1)) ac.pitch = alphaFor(f.q, 1); }
+  if(h >= 25000 && ac.gam > 0){ h = 25000; ac.gam = 0; if(a.vert !== 'ALT'){ a.alt = 25000; setVert('ALT'); say('25000 ft: maximum altitude, ALT HOLD engaged.'); } }
+  ac.alt = h; ac.ias = tasToCas(ac.tas, h);
+  ac.vs += (V2*Math.sin(ac.gam*D2R)*FPM - ac.vs)*Math.min(1, dt/.6);
+  const u = unit(ac.hdg), nm = V2*Math.cos(ac.gam*D2R)*dt/1852; ac.x += u.x*nm; ac.y += u.y*nm;
+  /* warnings */
+  const w = f.CL >= CL_WARN; if(w && !T.shaker){ T.shaker = true; beep('shake'); if(a.ap) apOff(true); say('STICK SHAKER: lower the nose, add power.'); } else if(T.shaker && f.CL < CL_WARN - .08) T.shaker = false;
+  const vm = vmoCas(h); if(ac.ias > vm + 1 && !T.ovs){ T.ovs = true; beep('clack'); say('OVERSPEED: above VMO/MMO. Reduce power.'); } else if(ac.ias < vm - 2) T.ovs = false;
+  const e = Math.abs(a.presel - h), z = e > 250 && e < 1000; if(z && !T.altZone) beep('chord'); T.altZone = z;
+}
+function advance(dt){ const n = Math.max(1, Math.ceil(dt/.05)); for(let i = 0; i < n; i++) fly(dt/n); }
 /* ---------------- control box UI ---------------- */
 /* ---------------- colours ---------------- */
 const C_Y = '#F3E03A', C_W = '#F2F4F6', C_B = '#38D3F0', C_G = '#46E05A', C_M = '#F04BE8', C_A = '#FFB020', C_R = '#FF4D4D', ORG = '#FF9A1F';
@@ -424,135 +614,171 @@ function ecpSVG(){
       <text x="240" y="152" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">HSI DIM</text><text x="290" y="152" fill="#F2F2F2" font-size="8.5" font-family="Arial" text-anchor="middle">WX DIM</text></g>
   </svg>`;
 }
-/* ---------------- CRS1-HDG panel (FCOM DSC.34.4.2.5 figure) ---------------- */
+/* ---------------- glareshield knob panels ---------------- */
+const knobArrow = cx => `<path d="M ${cx-5} 185 V 135 H ${cx-14} L ${cx} 115 L ${cx+14} 135 H ${cx+5} V 185 Z" fill="${ORG}" stroke="#111"/>`;
+const beadKnob = (c, cx, id, inner) => `<g data-c="${c}" style="cursor:pointer"><circle cx="${cx}" cy="148" r="60" fill="#8A8A8A" stroke="#222" stroke-width="3"/><g id="${id}"></g><circle cx="${cx}" cy="148" r="45" fill="#050505" stroke="#222" stroke-width="3"/>${inner}</g>`;
 function crsHdgSVG(){
   const oct = (cx, cy, r) => Array.from({length:8}, (_,k) => posPt(cx, cy, r, k*45 + 22.5).join(',')).join(' ');
-  return `<svg viewBox="0 0 457 255" class="unit crs" id="crshdg">
-    <rect x="2" y="2" width="453" height="251" rx="16" fill="#666666" stroke="#222" stroke-width="3"/>
+  return `<svg viewBox="0 0 457 255" class="unit crs" id="crshdg"><rect x="2" y="2" width="453" height="251" rx="16" fill="#666" stroke="#222" stroke-width="3"/>
     <text x="40" y="44" fill="#111" font-size="34" text-anchor="middle">⊕</text><text x="418" y="235" fill="#111" font-size="34" text-anchor="middle">⊕</text>
-    <text x="150" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">CRS1</text>
-    <text x="330" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">HDG</text>
-    <text x="40" y="228" fill="#F2F2F2" font-size="26" font-family="Times New Roman,serif">✧ SPERRY</text>
-    <g data-c="crs" style="cursor:pointer"><circle cx="150" cy="148" r="60" fill="#8A8A8A" stroke="#222" stroke-width="3"/><g id="crsBeads"></g>
-      <circle cx="150" cy="148" r="45" fill="#050505" stroke="#222" stroke-width="3"/>
-      <path d="M 145 185 V 135 H 136 L 150 115 L 164 135 H 155 V 185 Z" fill="${ORG}" stroke="#111"/></g>
-    <g data-c="hdg" style="cursor:pointer"><polygon points="${oct(330,148,62)}" fill="#8A8A8A" stroke="#222" stroke-width="3"/><polygon points="${oct(330,148,52)}" fill="#6A6A6A" stroke="#222" stroke-width="2"/>
-      <circle cx="330" cy="148" r="42" fill="#050505"/>
-      <path d="M 302 140 H 322 L 316 156 H 302 Z M 358 140 H 338 L 344 156 H 358 Z" fill="${C_B}"/></g>
-  </svg>`;
+    <text x="150" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">CRS1</text><text x="330" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">HDG</text>
+    <text x="40" y="238" fill="#F2F2F2" font-size="24" font-family="Times New Roman,serif">✧ SPERRY</text>
+    ${beadKnob('crs1', 150, 'crsBeads', knobArrow(150))}
+    <g data-c="hdg" style="cursor:pointer"><polygon points="${oct(330,148,62)}" fill="#8A8A8A" stroke="#222" stroke-width="3"/><polygon points="${oct(330,148,52)}" fill="#6A6A6A" stroke="#222" stroke-width="2"/><circle cx="330" cy="148" r="42" fill="#050505"/>
+      <path d="M 302 140 H 322 L 316 156 H 302 Z M 358 140 H 338 L 344 156 H 358 Z" fill="${C_B}"/></g></svg>`;
 }
-
-/* ---------------- wiring of the units ---------------- */
-/* long-press repeat: starts after 450 ms, steps every 90 ms, x5 after 2 s of holding */
-let rep = null;
-function startRepeat(fn){ stopRepeat(); const t0 = performance.now();
-  rep = {to: setTimeout(function go(){ const held = performance.now() - t0; fn(held > 2000 ? 5 : 1); rep.to = setTimeout(go, held > 1200 ? 60 : 90); }, 450)}; }
-function stopRepeat(){ if(rep){ clearTimeout(rep.to); rep = null; } }
-T.actTimer = [0,0,0];
-function holdAct(i, on){
-  clearTimeout(T.actTimer[i]);
-  if(on && boxOf(i).actMode){ T.actHold[i] = 0; actToggle(i); return; }   /* second press: back to normal (FCOM item 7) */
-  if(on){ T.actHold[i] = performance.now(); T.actTimer[i] = setTimeout(() => { T.actHold[i] = 0; actToggle(i); }, 2000); }
-  else T.actHold[i] = 0;
+function altCrsSVG(){
+  return `<svg viewBox="0 0 457 255" class="unit crs" id="altcrs"><rect x="2" y="2" width="453" height="251" rx="16" fill="#666" stroke="#222" stroke-width="3"/>
+    <text x="40" y="44" fill="#111" font-size="34" text-anchor="middle">⊕</text><text x="418" y="235" fill="#111" font-size="34" text-anchor="middle">⊕</text>
+    <text x="126" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">ALT</text><text x="330" y="58" fill="#F2F2F2" font-size="34" font-family="Times New Roman,serif" text-anchor="middle">CRS2</text>
+    <text x="40" y="238" fill="#F2F2F2" font-size="24" font-family="Times New Roman,serif">✧ SPERRY</text>
+    ${beadKnob('alt', 126, 'altBeads', '')}${beadKnob('crs2', 330, 'crs2Beads', knobArrow(330))}</svg>`;
 }
-function bindUnit(svg, i){
-  const dirOf = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) < r.width/2 ? -1 : 1; };
-  svg.addEventListener('pointerdown', e => {
-    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, b = boxOf(i);
-    const pk = i < 2 ? PWR.nav : PWR.adf;
-    if(c === 'freq'){ const ring = e.target.dataset.ring || 'o', d = dirOf(e, el.querySelector('[data-ring="o"]'));
-      knob(i, ring, d); T.kRot[i] += 12*d; (()=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}})();
-      startRepeat(() => { knob(i, ring, d); T.kRot[i] += 12*d; render(); }); }
-    else if(c === 'tog'){ const r = el.getBoundingClientRect(), up = (e.clientY - r.top) < r.height/2; T.tog[i] = up ? 1 : -1; setTimeout(() => { T.tog[i] = 0; render(); }, 220); up ? xfr(i) : mem(i); }
-    else if(c === 'sto') sto(i);
-    else if(c === 'test') test(i);
-    else if(c === 'actpb'){ holdAct(i, true); (()=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}})(); }
-    else if(c === 'pos') power(i, el.dataset.p);
-    else if(c === 'pwr'){ const k = pk.pos.indexOf(b.pwr), n = clamp(k + dirOf(e, el), 0, pk.pos.length-1); power(i, pk.pos[n]); }
-    render();
-  });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => svg.addEventListener(ev, () => { holdAct(i, false); stopRepeat(); }));
-  svg.addEventListener('wheel', e => {
-    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, dir = e.deltaY < 0 ? 1 : -1;
-    if(c === 'freq'){ e.preventDefault(); knob(i, e.target.dataset.ring || 'o', dir); T.kRot[i] += 12*dir; render(); }
-    else if(c === 'pwr'){ e.preventDefault(); const pk = i < 2 ? PWR.nav : PWR.adf, k = pk.pos.indexOf(boxOf(i).pwr); power(i, pk.pos[clamp(k + dir, 0, pk.pos.length-1)]); }
-  }, {passive:false});
+/* ---------------- AFCS control panel ---------------- */
+function afcsSVG(){
+  const scr = (x,y) => `<circle cx="${x}" cy="${y}" r="14" fill="#555" stroke="#111" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="9" fill="#555" stroke="#111" stroke-width="2"/><path d="M ${x-6} ${y+6} L ${x+6} ${y-6}" stroke="#111" stroke-width="3"/>`;
+  const pb = (k, cx, cy, arr) => `<g data-pb="${k}" style="cursor:pointer"><rect x="${cx-23.5}" y="${cy-17}" width="47" height="34" rx="6" fill="#5E5E5E" stroke="#F2F2F2" stroke-width="2"/><text x="${cx}" y="${cy+4.5}" fill="#F2F2F2" font-size="13" font-family="Times New Roman,serif" text-anchor="middle" pointer-events="none">${k}</text></g>`
+    + (arr ? `<path id="ar${k}L" d="M ${cx-31} ${cy-14} V ${cy+14} L ${cx-39} ${cy} Z" fill="#444"/><path id="ar${k}R" d="M ${cx+31} ${cy-14} V ${cy+14} L ${cx+39} ${cy} Z" fill="#444"/>` : '');
+  return `<svg viewBox="0 0 402 183" class="unit afcs" id="afcs"><rect x="1" y="1" width="400" height="181" rx="12" fill="#5E5E5E" stroke="#111" stroke-width="2"/>
+    <path d="M 8 7 H 394 V 30 M 394 58 V 125 M 394 153 V 176 H 8 V 153 M 8 125 V 58 M 8 30 V 7" fill="none" stroke="#111" stroke-width="1.5"/>
+    ${scr(20,44)}${scr(20,139)}${scr(381,44)}${scr(381,139)}
+    ${pb('HDG',77,30)}${pb('NAV',77,71)}${pb('APP',77,111)}${pb('BC',77,152)}${pb('BANK',136,30)}${pb('STBY',136,71)}${pb('IAS',195,30)}${pb('VS',195,71)}${pb('ALT',195,111)}
+    ${pb('AP',323,30,1)}${pb('YD',323,71,1)}${pb('CPL',323,152,1)}
+    <text fill="#F2F2F2" font-size="11" font-family="Times New Roman,serif" text-anchor="middle" x="255" y="18">NOSE<tspan x="255" dy="11">DN</tspan></text><text fill="#F2F2F2" font-size="11" font-family="Times New Roman,serif" text-anchor="middle" x="255" y="157">NOSE<tspan x="255" dy="11">UP</tspan></text>
+    <g data-c="pw" style="cursor:ns-resize"><rect x="239" y="36" width="32" height="108" rx="4" fill="#222" stroke="#111"/><g id="pwheel"></g></g></svg>`;
 }
-function buildUnits(){
-  const ib = k => `<button class="i" data-info="${k}" aria-label="Explain">i</button>`;
-  $('glare').innerHTML = `<div class="u"><div class="ul">NAV 1 ${ib('nav')}</div>${navBoxSVG(0)}</div><div class="u small"><div class="ul">CRS 1 – HDG ${ib('crs')}</div>${crsHdgSVG()}</div><div class="u"><div class="ul">NAV 2 ${ib('nav')}</div>${navBoxSVG(1)}</div>`;
-  $('pedestal').innerHTML = `<div class="u wide"><div class="ul">EFIS CONTROL PANEL ${ib('ecp')}</div>${ecpSVG()}</div><div class="u"><div class="ul">ADF ${ib('adf')}</div>${adfBoxSVG()}</div>`;
-  [0,1,2].forEach(i => bindUnit($('nb'+i), i));
-  const ecp = $('ecp');
-  ecp.addEventListener('pointerdown', e => {
-    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c;
-    if(c === 'fullarc') S.ecp.mode = S.ecp.mode === 'FULL' ? 'ARC' : 'FULL';
-    else if(c === 'gsttg') S.ecp.gspd = !S.ecp.gspd;
-    else if(c === 'b1' || c === 'b2'){
-      const P = BRGPOS[c].pos;
-      if(el.dataset.p) S.ecp[c] = el.dataset.p;
-      else { const r = el.getBoundingClientRect(), down = (e.clientY - r.top) > r.height/2, k = P.indexOf(S.ecp[c]); S.ecp[c] = P[clamp(k + (down ? 1 : -1), 0, 2)]; }
-      if(c === 'b2' && S.ecp.b2 === 'ADF2') toast('ADF 2 is disabled: this aircraft has a single ADF. Use ADF 1 instead, on the left BRG knob (blue pointer).');
-    }
-    save(); render();
-  });
-  const ch = $('crshdg');
-  const turn = (c, n) => { if(c === 'crs') S.crs = w360(S.crs + n) || 360; else S.hdgBug = w360(S.hdgBug + n) || 360; T.kRot[c === 'crs' ? 3 : 4] += 8*Math.sign(n); render(); };
-  /* click = ±1, double click = ±10 in all, long press = repeat, faster the longer you hold */
-  let lastClick = {c:null, dir:0, t:0};
-  ch.addEventListener('pointerdown', e => {
-    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, r = el.getBoundingClientRect();
-    const dir = (e.clientX - r.left) < r.width/2 ? -1 : 1, now = performance.now();
-    const dbl = lastClick.c === c && lastClick.dir === dir && now - lastClick.t < 380;
-    turn(c, dir*(e.shiftKey ? 10 : dbl ? 9 : 1)); lastClick = dbl ? {c:null, dir:0, t:0} : {c, dir, t:now};
-    (()=>{try{ch.setPointerCapture(e.pointerId)}catch(_){}})();
-    startRepeat(n => turn(c, dir*n));
-  });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => ch.addEventListener(ev, () => { stopRepeat(); save(); }));
-  ch.addEventListener('wheel', e => { const el = e.target.closest('[data-c]'); if(!el) return; e.preventDefault(); turn(el.dataset.c, (e.deltaY < 0 ? 1 : -1)*(e.shiftKey ? 10 : 1)); save(); }, {passive:false});
+/* ---------------- ADU ---------------- */
+const aduSVG = () => `<svg viewBox="0 0 330 100" class="unit adu" id="adu"><path d="M 14 1 H 316 L 329 14 V 86 L 316 99 H 14 L 1 86 V 14 Z" fill="#5A5A5A" stroke="#111" stroke-width="2"/><rect x="48" y="7" width="238" height="86" rx="7" fill="#000"/>
+  <g data-pb="RESET" style="cursor:pointer"><rect id="aduRst" x="7" y="28" width="37" height="18" rx="3" fill="#8B8B8B" stroke="#F2F2F2"/><text x="25.5" y="41" fill="#F2F2F2" font-size="9.5" font-family="Times New Roman,serif" text-anchor="middle" pointer-events="none">RESET</text></g>
+  <rect x="7" y="54" width="37" height="18" rx="3" fill="#8B8B8B" stroke="#F2F2F2"/><text x="25.5" y="67" fill="#F2F2F2" font-size="9.5" font-family="Times New Roman,serif" text-anchor="middle">L SEL</text>
+  <text x="307" y="20" fill="#F2F2F2" font-size="9" font-family="Times New Roman,serif" text-anchor="middle">BRT</text><circle cx="307" cy="36" r="11" fill="#444" stroke="#111" stroke-width="2"/>
+  <rect x="290" y="54" width="35" height="18" rx="3" fill="#8B8B8B" stroke="#F2F2F2"/><text x="307.5" y="67" fill="#F2F2F2" font-size="9.5" font-family="Times New Roman,serif" text-anchor="middle">R SEL</text><g id="aduT"></g></svg>`;
+function aduLines(){
+  const a = A(), blink = Math.floor(performance.now()/400) % 2, vs = a.vs, dash = T.tcs;
+  const lat = a.lat === 'HDG' ? 'HDG SEL ' + (a.bankLo ? 'LO' : 'HI') : ['VOR','LOC','BC'].includes(a.lat) ? a.lat + (a.latCap ? '*' : '') : (a.ap && !a.lat && a.bankRef == null) ? 'HDG HOLD' : '';
+  const ver = a.vert === 'IAS' ? `IAS ${dash ? '---' : a.ias} KTS` : a.vert === 'VS' ? `VS ${dash ? '- ----' : (vs < 0 ? '- ' : '+ ') + Math.abs(vs)} FPM` : a.vert === 'ALTC' ? 'ALT*' : a.vert === 'ALT' ? 'ALT' : a.vert === 'GS' ? 'GS' + (a.vCap ? '*' : '') : a.vert === 'GA' ? 'GA' : a.ap ? 'PITCH HOLD' : '';
+  return {alt:`ALT SEL ${a.presel} FT`, msg:T.msg && !(T.msg.flash && blink) ? T.msg.t : '', la:a.latArm || '', gs:a.gsArm ? 'GS' : '', va:a.altArm ? 'ALT' : '', lat, ver};
 }
-function renderUnits(now){
-  [0,1,2].forEach(i => {
-    const b = boxOf(i), nav = i < 2, fmt = nav ? navFmt : (t => (t/10).toFixed(1));
-    const off = b.pwr === 'OFF', testing = T.test[i] > now, st = T.sto[i];
-    let up = fmt(b.act), lo = fmt(b.pre);
-    if(testing){ up = nav ? '888.88' : '1888.8'; lo = up; }
-    else if(st){ up = 'CH ' + (st.ch + 1); }
-    else if(nav && b.hld){ lo = fmt(b.dmeHeld); }
-    else if(b.actMode){ lo = nav ? '---.--' : '----.-'; }
-    const H = nav ? 34 : 33, R = nav ? 212 : 178, col = ORG;
-    $('nb'+i+'up').innerHTML = off ? '' : seg7(up, R, nav ? 40 : 33, H, col);
-    $('nb'+i+'lo').innerHTML = off ? '' : seg7(lo, R, nav ? 84 : 76, H, col);
-    const lit = (id, on) => { const el = $(id); if(el) el.style.opacity = (!off && on) ? 1 : 0; };
-    lit('nb'+i+'mem', testing || (b.memLit && !st && !b.actMode && !(nav && b.hld)));
-    lit('nb'+i+'rmt', testing);
-    if(nav) lit('nb'+i+'hld', testing || b.hld);
-    const mismatch = !off && b.tuned !== b.act, actOn = testing || (mismatch && Math.floor(now/250) % 2);
-    const actEls = [$('nb'+i+'act'), ...$('nb'+i).querySelectorAll('.actl')];
-    actEls.forEach(el => el.style.opacity = (!off && actOn) ? 1 : 0);
-    const pk = nav ? PWR.nav : PWR.adf, a = pk.ang[pk.pos.indexOf(b.pwr)];
-    const kc = nav ? [75,223] : [62,196], rr = nav ? 18 : 13;
-    $('nb'+i+'pwr').innerHTML = `<line x1="${kc[0]}" y1="${kc[1]}" x2="${posPt(kc[0],kc[1],rr,a)[0]}" y2="${posPt(kc[0],kc[1],rr,a)[1]}" stroke="${nav ? '#F2F2F2' : '#F2F2F2'}" stroke-width="3" stroke-linecap="round"/>`;
-    const fc = nav ? [213,207] : [180,170], ro = nav ? 33 : 26, ri = nav ? 19 : 13;
-    $('nb'+i+'kno').innerHTML = beadRing(fc[0], fc[1], ro, nav ? 20 : 18, nav ? '#3A3A3A' : '#5A5A5A', T.kRot[i]);
-    $('nb'+i+'kni').innerHTML = beadRing(fc[0], fc[1], ri, 10, nav ? '#555' : '#2E2E2E', -T.kRot[i]);
-    const lv = $('nb'+i+'lever');
-    if(nav) lv.setAttribute('transform', T.tog[i] ? `rotate(${T.tog[i] > 0 ? 0 : 180} 240 89)` : `scale(1 0.55) translate(0 ${89/0.55 - 89})`);
-    else lv.setAttribute('cy', 81 - T.tog[i]*6);
-    const ring = $('nb'+i+'actring'), circ = 2*Math.PI*(nav ? 13 : 11.5), p = T.actHold[i] ? Math.min(1, (now - T.actHold[i])/2000) : 0;
-    ring.setAttribute('stroke-dasharray', `${p*circ} ${circ}`);
-  });
-  /* ECP knobs */
-  ['b1','b2'].forEach(k => { const P = BRGPOS[k], cx = k === 'b1' ? 64 : 364, a = P.ang[P.pos.indexOf(S.ecp[k])];
-    $('e_'+k).innerHTML = `<line x1="${cx}" y1="117" x2="${posPt(cx,117,19,a)[0]}" y2="${posPt(cx,117,19,a)[1]}" stroke="#F2F2F2" stroke-width="3.5" stroke-linecap="round"/>`; });
-  $('crsBeads').innerHTML = beadRing(150, 148, 52, 20, '#B5B5B5', T.kRot[3]);
+function renderADU(){
+  const l = aduLines(), t = (x, y, s, c, an) => s ? `<text x="${x}" y="${y}" fill="${c}" font-size="14.5" font-family="B612 Mono,monospace" text-anchor="${an || 'start'}">${s}</text>` : '';
+  $('aduT').innerHTML = t(279,25,l.alt,C_W,'end') + t(55,45,l.msg,C_A) + t(55,65,l.la,C_W) + t(190,65,l.gs,C_W,'end') + t(279,65,l.va,C_W,'end') + t(55,85,l.lat,C_G) + t(279,85,l.ver,C_G,'end');
+  $('aduRst').setAttribute('fill', T.rst ? C_A : '#8B8B8B');
+  const a = A(), on = (id, v) => $(id).setAttribute('fill', v ? '#FFF' : '#444');
+  const ap = a.ap && !T.tcs; on('arAPL', ap); on('arAPR', ap); on('arYDL', a.yd); on('arYDR', a.yd); on('arCPLL', a.dual || a.cpl === 0); on('arCPLR', a.dual || a.cpl === 1);
+  let w = ''; const off = ((T.pwRot || 0) % 9 + 9) % 9; for(let y = 38 + off; y < 141; y += 9) w += `<rect x="242" y="${y}" width="26" height="${Math.min(4.5, 142 - y)}" fill="#CFCFCF"/>`; $('pwheel').innerHTML = w;
 }
-
+/* ---------------- EADI ---------------- */
+function renderEADI(){
+  const ac = S.ac, a = A(), sd = S.side, C = {x:200, y:158}, k = 4.4, F = 'font-family="Arial"', now = T.sim, on = S.fdSw === undefined ? true : S.fdSw[sd];
+  let s = `<defs><clipPath id="sph"><path d="M 115 ${C.y-49} A 98 98 0 0 1 285 ${C.y-49} V ${C.y+49} A 98 98 0 0 1 115 ${C.y+49} Z"/></clipPath></defs>
+    <path d="M 26 2 H 374 L 398 26 V 318 L 374 342 H 26 L 2 318 V 26 Z" fill="#6E6E6E" stroke="#111"/><rect x="28" y="22" width="344" height="272" rx="10" fill="#000"/>
+    <path d="M 108 342 L 114 304 Q 200 318 286 304 L 292 342 Z" fill="#6E6E6E" stroke="#222" stroke-width="1.5"/><rect x="168" y="312" width="64" height="20" fill="#000"/><circle cx="${200}" cy="322" r="7" fill="#EEE"/><path d="M 190 313 V 331 M 210 313 V 331" stroke="#EEE" stroke-width="1.5"/>`;
+  const py = d => (d + 0)*k; let lad = '';
+  for(const d of [5,10,15,20,30,40,60]) for(const g of [1,-1]){ const y = -g*py(d), w = d % 10 ? 9 : 19; lad += `<line x1="${-w}" x2="${w}" y1="${y}" y2="${y}" stroke="${C_W}" stroke-width="1.6"/>`; if(d % 10 === 0) lad += `<text x="${-w-13}" y="${y+4.5}" fill="${C_W}" font-size="13" text-anchor="middle" ${F}>${d}</text><text x="${w+13}" y="${y+4.5}" fill="${C_W}" font-size="13" text-anchor="middle" ${F}>${d}</text>`; }
+  s += `<g clip-path="url(#sph)"><g transform="translate(${C.x} ${C.y}) rotate(${-ac.bank}) translate(0 ${py(clamp(ac.pitch, -70, 70))})"><rect x="-300" y="-600" width="600" height="600" fill="#2FC4F5"/><rect x="-300" y="0" width="600" height="600" fill="#9A3A06"/><line x1="-300" x2="300" y1="0" y2="0" stroke="#F3E03A" stroke-width="1.5"/>${lad}</g></g>`;
+  /* roll scale and index */
+  for(const d of [10,20,30,45,60]) for(const g of [1,-1]){ const p1 = pt(C, 103, d*g), p2 = pt(C, d >= 30 && d !== 45 ? 115 : 110, d*g); s += d === 45 ? `<path transform="translate(${p1.join(' ')}) rotate(${d*g})" d="M 0 0 L -4.5 -8 H 4.5 Z" fill="none" stroke="${C_W}" stroke-width="1.5"/>` : `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${C_W}" stroke-width="2"/>`; }
+  s += `<path d="M 200 ${C.y-102} l -6 -10 h 12 z" fill="none" stroke="${C_W}" stroke-width="1.5"/><path transform="translate(${C.x} ${C.y}) rotate(${-ac.bank})" d="M 0 -98 L -6 -87 H 6 Z" fill="${C_W}"/>`;
+  /* aircraft symbol */
+  s += `<path d="M 148 ${C.y-2} H 186 V ${C.y+9} H 181 V ${C.y+3} H 148 Z M 252 ${C.y-2} H 214 V ${C.y+9} H 219 V ${C.y+3} H 252 Z" fill="#111" stroke="${C_Y}" stroke-width="1.6"/><rect x="197.5" y="${C.y-2.5}" width="5" height="5" fill="#111" stroke="${C_Y}" stroke-width="1.4"/>`;
+  /* flight director */
+  if(on && !T.tcsHide){
+    if(T.fdRoll != null && a.lat){ const x = C.x + clamp((T.fdRoll - ac.bank)*2.2, -48, 48); s += `<line x1="${x}" x2="${x}" y1="${C.y-66}" y2="${C.y+66}" stroke="${C_M}" stroke-width="3"/>`; }
+    if(T.fdPitch != null && a.vert){ const y = C.y - clamp((T.fdPitch - ac.pitch)*k*1.4, -48, 48); s += `<line y1="${y}" y2="${y}" x1="${C.x-70}" x2="${C.x+70}" stroke="${C_M}" stroke-width="3"/>`; }
+  }
+  /* fast / slow */
+  const dv = ac.ias - S.spdBug, fx = 86;
+  s += `<text x="80" y="84" fill="${C_W}" font-size="12" text-anchor="middle" ${F}>SPD</text><text x="${fx}" y="${C.y-48}" fill="${C_W}" font-size="12" text-anchor="middle" ${F}>F</text><text x="${fx}" y="${C.y+56}" fill="${C_W}" font-size="12" text-anchor="middle" ${F}>S</text>${[-23,23].map(y => `<path d="M ${fx} ${C.y+y-3.5} l 3.5 3.5 l -3.5 3.5 l -3.5 -3.5 z" fill="none" stroke="${C_W}" stroke-width="1.3"/>`).join('')}<rect x="${fx-6}" y="${C.y-4}" width="12" height="8" fill="none" stroke="${C_W}" stroke-width="1.5"/>`;
+  if(dv <= 25) s += `<rect x="50" y="${C.y - clamp(dv, -14, 14)*4.1 - 4}" width="24" height="${dv > 15 ? 5 : 8}" fill="none" stroke="${C_G}" stroke-width="1.8"/>`;
+  /* glide slope and localizer */
+  const o = navOut(sd), ils = isLocF(S.nav[sd].act), loc = !o.off && o.r && o.r.kind === 'LOC' ? o.r.st : null;
+  if(ils){ const gx = 314, gi = loc ? gsInfo(loc, ac) : null;
+    s += [-46,-23,23,46].map(y => `<circle cx="${gx}" cy="${C.y+y}" r="3" fill="none" stroke="${C_W}" stroke-width="1.4"/>`).join('') + `<rect x="${gx-7}" y="${C.y-4}" width="14" height="8" fill="none" stroke="${C_W}" stroke-width="1.5"/>`;
+    if(gi){ const y = C.y + clamp(gi.dev, -2.3, 2.3)*23; s += `<rect x="${gx+12}" y="${y-6.5}" width="15" height="13" rx="3" fill="none" stroke="${C_G}" stroke-width="1.6"/><text x="${gx+19.5}" y="${y+4}" fill="${C_G}" font-size="10.5" text-anchor="middle" ${F}>G</text>`; } else s += `<path d="M ${gx-9} ${C.y-52} L ${gx+9} ${C.y+52} M ${gx+9} ${C.y-52} L ${gx-9} ${C.y+52}" stroke="${C_R}" stroke-width="2"/>`;
+    s += [-44,-22,22,44].map(x => `<circle cx="${200+x}" cy="277" r="3" fill="none" stroke="${C_W}" stroke-width="1.4"/>`).join('') + `<line x1="200" x2="200" y1="268" y2="286" stroke="${C_W}"/>`;
+    if(loc){ const g = locGeom(loc), R = brg(g.ant, ac), fr = Math.abs(w180(R - loc.crs - 180)) <= 90, dd = (fr ? w180(R - loc.crs - 180) : -w180(R - loc.crs))/1.25, x = 200 + clamp(dd, -2.3, 2.3)*22; s += `<path d="M ${x} 270 l 7 7 l -7 7 l -7 -7 z" fill="none" stroke="${C_Y}" stroke-width="1.8"/>`; }
+  }
+  /* annunciators */
+  const f = (x, y, t, c, an, box) => t ? (box ? `<rect x="${an === 'end' ? x - t.length*9.6 - 5 : x - 5}" y="${y-14}" width="${t.length*9.6 + 9}" height="18" fill="none" stroke="${C_W}" stroke-width="1.4"/>` : '') + `<text x="${x}" y="${y}" fill="${c}" font-size="13.5" text-anchor="${an || 'start'}" ${F}>${t}</text>` : '';
+  const latT = a.lat === 'GAH' || !a.lat ? '' : a.lat + (a.latCap ? '*' : ''), vT = a.vert ? (a.vert === 'ALTC' ? 'ALT*' : a.vert + (a.vCap ? '*' : '')) : '';
+  s += f(38,42,a.latArm,C_W) + f(84,42,latT,C_G,'start', ['VOR','LOC','BC'].includes(a.lat) && now - T.box.lat < 5);
+  s += f(268,42,a.gsArm ? 'GS' : a.altArm ? 'ALT' : '',C_W) + f(360,42,vT,C_G,'end', ['ALTC','GS'].includes(a.vert) && now - T.box.vert < 5) + (a.gsArm && a.altArm ? f(268,57,'ALT',C_W) : '');
+  if(fdOn(a) || a.ap){ const L = 'M 62 54 H 44 M 50 49 L 44 54 L 50 59', Rr = 'M 78 54 H 96 M 90 49 L 96 54 L 90 59'; s += `<path d="${a.dual ? L + ' ' + Rr : a.cpl ? Rr : L}" fill="none" stroke="${C_G}" stroke-width="2"/>`; }
+  s += f(360,262,T.msg ? 'AP MSG' : a.ap && !T.tcs ? 'AP ENG' : '', T.msg ? C_A : C_G, 'end');
+  s += `<text x="40" y="282" font-size="13" ${F}><tspan fill="${C_B}">${200}</tspan><tspan fill="${C_W}" font-size="11"> DH</tspan></text>`;
+  if(ac.alt < 2500) s += `<text x="360" y="282" font-size="13" text-anchor="end" ${F}><tspan fill="${C_B}">${ac.alt < 1000 ? Math.round(ac.alt/5)*5 : Math.round(ac.alt/10)*10}</tspan><tspan fill="${C_W}" font-size="11"> RA</tspan></text>`;
+  if(ac.alt < 200 && ils) s += `<text x="${268}" y="282" fill="${C_A}" font-size="13" ${F}>DH</text>`;
+  $('eadi').innerHTML = s;
+  const l = $('apoff'), lit = T.apFlash && (T.apFlash === 1 || Math.floor(performance.now()/350) % 2); l.style.color = lit ? '#FF3B3B' : '#3a1414';
+}
+/* ---------------- round instruments ---------------- */
+const bez = (inner, cl) => `<path d="M 24 2 H 176 L 198 24 V 176 L 176 198 H 24 L 2 176 V 24 Z" fill="#5A5A5A" stroke="#111" stroke-width="1.5"/><circle cx="100" cy="100" r="88" fill="#7A7A7A"/><circle cx="100" cy="100" r="83" fill="${cl || '#0A0A0A'}"/>${inner}`;
+const O100 = {x:100, y:100}, IASX = [40,60,80,100,120,140,160,180,200,230,250,300,350,400], IASA = [-10,6,27,49,80,108,137,165,195,235,265,288,311,331];
+const iasAng = v => lerpT(IASX, IASA, v);
+function asiFace(){ let s = '';
+  for(let v = 60; v <= 400; v += v < 200 ? 5 : 10){ const a = iasAng(v), big = v <= 200 ? v % 10 === 0 : (v % 50 === 0 || v === 230), p = pt(O100,82,a), q = pt(O100,big ? 73 : 77,a); s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${C_W}" stroke-width="${big ? 1.8 : 1}"/>`; }
+  for(const v of IASX.slice(1)){ const [x,y] = pt(O100,60,iasAng(v)); s += `<text x="${x}" y="${y+4}" fill="${C_W}" font-size="11.5" text-anchor="middle" font-family="Arial">${v}</text>`; }
+  return bez(s) + `<text x="100" y="127" fill="${C_W}" font-size="10" text-anchor="middle" font-family="Arial">IAS</text><text x="100" y="137" fill="${C_W}" font-size="7" text-anchor="middle" font-family="Arial">KT</text>`; }
+function altFace(){ let s = '';
+  for(let i = 0; i < 50; i++){ const a = i*7.2, big = i % 5 === 0, p = pt(O100,82,a), q = pt(O100,big ? 70 : 76,a); s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${C_W}" stroke-width="${big ? 4 : 1.8}"/>`; }
+  for(let i = 0; i < 10; i++){ const [x,y] = pt(O100,60,i*36); s += `<text x="${x}" y="${y+5}" fill="${C_W}" font-size="14" text-anchor="middle" font-family="Arial">${i}</text>`; }
+  return bez(s, '#1B1918') + `<text x="100" y="112" fill="${C_W}" font-size="8" text-anchor="middle" font-family="Arial">ALT</text><rect x="62" y="128" width="30" height="13" rx="3" fill="#000"/><rect x="108" y="128" width="30" height="13" rx="3" fill="#000"/><text x="77" y="138" fill="${C_W}" font-size="10" text-anchor="middle" font-family="Arial">1013</text><text x="123" y="138" fill="${C_W}" font-size="10" text-anchor="middle" font-family="Arial">2992</text><text x="77" y="125" fill="${C_B}" font-size="6" text-anchor="middle" font-family="Arial">MB</text><text x="123" y="125" fill="${C_B}" font-size="6" text-anchor="middle" font-family="Arial">IN HG</text>`; }
+const VSX = [-6000,-4000,-2000,-1000,-500,0,500,1000,2000,4000,6000], VSA = [97,128,162,196,234,270,306,344,378,412,443];
+const vsAng = v => lerpT(VSX, VSA, v);
+function vsiFace(){ let s = '';
+  for(const g of [1,-1]) for(const v of [0,100,200,300,400,500,600,700,800,900,1000,1500,2000,3000,4000,5000,6000]){ const a = vsAng(v*g), big = [0,500,1000,2000,4000,6000].includes(v), p = pt(O100,80,a), q = pt(O100,big ? 70 : 75,a); s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${C_W}" stroke-width="${big ? 2.4 : 1.2}"/>`; }
+  for(const [v,t] of [[0,'0'],[500,'.5'],[1000,'1'],[2000,'2'],[4000,'4'],[6000,'6'],[-500,'.5'],[-1000,'1'],[-2000,'2'],[-4000,'4'],[-6000,'6']]){ const [x,y] = pt(O100,61,vsAng(v)); s += `<text x="${x}" y="${y+4}" fill="${C_W}" font-size="12" text-anchor="middle" font-family="Arial">${t}</text>`; }
+  for(let i = 0; i < 12; i++){ const [x,y] = pt({x:100,y:128},17,i*30); s += `<circle cx="${x}" cy="${y}" r=".9" fill="${C_W}"/>`; }
+  return `<path d="M 24 2 H 176 L 198 24 V 176 L 176 198 H 24 L 2 176 V 24 Z" fill="#5A5A5A" stroke="#111" stroke-width="1.5"/><rect x="12" y="12" width="176" height="176" rx="20" fill="#000"/>${s}<path d="M 100 121 V 135 M 94 127 H 106 M 97 134 H 103" stroke="${C_W}" stroke-width="1.6"/>`; }
+function buildInstr(){
+  $('asi').innerHTML = asiFace() + `<g id="asiN"></g><g data-c="spd" style="cursor:pointer"><circle cx="172" cy="172" r="19" fill="#777" stroke="#222"/><path d="M 164 178 V 170 L 168 166 L 172 170 L 176 166 L 180 170 V 178 Z" fill="${ORG}"/></g>`;
+  $('alti').innerHTML = altFace() + '<g id="altN"></g><circle cx="24" cy="176" r="15" fill="#4A4A4A" stroke="#222"/>';
+  $('vsi').innerHTML = vsiFace() + '<g id="vsN"></g>';
+  $('rmi').innerHTML = '<g id="rmiN"></g>' + ['a','b'].map((k, i) => `<g data-c="${k}" style="cursor:pointer"><circle cx="${i ? 176 : 24}" cy="176" r="17" fill="#6A6A6A" stroke="#222"/><g id="rmi_${k}"></g></g>`).join('');
+}
+function renderInstr(){
+  const ac = S.ac, nd = (a, r, w, c) => `<path transform="translate(100 100) rotate(${a})" d="M 0 ${-r} L ${w} ${-r+14} L ${w*.7} 0 H ${-w*.7} L ${-w} ${-r+14} Z" fill="${c}"/>`;
+  const vm = iasAng(vmoCas(ac.alt)), bug = iasAng(S.spdBug), p = pt(O100,84,bug);
+  $('asiN').innerHTML = `<g transform="translate(100 100) rotate(${vm})"><path d="M -2.5 0 V -72 L 0 -78 L 2.5 -72 V 0 Z" fill="#FFF"/>${[20,34,48,62].map(y => `<path d="M -2.5 ${-y} L 2.5 ${-y-5} V ${-y-11} L -2.5 ${-y-6} Z" fill="${C_R}"/>`).join('')}</g>${nd(iasAng(ac.ias),76,3.4,'#FFF')}<circle cx="100" cy="100" r="13" fill="#666"/><path transform="translate(${p.join(' ')}) rotate(${bug})" d="M -7 -6 H 7 V 4 L 3.5 1 L 0 6 L -3.5 1 L -7 4 Z" fill="${ORG}" stroke="#111" stroke-width=".6"/>`;
+  const al = Math.round(ac.alt/20)*20, d5 = String(al).padStart(5,'0'), lit = T.altZone;
+  $('altN').innerHTML = `${nd(ac.alt % 1000*.36,74,3,'#FFF')}<circle cx="100" cy="100" r="4" fill="#111"/><rect x="55" y="68" width="90" height="25" fill="#000" stroke="${C_W}"/>${al < 10000 ? `<path d="M 58 71 h 13 v 19 h -13 z" fill="#FFF"/><path d="M 58 77 l 6 -6 M 58 84 l 13 -13 M 58 90 l 13 -13 M 65 90 l 6 -6" stroke="#111" stroke-width="2"/>` : `<text x="65" y="88" fill="${C_W}" font-size="19" text-anchor="middle" font-family="Arial">${d5[0]}</text>`}<text x="82" y="88" fill="${C_W}" font-size="19" text-anchor="middle" font-family="Arial">${d5[1]}</text><text x="117" y="88" fill="${C_W}" font-size="17" text-anchor="middle" font-family="Arial" letter-spacing="2">${d5.slice(2)}</text><circle cx="176" cy="24" r="8" fill="${lit ? C_A : '#4b3a18'}" stroke="#222"/>`;
+  $('vsN').innerHTML = `<path transform="translate(100 100) rotate(${vsAng(clamp(ac.vs, -6000, 6000))})" d="M -1.4 0 V -60 L -4 -60 L 0 -74 L 4 -60 L 1.4 -60 V 0 Z" fill="#FFF"/>`;
+  /* RMI */
+  let s = ''; const h = ac.hdg;
+  for(let d = 0; d < 360; d += 5){ const q1 = pt(O100,72,d-h), q2 = pt(O100,d % 10 ? 68 : 64,d-h); s += `<line x1="${q1[0]}" y1="${q1[1]}" x2="${q2[0]}" y2="${q2[1]}" stroke="${C_W}" stroke-width="${d % 10 ? 1 : 1.6}"/>`; if(d % 30 === 0){ const [x,y] = pt(O100,54,d-h); s += `<text x="${x}" y="${y+4}" transform="rotate(${d-h} ${x} ${y})" fill="${C_W}" font-size="12" text-anchor="middle" font-family="Arial">${{0:'N',90:'E',180:'S',270:'W'}[d] || d/10}</text>`; } }
+  for(const d of [45,90,135,180,225,270,315]){ const q1 = pt(O100,75,d), q2 = pt(O100,81,d); s += `<line x1="${q1[0]}" y1="${q1[1]}" x2="${q2[0]}" y2="${q2[1]}" stroke="${C_W}" stroke-width="1.5"/>`; }
+  s += `<path d="M 100 26 L 95 17 H 105 Z" fill="${C_W}"/>`;
+  const sel = S.rmi[S.side], src = k => { if(sel[k] === 'ADF'){ const o = adfOut(); return o.r ? brg(ac, o.r.st) : null; } const o = navOut(k === 'a' ? 0 : 1); return !o.off && o.r && o.r.kind === 'VOR' ? brg(ac, o.r.st) : null; };
+  const b1 = src('a'), b2 = src('b');
+  if(b2 != null) s += `<g transform="translate(100 100) rotate(${b2-h})" stroke="${C_G}" stroke-width="2" fill="none"><path d="M 0 -68 V -56 M -6 -48 L 0 -56 L 6 -48 M -3 -52 V 52 M 3 -52 V 52 M -3 52 L 0 56 L 3 52 M 0 56 V 66"/></g>`;
+  if(b1 != null) s += `<g transform="translate(100 100) rotate(${b1-h})" stroke="${C_Y}" stroke-width="2.4" fill="none"><path d="M 0 -68 V 66 M -5 -57 L 0 -67 L 5 -57"/></g>`;
+  $('rmiN').innerHTML = bez(s + `<circle cx="100" cy="100" r="4" fill="#888"/>` + (b1 == null && b2 == null ? '' : ''));
+  for(const k of ['a','b']){ const cx = k === 'a' ? 24 : 176, col = k === 'a' ? C_Y : C_G, v = sel[k] === 'VOR'; $('rmi_'+k).innerHTML = `<text x="${cx}" y="173" fill="${v ? col : '#222'}" font-size="8.5" font-weight="700" text-anchor="middle" font-family="Arial">VOR${k === 'a' ? 1 : 2}</text><text x="${cx}" y="185" fill="${v ? '#222' : col}" font-size="8.5" font-weight="700" text-anchor="middle" font-family="Arial">ADF</text>`; }
+}
+/* ---------------- power and control wheel ---------------- */
+const tqAng = v => -130 + clamp(v, 0, 120)*260/120;
+function powerSVG(){ const c = {x:70, y:76}; let s = '';
+  for(let v = 0; v <= 120; v += 10){ const p = pt(c,54,tqAng(v)), q = pt(c,v % 20 ? 49 : 45,tqAng(v)); s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${v > 100 ? C_R : C_W}" stroke-width="1.6"/>`; if(v % 20 === 0){ const [x,y] = pt(c,36,tqAng(v)); s += `<text x="${x}" y="${y+3.5}" fill="${C_W}" font-size="9.5" text-anchor="middle" font-family="Arial">${v}</text>`; } }
+  return `<svg viewBox="0 0 270 160" class="unit" id="power"><rect x="1" y="1" width="268" height="158" rx="10" fill="#4A4A4A" stroke="#111"/><circle cx="70" cy="76" r="60" fill="#0A0A0A" stroke="#777" stroke-width="3"/>${s}<g id="tqN"></g>
+    <text x="172" y="22" fill="#F2F2F2" font-size="10" text-anchor="middle" font-family="Arial">PWR MGT</text><g data-c="pwm" style="cursor:pointer"><rect x="136" y="26" width="72" height="66" fill="transparent"/><circle cx="172" cy="66" r="19" fill="#0A0A0A" stroke="#999" stroke-width="1.5"/><g id="pwmN"></g><text x="148" y="45" fill="#F2F2F2" font-size="10" text-anchor="middle" font-family="Arial">CLB</text><text x="197" y="45" fill="#F2F2F2" font-size="10" text-anchor="middle" font-family="Arial">CRZ</text></g>
+    <text x="172" y="112" fill="#F2F2F2" font-size="10" text-anchor="middle" font-family="Arial">NP</text><rect x="152" y="117" width="40" height="19" fill="#000"/><text x="172" y="131" fill="${C_W}" font-size="13" text-anchor="middle" font-family="B612 Mono,monospace">82</text>
+    <g data-c="pl" style="cursor:ns-resize"><rect x="214" y="6" width="52" height="148" fill="transparent"/><rect x="236" y="22" width="8" height="112" rx="4" fill="#111"/><line x1="228" x2="252" y1="28" y2="28" stroke="${C_W}" stroke-width="2"/><text x="240" y="16" fill="#F2F2F2" font-size="9" text-anchor="middle" font-family="Arial">NOTCH</text><text x="240" y="150" fill="#F2F2F2" font-size="9" text-anchor="middle" font-family="Arial">FI</text><g id="plN"></g></g></svg>`; }
+function renderPower(){ const c = {x:70, y:76}, a = tqAng(S.ac.tq), y = 128 - S.pw.pl*100, w = S.pw.lim === 'CLB' ? -38 : 38, m = pt({x:172,y:66},16,w), mx = pt(c,57,tqAng(maxTq(S.ac.alt, S.ac.ias, S.pw.lim)));
+  $('tqN').innerHTML = `<circle cx="${mx[0]}" cy="${mx[1]}" r="3.4" fill="${ORG}"/><path transform="translate(70 76) rotate(${a})" d="M -2 6 V -44 L 0 -50 L 2 -44 V 6 Z" fill="#FFF"/><rect x="48" y="94" width="44" height="19" fill="#000" stroke="#555"/><text x="70" y="108" fill="${C_W}" font-size="13" text-anchor="middle" font-family="B612 Mono,monospace">${S.ac.tq.toFixed(1)}</text><text x="70" y="150" fill="#F2F2F2" font-size="9.5" text-anchor="middle" font-family="Arial">TQ %</text>`;
+  $('pwmN').innerHTML = `<line x1="172" y1="66" x2="${m[0]}" y2="${m[1]}" stroke="#F2F2F2" stroke-width="3.5" stroke-linecap="round"/>`;
+  $('plN').innerHTML = `<rect x="222" y="${y-8}" width="36" height="16" rx="5" fill="#D8D8D8" stroke="#222" stroke-width="1.5"/><text x="240" y="${y+4}" font-size="10" font-weight="700" text-anchor="middle" fill="#111" font-family="Arial">PL</text>`; }
+const wheelSVG = () => `<svg viewBox="0 0 210 160" class="unit" id="yoke"><rect x="1" y="1" width="208" height="158" rx="10" fill="#4A4A4A" stroke="#111"/>
+  <g data-c="stick" style="cursor:grab"><rect x="10" y="22" width="116" height="116" rx="12" fill="#1B1F24" stroke="#777"/><path d="M 68 28 V 132 M 16 80 H 120" stroke="#444"/><text x="68" y="36" fill="#9AA4B0" font-size="8.5" text-anchor="middle" font-family="Arial">NOSE DN</text><text x="68" y="133" fill="#9AA4B0" font-size="8.5" text-anchor="middle" font-family="Arial">NOSE UP</text><g id="stk"></g></g>
+  <text x="68" y="15" fill="#F2F2F2" font-size="10" text-anchor="middle" font-family="Arial">HAND FLYING</text><text x="68" y="152" fill="#9AA4B0" font-size="8.5" text-anchor="middle" font-family="Arial">or arrow keys</text>
+  <g data-pb="QD" style="cursor:pointer"><rect x="136" y="14" width="64" height="38" rx="8" fill="#A32020" stroke="#111"/><text x="168" y="31" fill="#FFF" font-size="11" text-anchor="middle" font-family="Arial">AP</text><text x="168" y="44" fill="#FFF" font-size="11" text-anchor="middle" font-family="Arial">DISC</text></g>
+  <g data-pb="TCS" style="cursor:pointer"><rect id="tcsR" x="136" y="61" width="64" height="38" rx="8" fill="#777" stroke="#111"/><text x="168" y="78" fill="#FFF" font-size="11" text-anchor="middle" font-family="Arial">TCS</text><text x="168" y="91" fill="#FFF" font-size="8.5" text-anchor="middle" font-family="Arial">hold</text></g>
+  <g data-pb="GA" style="cursor:pointer"><rect x="136" y="108" width="64" height="38" rx="8" fill="#777" stroke="#111"/><text x="168" y="131" fill="#FFF" font-size="12" text-anchor="middle" font-family="Arial">GA</text></g></svg>`;
+function renderYoke(){ $('stk').innerHTML = `<circle cx="${68 + T.hx*42}" cy="${80 + T.hy*42}" r="13" fill="${!A().ap || T.tcs ? C_A : '#777'}" stroke="#111"/>`; $('tcsR').setAttribute('fill', T.tcs ? C_A : '#777'); }
 /* ---------------- EHSI (FCOM DSC.34.4.2.2 / 2.3 figures) ---------------- */
 function pt(c, r, a){ return [c.x + r*Math.sin(a*D2R), c.y - r*Math.cos(a*D2R)]; }
 const pad3 = v => String(Math.round(v) % 360 || 360).padStart(3,'0');
 function renderEHSI(){
-  const ac = S.ac, hdg = ac.hdg, arc = S.ecp.mode === 'ARC';
+  const sd = S.side, EC = S.ecp[sd], CR = S.crs[sd], ac = S.ac, hdg = ac.hdg, arc = EC.mode === 'ARC';
   const C = arc ? {x:200, y:262} : {x:205, y:176}, R = arc ? 172 : 104;
   const vis = rel => !arc || Math.abs(w180(rel)) <= 45.5;
   const F = 'font-family="Arial"';
@@ -596,25 +822,23 @@ function renderEHSI(){
         + `<path d="M -4.5 ${dy + 2} V ${leg} M 4.5 ${dy + 2} V ${leg}"/>`; }
     return {txt, html: h + '</g>'};
   };
-  const p1 = bp(S.ecp.b1, C_B, false), p2 = bp(S.ecp.b2, C_G, true);
+  const p1 = bp(EC.b1, C_B, false), p2 = bp(EC.b2, C_G, true);
   g += (p1.html || '') + (p2.html || '');
   T.ptrHidden = !!(p1.hid || p2.hid);
   /* course pointer, deviation, TO/FROM */
-  const o = navOut(0), b0 = S.nav[0], crsRel = w180(S.crs - hdg);
+  const o = navOut(sd), b0 = S.nav[sd], crsRel = w180(CR - hdg);
   let dev = null, tofrom = null, devTxt = '';
   if(!o.off && o.r){
     if(o.r.kind === 'VOR'){
-      const Rr = brg(o.r.st, S.ac), diff = w180(Rr - S.crs);
-      if(Math.abs(diff) <= 90){ tofrom = 'FROM'; dev = -diff/5; } else { tofrom = 'TO'; dev = w180(Rr - (S.crs + 180))/5; }
+      const Rr = brg(o.r.st, S.ac), diff = w180(Rr - CR);
+      if(Math.abs(diff) <= 90){ tofrom = 'FROM'; dev = -diff/5; } else { tofrom = 'TO'; dev = w180(Rr - (CR + 180))/5; }
       devTxt = `radial ${pad3(Rr)}°, ${tofrom}`;
     } else {
       const st = o.r.st, gg = locGeom(st), Rr = brg(gg.ant, S.ac), front = Math.abs(w180(Rr - (st.crs + 180))) <= 90;
       dev = (front ? w180(Rr - (st.crs + 180)) : -w180(Rr - st.crs)) / 1.25;
-      devTxt = (front ? 'front course sector' : 'back course sector') + `, LOC course ${pad3(st.crs)}°` + (Math.abs(w180(S.crs - st.crs)) > 3 ? ' (CRS is not set to the LOC course, so the picture is rotated)' : '');
+      devTxt = (front ? 'front course sector' : 'back course sector') + `, LOC course ${pad3(st.crs)}°` + (Math.abs(w180(CR - st.crs)) > 3 ? ' (CRS is not set to the LOC course, so the picture is rotated)' : '');
     }
   }
-  if(T.lastTo && tofrom && T.lastTo !== tofrom) T.ev.add('TOFROM_FLIP');
-  T.lastTo = tofrom;
   const Lc = arc ? {head0:-(R-10), head1:-74, bar:30, tail0:40, tail1:62, dx:22, tf:-58} : {head0:-(R-12), head1:-58, bar:40, tail0:58, tail1:R-14, dx:22, tf:-48};
   let cp = `<g transform="translate(${C.x} ${C.y}) rotate(${crsRel})" fill="none" stroke="${C_Y}" stroke-width="1.8">`;
   cp += `<path d="M -4 ${Lc.head1} V ${Lc.head0+16} H -9 L 0 ${Lc.head0} L 9 ${Lc.head0+16} H 4 V ${Lc.head1} Z"/>`;
@@ -641,8 +865,8 @@ function renderEHSI(){
   }
   s += `<g clip-path="url(#scr)">${g}</g>`;
   /* data around the dial */
-  const src = isLocF(b0.act) ? 'ILS1' : 'VOR1', dm = o.off ? null : o.dme;
-  s += `<text x="40" y="44" fill="${C_W}" font-size="11" ${F}>CRS</text><text x="40" y="62" fill="${C_Y}" font-size="13" ${F}>${pad3(S.crs)}</text>`;
+  const src = (isLocF(b0.act) ? 'ILS' : 'VOR') + (sd + 1), dm = o.off ? null : o.dme;
+  s += `<text x="40" y="44" fill="${C_W}" font-size="11" ${F}>CRS</text><text x="40" y="62" fill="${C_Y}" font-size="13" ${F}>${pad3(CR)}</text>`;
   s += `<text x="360" y="44" fill="${C_W}" font-size="12" text-anchor="end" ${F}>${src}</text>`;
   s += `<text x="360" y="62" text-anchor="end" font-size="13" ${F}><tspan fill="${dm ? C_B : C_A}">${dm ? (dm.d < 100 ? dm.d.toFixed(1) : Math.round(dm.d)) : '---'}</tspan><tspan fill="${C_W}" font-size="11"> NM</tspan></text>`;
   if(o.hld && !o.off) s += `<text x="${arc ? 262 : 282}" y="62" fill="${C_A}" font-size="13" text-anchor="middle" ${F}>H</text>`;
@@ -650,22 +874,21 @@ function renderEHSI(){
       + `<text x="${dia ? 34 : 34}" y="${y+10}" fill="${C_W}" font-size="11" ${F}>${p.txt}</text>` : '';
   s += lg(arc ? 200 : 222, p1, C_B, false) + lg(arc ? 236 : 254, p2, C_G, true);
   s += `<text x="40" y="282" fill="${C_W}" font-size="11" ${F}>HDG</text><text x="40" y="300" fill="${C_B}" font-size="13" ${F}>${pad3(S.hdgBug)}</text>`;
-  const rate = dm ? (S.rate === 0 ? 0 : T.dmeRate) : null;
-  if(S.ecp.gspd){ const v = rate == null ? null : Math.round(Math.abs(rate));
+  const rate = dm ? T.dmeRate[sd] : null;
+  if(EC.gspd){ const v = rate == null ? null : Math.round(Math.abs(rate));
     s += `<text x="360" y="282" fill="${C_W}" font-size="11" text-anchor="end" ${F}>GSPD</text><text x="360" y="300" text-anchor="end" font-size="13" ${F}><tspan fill="${v == null ? C_A : C_B}">${v == null ? '---' : v}</tspan><tspan fill="${C_W}" font-size="11"> KTS</tspan></text>`; }
   else { const t = (dm && rate != null && rate < -5) ? Math.round(dm.d / -rate * 60) : null;
     s += `<text x="360" y="282" fill="${C_W}" font-size="11" text-anchor="end" ${F}>TTG</text><text x="360" y="300" text-anchor="end" font-size="13" ${F}><tspan fill="${t == null ? C_A : C_B}">${t == null ? '--' : t}</tspan><tspan fill="${C_W}" font-size="11"> MIN</tspan></text>`; }
   $('ehsi').innerHTML = s;
   /* readout */
   const lines = [];
-  lines.push(`<b>NAV 1</b> tuned ${navFmt(b0.tuned)}${b0.tuned !== b0.act ? ' (retuning)' : ''}: ` + (o.off ? 'box OFF or in test' : o.r ? `${o.r.st.ident} ${o.r.kind === 'VOR' ? 'VOR' : 'LOC'} received, ${devTxt}${dev !== null ? `, bar ${Math.abs(dev) < .05 ? 'centred' : (Math.abs(dev).toFixed(1) + ' dot' + (dev < 0 ? ' left' : ' right'))}${Math.abs(dev) > 2.4 ? ' (full scale)' : ''}` : ''}` : 'no valid signal: red cross on the deviation scale, bar and TO/FROM removed'));
-  lines.push(`<b>DME 1</b> on ${navFmt(o.hld ? b0.dmeHeld : b0.tuned)}${o.hld ? ' (HELD)' : ''}: ` + (dm ? `${dm.st.ident} ${dm.d.toFixed(1)} NM slant range` : 'no DME on that frequency in range: amber dashes'));
+  lines.push(`<b>NAV ${sd + 1}</b> tuned ${navFmt(b0.tuned)}${b0.tuned !== b0.act ? ' (retuning)' : ''}: ` + (o.off ? 'box OFF or in test' : o.r ? `${o.r.st.ident} ${o.r.kind === 'VOR' ? 'VOR' : 'LOC'} received, ${devTxt}${dev !== null ? `, bar ${Math.abs(dev) < .05 ? 'centred' : (Math.abs(dev).toFixed(1) + ' dot' + (dev < 0 ? ' left' : ' right'))}${Math.abs(dev) > 2.4 ? ' (full scale)' : ''}` : ''}` : 'no valid signal: red cross on the deviation scale, bar and TO/FROM removed'));
+  lines.push(`<b>DME ${sd + 1}</b> on ${navFmt(o.hld ? b0.dmeHeld : b0.tuned)}${o.hld ? ' (HELD)' : ''}: ` + (dm ? `${dm.st.ident} ${dm.d.toFixed(1)} NM slant range` : 'no DME on that frequency in range: amber dashes'));
   if(gsTxt) lines.push(gsTxt);
   const a = adfOut(); lines.push(`<b>ADF 1</b> ${adfFmt(S.adf.tuned)} kHz: ` + (a.off ? 'OFF or in test' : a.ant ? 'ANT mode, audio only, no bearing' : a.r ? `${a.r.st.ident} NDB, bearing ${pad3(brg(S.ac, a.r.st))}° (relative ${String(Math.round(w360(brg(S.ac, a.r.st) - hdg))).padStart(3,'0')}°)` : 'no NDB received'));
   if(T.ptrHidden) lines.push('ARC mode: a bearing pointer is hidden because its station is outside the ±45° heading scale.');
   T.readout = lines.join('<br>'); if(POP.key === 'ehsi') fillPop();
-}
-/* ---------------- map ---------------- */
+}/* ---------------- map ---------------- */
 const map = $('map');
 let VW = 800, VH = 560;
 function toS(p){ return [VW/2 + (p.x - S.cam.x)*S.cam.s, VH/2 - (p.y - S.cam.y)*S.cam.s]; }
@@ -689,15 +912,15 @@ function renderMap(){
     s += `<path d="M ${gx} ${gy} L ${q1.join(' ')} L ${q2.join(' ')} Z" fill="${C_M}" fill-opacity=".12" stroke="${C_M}" stroke-opacity=".6"/>`;
   }
   /* geometry lines */
-  if(S.geo && !GM.hidden){
-    const o = navOut(0);
-    if(!o.off && o.r && o.r.kind === 'VOR'){ const st = o.r.st, u = unit(S.crs);
+  if(S.geo){
+    const o = navOut(S.side), CR = S.crs[S.side], EC = S.ecp[S.side];
+    if(!o.off && o.r && o.r.kind === 'VOR'){ const st = o.r.st, u = unit(CR);
       const a = toS({x:st.x - u.x*80, y:st.y - u.y*80}), b = toS({x:st.x + u.x*80, y:st.y + u.y*80});
       s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C_Y}" stroke-dasharray="7 5" stroke-opacity=".7"/>`; }
     const line = (st, col) => { const [x1,y1] = toS(S.ac), [x2,y2] = toS(st); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-opacity=".55" stroke-width="1.5"/>`; };
     const pr = (src, col) => { if(src.startsWith('VOR')){ const q = navOut(src === 'VOR1' ? 0 : 1); if(!q.off && q.r && q.r.kind === 'VOR') line(q.r.st, col); }
       else if(src === 'ADF1'){ const q = adfOut(); if(q.r) line(q.r.st, col); } };
-    pr(S.ecp.b1, C_B); pr(S.ecp.b2, C_G);
+    pr(EC.b1, C_B); pr(EC.b2, C_G);
   }
   /* stations */
   for(const st of [...S.stations].sort((a, b) => (a.id === T.sel) - (b.id === T.sel))){
@@ -721,24 +944,8 @@ function renderMap(){
     g += `<text x="${x+14}" y="${y-10}" fill="${col}" font-size="12" font-family="B612 Mono">${st.ident} ${lab}${st.type === 'ILS' ? ' RWY ' + String(Math.round(st.crs/10)%36||36).padStart(2,'0') : ''}</text></g>`;
     s += g;
   }
-  /* position game: hexagon layer */
-  if(GM.hexNM){
-    const R = GM.hexNM / Math.sqrt(3), tl2 = toW(0,0), br2 = toW(VW,VH), ans = hexKey(hexOf(S.ac));
-    const cs = [hexOf(tl2), hexOf(br2), hexOf({x:tl2.x, y:br2.y}), hexOf({x:br2.x, y:tl2.y})];
-    const q0 = Math.min(...cs.map(c=>c.q)), q1 = Math.max(...cs.map(c=>c.q)), r0 = Math.min(...cs.map(c=>c.r)) - 1, r1 = Math.max(...cs.map(c=>c.r)) + 1, sp = r1 - r0;
-    let hx = '';
-    for(let r = r0; r <= r1; r++) for(let q = q0 - sp; q <= q1 + sp; q++){
-      const c = hexCenter(q, r); if(c.x < tl2.x - GM.hexNM || c.x > br2.x + GM.hexNM || c.y > tl2.y + GM.hexNM || c.y < br2.y - GM.hexNM) continue;
-      const k = q + ',' + r, pts = Array.from({length:6}, (_, i) => { const a = (60*i - 30)*D2R; return toS({x:c.x + R*Math.cos(a), y:c.y + R*Math.sin(a)}).join(','); }).join(' ');
-      let fill = 'none', fo = 0, st = C_A, so = .4, sw = 1;
-      if(GM.picks.includes(k)){ fill = C_R; fo = .22; st = C_R; so = .8; sw = 1.5; }
-      if(!GM.hidden && k === ans){ fill = C_G; fo = .3; st = C_G; so = 1; sw = 2.5; }
-      if(GM.hidden && k === GM.hover){ fill = C_A; fo = .25; so = .9; sw = 2; }
-      hx += `<polygon points="${pts}" fill="${fill}" fill-opacity="${fo}" stroke="${st}" stroke-opacity="${so}" stroke-width="${sw}"/>`;
-    }
-    s += `<g pointer-events="none">${hx}</g>`;
-  }
-  if(GM.hidden){ s += `<text x="12" y="22" fill="${C_A}" font-size="13" font-family="B612 Mono">Aircraft hidden in one of the ${GM.hexNM} NM hexagons: click it</text>`; map.innerHTML = s; return; }
+  /* flown track */
+  if(T.trail.length > 1) s += T.trail.reduce((acc, p) => { if(!p) acc.push([]); else acc[acc.length-1].push(toS(p).map(v => v.toFixed(1)).join(',')); return acc; }, [[]]).filter(q => q.length > 1).map(q => `<polyline points="${q.join(' ')}" fill="none" stroke="${C_A}" stroke-width="2" stroke-opacity=".75" pointer-events="none"/>`).join('');
   /* aircraft */
   const [ax,ay] = toS(S.ac), u = unit(S.ac.hdg);
   s += `<g transform="translate(${ax} ${ay}) rotate(${S.ac.hdg})" data-ac="1" style="cursor:move">
@@ -751,9 +958,8 @@ function renderMap(){
 let drag = null;
 map.addEventListener('pointerdown', e => {
   const r = map.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, w = toW(sx, sy);
-  if(T.placing){ addStation(T.placing, w); T.placing = null; render(); return; }
+  if(T.placing){ addStation(T.placing, w); T.placing = null; buildAdd(); render(); return; }
   const t = e.target;
-  if(GM.hidden){ drag = {k:'pan', sx, sy, cx:S.cam.x, cy:S.cam.y, guess:true}; map.setPointerCapture(e.pointerId); return; }
   if(t.dataset.rot) drag = {k:'rot'};
   else if(t.dataset.crs) drag = {k:'crs', id:+t.dataset.crs};
   else if(t.closest('[data-ac]')) drag = {k:'ac', dx:w.x - S.ac.x, dy:w.y - S.ac.y};
@@ -772,19 +978,17 @@ map.addEventListener('pointerdown', e => {
   map.setPointerCapture(e.pointerId); render();
 });
 map.addEventListener('pointermove', e => {
-  if(!drag && GM.hidden){ const r = map.getBoundingClientRect(), k = hexKey(hexOf(toW(e.clientX - r.left, e.clientY - r.top))); if(k !== GM.hover){ GM.hover = k; renderMap(); } return; }
   if(!drag) return;
   const r = map.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, w = toW(sx, sy);
-  if(drag.k === 'pan'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 5) drag.moved = true; S.cam.x = drag.cx - (sx - drag.sx)/S.cam.s; S.cam.y = drag.cy + (sy - drag.sy)/S.cam.s; }
-  else if(drag.k === 'ac'){ S.ac.x = w.x - drag.dx; S.ac.y = w.y - drag.dy; }
-  else if(drag.k === 'rot'){ S.ac.hdg = Math.round(brg(S.ac, w)); }
+  if(drag.k === 'pan'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 5) drag.moved = true; S.follow = false; S.cam.x = drag.cx - (sx - drag.sx)/S.cam.s; S.cam.y = drag.cy + (sy - drag.sy)/S.cam.s; }
+  else if(drag.k === 'ac'){ if(!drag.moved){ drag.moved = true; T.trail.push(null); } S.ac.x = w.x - drag.dx; S.ac.y = w.y - drag.dy; repositioned(); }
+  else if(drag.k === 'rot'){ S.ac.hdg = Math.round(brg(S.ac, w)); S.ac.bank = 0; S.af.hErr = w180(S.hdgBug - S.ac.hdg); if(!S.af.lat) syncBasicLat(); }
   else if(drag.k === 'st'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 3) drag.moved = true;
     if(drag.moved){ const st = S.stations.find(q => q.id === drag.id); st.x = w.x - drag.dx; st.y = w.y - drag.dy; } }
-  else if(drag.k === 'crs'){ const st = S.stations.find(q => q.id === drag.id); st.crs = Math.round(w360(brg(w, st))); buildSide(); }
+  else if(drag.k === 'crs'){ const st = S.stations.find(q => q.id === drag.id); st.crs = Math.round(w360(brg(w, st))); buildNavTable(); }
   render();
 });
 map.addEventListener('pointerup', e => {
-  if(drag && drag.guess && !drag.moved){ const r = map.getBoundingClientRect(); gameGuess(toW(e.clientX - r.left, e.clientY - r.top)); }
   /* a click (no drag) on the beacon that was already selected steps to the next overlapping one */
   if(drag && drag.k === 'st' && !drag.moved && drag.wasSel && drag.cands.length > 1){
     const j = drag.cands.indexOf(drag.id); T.sel = drag.cands[(j + 1) % drag.cands.length]; markNavSel(); render(); }
@@ -794,30 +998,29 @@ function zoom(f){ S.cam.s = clamp(S.cam.s*f, 2, 40); render(); }
 function addStation(type, w){
   const id = S.nextId++;
   const base = {VOR:{type:'VOR', freq:11300, dme:false}, 'VOR/DME':{type:'VOR', freq:11320, dme:true}, NDB:{type:'NDB', freq:3300}, ILS:{type:'ILS', freq:10910, dme:false, crs:360, gs:3, len:1.4}, 'ILS/DME':{type:'ILS', freq:10950, dme:true, crs:360, gs:3, len:1.4}}[type];
-  S.stations.push(Object.assign({id, ident:'NEW' + id, x:w.x, y:w.y}, base)); T.sel = id; buildSide(); save();
-}
-
-/* ---------------- side panel: lessons / editor ---------------- */
-/* ---------------- side panel: lessons / editor ---------------- */
-const LESSONS = [
- {t:'XFR: preset to active', p:'On the NAV 1 box, turn the big NAV knob (click its left or right half; the inner cap is the decimals) to set <b>114.30</b> in the lower window. Then flick the toggle up to <b>XFR</b>.', why:'The upper window is the active frequency the receiver is on. The lower one is a preset you prepare without disturbing navigation. XFR exchanges them. The A-C-T letters flash while the receiver retunes.', ref:'FCOM DSC.34.5.2.1 items 2, 3, 4, 5', ok:()=>S.nav[0].act === 11430 && T.ev.has('XFR')},
- {t:'STO: store a frequency', p:'Set <b>110.30</b> in the lower window. Press <b>STO</b>: the upper window shows the first free channel (CH 3). Within 5 s, flick the toggle down (MEM) to change channel if you want. Press <b>STO</b> again to store.', why:'Four memory channels per box. If you wait more than 5 s the box returns to normal and nothing is stored.', ref:'FCOM DSC.34.5.2.1 item 6', ok:()=>S.nav[0].mem.includes(11030) && T.ev.has('STO2')},
- {t:'MEM: recall a frequency', p:'Flick the toggle down to <b>MEM</b> until 110.30 is in the lower window: the MEM annunciator comes on. Then flick it up to XFR to make it active.', why:'Each MEM action loads the next memory into the preset window. Turning the knob afterwards puts out MEM: the preset is then your own value.', ref:'FCOM DSC.34.5.2.1 items 4, 9', ok:()=>S.nav[0].act === 11030 && T.ev.has('MEM')},
- {t:'ACT: tune the active directly', p:'Hold <b>ACT</b> for 2 s (a ring fills around it): the lower window shows dashes. The knob now changes the <b>active</b> frequency: set <b>116.80</b>. Press ACT again to return to normal.', why:'For a quick change of the active frequency only. The preset is not shown in this mode.', ref:'FCOM DSC.34.5.2.1 item 7', ok:()=>S.nav[0].act === 11680 && T.ev.has('ACT_ON') && !S.nav[0].actMode},
- {t:'DME HOLD', p:'Put <b>114.30</b> (ALP, VOR/DME) active on NAV 1. Turn the left knob to <b>HLD</b>: the HLD annunciator comes on, the lower window shows the held DME frequency and an amber <b>H</b> appears on the EHSI. Now tune the ILS <b>110.30</b> with the NAV knob: ILS1 deviation on the EHSI, distance still from ALP.', why:'With HLD the DME stays locked on the frequency that was active when you selected it, so the NAV receiver is free for another station. Typical use: keep a VOR/DME distance while flying an ILS without its own DME.', ref:'FCOM DSC.34.5.1.5 and DSC.34.5.2.1 items 1, 9 · EHSI H: DSC.34.4.2.2 item 11', ok:()=>S.nav[0].hld && S.nav[0].dmeHeld === 11430 && S.nav[0].tuned === 11030},
- {t:'ADF and the blue pointer', p:'On the ADF box (pedestal), turn the left knob to <b>ADF</b>, put <b>382</b> (NB) active, and on the EFIS control panel turn the left BRG knob to <b>ADF1</b>. The blue pointer (circle) now points to the NDB. Try ANT: the pointer goes away.', why:'ANT gives audio reception only, ADF gives the bearing, TONE adds a tone for unmodulated stations. The left BRG knob selects VOR 1 or ADF 1 for the blue pointer; the right one selects VOR 2 or ADF 2 for the green pointer (diamond).', ref:'FCOM DSC.34.6.2.1 · ECP: DSC.34.4.2.8 items 5, 6', ok:()=>S.adf.pwr === 'ADF' && S.adf.tuned === 3820 && S.ecp.b1 === 'ADF1'},
- {t:'ARC mode', p:'Press <b>FULL/ARC</b> on the EFIS control panel. Turn the aircraft on the map (drag the yellow handle) until the NDB is behind you: the blue pointer disappears.', why:'ARC shows 45° either side of the heading. Bearing pointers whose station is outside the scale are not displayed. The heading bug becomes a small blue arrow showing the shortest way to turn.', ref:'FCOM DSC.34.4.2.3', ok:()=>S.ecp.mode === 'ARC' && T.ptrHidden},
- {t:'TO / FROM over a VOR', p:'Tune <b>116.80</b> (BRV) active on NAV 1, set CRS 1 to the bearing to BRV, set the HDG bug towards it and press FLY ×5 with "follow the HDG bug". Watch the magenta TO arrow flip to FROM as you pass the station.', why:'TO/FROM depends only on where you are relative to the course line through the station, not on your heading. It is not shown for a localizer.', ref:'FCOM DSC.34.4.2.2 item 6', ok:()=>T.ev.has('TOFROM_FLIP')}
-];
-
-/* ---------------- explanations behind the (i) buttons ---------------- */
-const INFO = {
- controls:['Using the controls', `<ul><li><b>Knobs:</b> click the left half to turn left, the right half to turn right, or use the mouse wheel. Hold to run.</li>
-   <li><b>CRS 1 and HDG:</b> one click = 1°, double click = 10°, hold to run (faster after 2 s).</li>
-   <li><b>Frequency knobs:</b> outer ring = MHz (hundreds of kHz on the ADF), inner cap = decimals.</li>
-   <li><b>XFR/MEM toggle:</b> upper half = XFR, lower half = MEM.</li>
-   <li><b>Selector knobs</b> (power, BRG): click a label, or the knob's left or right half.</li></ul>`],
- nav:['NAV control box', `<ul><li><b>Upper window:</b> active frequency (what the receiver is tuned to). <b>Lower window:</b> preset.</li>
+  S.stations.push(Object.assign({id, ident:'NEW' + id, x:w.x, y:w.y}, base)); T.sel = id; buildNavTable(); save();
+}const INFO = {
+ afcs:['AFCS control panel', `<ul><li><b>AP</b> engages autopilot and yaw damper. Press again: AP off, YD stays. <b>YD</b> off also drops the AP.</li>
+   <li><b>HDG</b> flies the bug. <b>BANK</b>: 27° (HI) or 15° (LO), HDG SEL only.</li>
+   <li><b>NAV</b> arms VOR, or LOC without glideslope. <b>APP</b> arms LOC and GS (ILS frequency needed). <b>BC</b> flies the back course. White = armed, green with * = capturing, green = tracking.</li>
+   <li><b>IAS, VS, ALT</b> hold the value you have when you press. <b>ALT SEL has no button</b>: it arms by itself when you fly towards the selected altitude.</li>
+   <li><b>Wheel</b>: upper half = nose down, lower half = nose up. VS 100 ft/min, IAS 1 kt per click.</li>
+   <li><b>CPL</b>: side whose NAV and CRS the AFCS uses. Changing side drops NAV, APP and BC. LOC and GS tracking with both receivers on the ILS = dual coupling, both arrows lit.</li>
+   <li><b>STBY</b> cancels every mode; the AP then holds pitch and heading (or bank).</li>
+   <li><b>Climb in IAS, never in VS.</b> There is no autothrottle: you set the power.</li></ul><p>Click steps, capture points and bank/pitch rates are estimates.</p><div class="ref">FCOM DSC.22.1, 22.2, 22.3, 22.4 · LIM</div>`],
+ adu:['Advisory display unit', `<ul><li><b>Line 1</b> (white): selected altitude.</li><li><b>Line 2</b> (amber): cautions.</li><li><b>Line 3</b> (white): armed modes.</li><li><b>Line 4</b> (green): active modes, lateral left, vertical right.</li>
+   <li><b>RESET</b> clears the caution. It lights amber after an AP disconnection.</li></ul><div class="ref">FCOM DSC.22.1.2.2</div>`],
+ crs:['CRS 1 – HDG', `<ul><li><b>CRS 1</b>: course on the captain's EHSI. <b>HDG</b>: heading bug, both sides.</li><li>Click the left or right half for 1°. Hold: the longer you press, the faster it turns.</li><li>With HDG SEL active, a change of more than 180° turns the way you turned the knob.</li></ul><div class="ref">FCOM DSC.22.1.2.3</div>`],
+ alt:['ALT – CRS 2', `<ul><li><b>ALT</b>: selected altitude, 100 ft per click, faster as you hold.</li><li><b>CRS 2</b>: course on the F/O's EHSI.</li><li>Turning ALT during ALT* cancels the capture and leaves pitch hold.</li></ul><div class="ref">FCOM DSC.22.1.2.4</div>`],
+ power:['Power', `<ul><li>Drag the <b>PL</b>, or use the mouse wheel or PageUp / PageDown. <b>NOTCH</b> = rated torque of the PWR MGT position.</li><li><b>PWR MGT</b>: CLB or CRZ. The orange dot on the gauge is that rated torque: it falls with altitude.</li>
+   <li>Rough guide at 5000 ft, level: 200 kt ≈ 59 %, 170 kt ≈ 45 %. On a 3° glide at 160 kt ≈ 12 %.</li></ul><p>21 t, ISA, NP 82 %, clean. Climb and cruise match the performance tables; flight idle is an estimate. TO and MCT are not modelled.</p><div class="ref">FCOM PER.4, PER.5.2, PER.6.2</div>`],
+ yoke:['Control wheel', `<ul><li><b>AP DISC</b>: autopilot off. Press again to clear the alert.</li><li><b>TCS</b> (hold, or key T): fly by hand without losing the modes. On release IAS, VS and ALT take the new values.</li><li><b>GA</b>: cancels all modes, AP off, FD commands 8° nose up (estimate) and the present heading. Add power.</li>
+   <li><b>Hand flying</b>: drag the stick or use the arrow keys, and follow the magenta bars. ↓ = nose up. Released, the aircraft keeps its attitude.</li></ul><div class="ref">FCOM DSC.22.2.2, 22.2.4, 22.4</div>`],
+ eadi:['EADI', `<ul><li><b>Tap it</b> to enlarge.</li><li><b>Top line</b>: lateral armed (white), lateral active (green), vertical armed (white), vertical active (green). A white box marks a new capture for 5 s. The green arrow is the coupled side.</li><li><b>Magenta bars</b>: flight director.</li>
+   <li><b>SPD F/S</b>: speed against the orange bug on the airspeed indicator; F or S = 11 kt off.</li><li><b>Right scale</b>: glideslope. <b>Bottom scale</b>: localizer.</li><li>RA assumes ground at 0 ft.</li></ul><div class="ref">FCOM DSC.22.1.2.6, DSC.34.4.2.1</div>`],
+ asi:['Airspeed indicator', `<ul><li>Orange knob: speed bug, used by the EADI fast/slow scale only.</li><li>Red and white pointer: VMO/MMO.</li></ul><p>At 21 t clean: stall about 114 kt, stick shaker about 125 kt wings level. Flaps are not modelled, so keep 160 kt or more to manoeuvre.</p><div class="ref">FCOM DSC.34.2.2.1</div>`],
+ rmi:['RMI', `<ul><li>Yellow single needle: VOR 1 or ADF. Green double needle: VOR 2 or ADF. Press the corner buttons to change.</li><li>A needle without a signal is not shown (simplification).</li></ul><div class="ref">FCOM DSC.34.6</div>`],
+ nav:['NAV control box', `<ul><li><b>Knobs:</b> click the left or right half (or mouse wheel); hold to go faster. Outer ring = MHz, inner cap = decimals. The toggle: upper half XFR, lower half MEM.</li><li><b>Upper window:</b> active frequency (what the receiver is tuned to). <b>Lower window:</b> preset.</li>
    <li><b>XFR</b> swaps active and preset. The A-C-T letters flash while the receiver retunes.</li>
    <li><b>MEM</b> loads the next of the 4 memories into the preset window; the MEM annunciator shows a memory is displayed.</li>
    <li><b>STO:</b> press, the first free channel appears (CH 1–4); MEM changes the channel within 5 s; press STO again to store the preset.</li>
@@ -833,8 +1036,6 @@ const INFO = {
    <li><b>Left BRG knob:</b> blue pointer (circle) on VOR 1, ADF 1 or OFF.</li>
    <li><b>Right BRG knob:</b> green pointer (diamond and double line) on VOR 2, ADF 2 or OFF. ADF 2 is not installed.</li>
    <li>ADI/HSI DIM, DH and TEST are drawn but not simulated.</li></ul><div class="ref">FCOM DSC.34.4.2.8</div>`],
- crs:['CRS 1 – HDG panel', `<ul><li><b>CRS 1:</b> course on the captain's EHSI (yellow pointer).</li><li><b>HDG:</b> heading bug on both EHSIs (blue).</li>
-   <li>One click = 1°, double click = 10°, hold to run.</li></ul><div class="ref">FCOM DSC.34.4.2.5</div>`],
  ehsi:['EHSI', `<ul><li><b>Tap the EHSI</b> to enlarge it; tap anywhere outside to bring it back.</li><li><b>Top left:</b> CRS (yellow). <b>Top right:</b> NAV source (VOR1 or ILS1) and DME distance; amber H = DME HOLD.</li>
    <li><b>Course pointer and bar</b> (yellow): deviation, 2 dots each side. <b>TO/FROM</b> (magenta): VOR only.</li>
    <li><b>Glideslope</b> (right, green G): only when an ILS frequency is selected.</li>
@@ -842,28 +1043,20 @@ const INFO = {
    <li><b>Lost signal:</b> red cross on the scale and its index removed, amber dashes for lost numbers, bearing pointer removed with no flag.</li>
    <li><b>ARC:</b> pointers outside ±45° are not shown; an off-scale heading bug becomes a small blue arrow.</li></ul>
    <div class="ref">FCOM DSC.34.4.2.2, 2.3, 2.12 · DSC.34.6.1.1</div><div class="live" id="popLive"></div>`],
- map:['Map and model', `<ul><li>Drag the aircraft (yellow), its heading handle, and the beacons. Drag empty space to pan, wheel to zoom.</li>
-   <li>Lines: blue = N°1 bearing, green = N°2 bearing, yellow dashes = CRS line through the NAV 1 VOR, pink = LOC and GS coverage.</li>
-   <li>Map north = magnetic north. Ranges are simplified: VOR/DME line of sight (1.23 × √altitude), NDB 75 NM, LOC ±10° to 25 NM and ±35° to 17 NM.</li>
-   <li>Deviation sensitivities are typical values (VOR 5°, LOC 1.25°, GS 0.35° per dot); the FCOM gives none.</li>
-   <li>GS protected volume (FCOM): 10 NM, ±8°, 45–175 % of the glide angle. Outside it a warning is given.</li>
-   <li>Treating "no station received" like a failed receiver on the EHSI is an assumption.</li>
-   <li>HLD: the knob then tunes the upper window directly (the FCOM doesn't say which window).</li></ul>`],
- game:['Where am I?', `<p>The aircraft is only hidden where the fix is clear: a VOR/DME, or two position lines crossing at 30° or more. In Hard mode beacons are always at least 15 NM apart.</p><p>The aircraft is hidden in one of the hexagons drawn over the visible map. Their size follows the zoom (5 NM at the default zoom). Read the EHSI (bearing pointers, VOR radial with the CRS knob and TO/FROM, DME, localizer) and click the hexagon it is in. A wrong pick turns red and tells you how far the aircraft is from its centre, or that it is in the next hexagon.</p>
-   <ul><li><b>Easy:</b> the aircraft is placed where at least two of the aids you have tuned give a fix.</li>
-   <li><b>Medium:</b> your frequencies are scrambled: read the map, dial the nearby beacons yourself.</li>
-   <li><b>Hard:</b> as Medium, and the beacons move to new places each round.</li></ul>
-   <p>Tip: the CRS knob centres the needle on the radial you are on (FROM), and a VOR/DME gives a fix on its own.</p>`]
+ map:['Map and model', `<ul><li>Drag the aircraft to reposition it, its handle to change heading. Drag empty space to pan, wheel to zoom. <b>CENTER A/C</b> follows the aircraft again.</li>
+   <li><b>NAVAIDS</b> opens the beacon table: add, edit, move or delete. Coverage and bearing lines are there too.</li><li>The orange line is your flown track.</li>
+   <li>No wind, map north = magnetic north, standard pressure. Range: VOR/DME line of sight, NDB 75 NM, LOC ±10° to 25 NM and ±35° to 17 NM.</li><li>Deviation per dot is typical, not from the FCOM: VOR 5°, LOC 1.25°, GS 0.35°.</li>
+   <li>Treating "no station" as a failed receiver on the EHSI is an assumption, and so is which window the knobs tune in HLD.</li>
+   <li>0 ft stops the descent, 25000 ft stops the climb. Take-off, landing, flaps, gear and icing are not modelled.</li></ul>`]
 };
 const POP = {key:null};
 function openPop(key){ POP.key = key; $('pop').hidden = false; fillPop(); }
 function fillPop(){
   const k = POP.key; if(!k) return;
   let t, b;
-  if(k.startsWith('lesson:')){ const l = LESSONS[+k.slice(7)]; t = l.t; b = `<p>${l.why}</p><div class="ref">${l.ref}</div>`; }
-  else [t, b] = INFO[k];
+  [t, b] = INFO[k];
   if($('popT').textContent !== t || !$('popB').dataset.k || $('popB').dataset.k !== k){ $('popT').textContent = t; $('popB').innerHTML = b; $('popB').dataset.k = k; }
-  const live = $('popLive'); if(live) live.innerHTML = GM.hidden ? 'Live explanation hidden while the aircraft is hidden.' : (T.readout || '');
+  const live = $('popLive'); if(live) live.innerHTML = T.readout || '';
 }
 function closePop(){ POP.key = null; $('pop').hidden = true; $('popB').dataset.k = ''; }
 $('popX').onclick = closePop;
@@ -872,127 +1065,6 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closePop(); }
 document.addEventListener('click', e => { const b = e.target.closest('button.i'); if(b){ e.stopPropagation(); openPop(b.dataset.info); } }, true);
 let toastT = 0;
 function toast(msg){ const el = $('toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 6000); }
-
-/* ---------------- position game ---------------- */
-const GM = {level:'easy', hidden:false, picks:[], found:false, msg:'', cls:'', hexNM:0, hover:null};
-/* pointy-top hexagon grid in NM, anchored at the map origin; hexNM = width across flats */
-function hexOf(p){ const R = GM.hexNM / Math.sqrt(3), x = (Math.sqrt(3)/3*p.x - p.y/3)/R, z = (2/3*p.y)/R, y = -x - z;
-  let rx = Math.round(x), ry = Math.round(y), rz = Math.round(z); const dx = Math.abs(rx - x), dy = Math.abs(ry - y), dz = Math.abs(rz - z);
-  if(dx > dy && dx > dz) rx = -ry - rz; else if(dy <= dz) rz = -rx - ry; return {q:rx, r:rz}; }
-function hexCenter(q, r){ const R = GM.hexNM / Math.sqrt(3); return {x: R*Math.sqrt(3)*(q + r/2), y: R*1.5*r}; }
-const hexKey = h => h.q + ',' + h.r;
-const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.q + a.r - b.q - b.r) + Math.abs(a.r - b.r))/2;
-function pickHexSize(){ const raw = 45 / S.cam.s, nice = [1,2,3,5,10,15,20,25,50]; return nice.reduce((b, v) => Math.abs(v - raw) < Math.abs(b - raw) ? v : b, nice[0]); }
-S.gstats = S.gstats || {rounds:0, found:0, first:[]};
-/* What the aids give at p: n = position elements, lines = position-line directions (0-180°), vd = a VOR/DME fix */
-function fixElements(p, onlyTuned){
-  const ac = {x:p.x, y:p.y, alt:S.ac.alt};
-  let n = 0, near = Infinity, vd = false; const lines = [];
-  const navF = onlyTuned ? S.nav.filter(b => b.pwr !== 'OFF').map(b => b.act) : null;
-  for(const st of S.stations){
-    const tunedNav = !onlyTuned || (st.type !== 'NDB' && navF.includes(st.freq));
-    const tunedAdf = !onlyTuned || (st.type === 'NDB' && S.adf.pwr === 'ADF' && S.adf.act === st.freq);
-    if(st.type === 'NDB'){ if(tunedAdf && dist(st, ac) <= 75){ n++; near = Math.min(near, dist(st, ac)); lines.push(brg(ac, st) % 180); } continue; }
-    if(!tunedNav) continue;
-    const r = receiveNav(st.freq, ac), ok = r && r.st === st;
-    if(ok){ n++; near = Math.min(near, r.d); lines.push((st.type === 'ILS' ? st.crs : brg(ac, st)) % 180); }
-    const d = dmeFor(st.freq, ac); if(d && d.st === st){ n++; near = Math.min(near, d.d); if(ok && st.type === 'VOR') vd = true; }
-  }
-  let cut = 0;
-  for(let i = 0; i < lines.length; i++) for(let j = i + 1; j < lines.length; j++){ const a = Math.abs(lines[i] - lines[j]) % 180; cut = Math.max(cut, Math.min(a, 180 - a)); }
-  return {n, near, vd, cut};
-}
-/* a usable fix: a VOR/DME, or two position lines crossing at 30° or more (no near-parallel pointers) */
-const MIN_CUT = 30, MIN_SEP = 15;
-const goodFix = f => f.n >= 2 && (f.vd || f.cut >= MIN_CUT);
-function placeStationsApart(P){
-  const placed = [];
-  for(const st of S.stations){
-    let best = null, bestD = -1;
-    for(let k = 0; k < 600; k++){
-      const c = {x:rnd(P.x0, P.x1), y:rnd(P.y0, P.y1)}, d = placed.length ? Math.min(...placed.map(q => dist(q, c))) : Infinity;
-      if(d >= MIN_SEP){ best = c; break; }
-      if(d > bestD){ bestD = d; best = c; }
-    }
-    st.x = best.x; st.y = best.y; placed.push(best);
-    if(st.type === 'ILS') st.crs = (1 + Math.floor(Math.random()*36))*10;
-  }
-}
-function visibleBounds(m){ const a = toW(0,0), b = toW(VW,VH), dx = (b.x - a.x)*m, dy = (a.y - b.y)*m; return {x0:a.x + dx, x1:b.x - dx, y0:b.y + dy, y1:a.y - dy}; }
-const rnd = (a, b) => a + Math.random()*(b - a);
-function scrambleRadios(){
-  const used = new Set(S.stations.map(s => s.freq));
-  const vor = () => { let f; do { const m = 108 + Math.floor(Math.random()*10), k = Math.floor(Math.random()*20)*5; f = m*100 + k; } while(isLocF(f) || used.has(f)); return f; };
-  S.nav.forEach(b => { const f = vor(); b.pwr = 'ON'; b.hld = false; b.actMode = false; b.act = b.tuned = f; b.pre = vor(); b.memLit = false; });
-  let a; do { a = (200 + Math.floor(Math.random()*1500))*10; } while(used.has(a));
-  Object.assign(S.adf, {pwr:'ADF', act:a, tuned:a, pre:a, memLit:false, actMode:false});
-}
-function gameNew(){
-  closePop();
-  const lv = GM.level, B = visibleBounds(0.1);
-  if(lv === 'hard') placeStationsApart(visibleBounds(0.08));
-  let pos = null;
-  for(let k = 0; k < 4000 && !pos; k++){
-    const p = {x:rnd(B.x0, B.x1), y:rnd(B.y0, B.y1)};
-    if(S.stations.some(st => dist(st, p) < 4)) continue;
-    const f = fixElements(p, lv === 'easy');
-    if(goodFix(f) && f.near <= (lv === 'easy' ? 35 : 40)) pos = p;
-  }
-  if(!pos){
-    GM.msg = lv === 'easy' ? 'No position found with a clear fix: tune a VOR/DME, or two beacons whose bearings cross well, on the visible map (or zoom out).' : 'No position found with a clear fix: zoom out or add beacons.';
-    GM.cls = 'ko'; buildSide(); render(); return;
-  }
-  if(lv !== 'easy') scrambleRadios();
-  S.ac.x = pos.x; S.ac.y = pos.y; S.ac.hdg = Math.floor(Math.random()*360); S.hdgBug = S.ac.hdg; S.rate = 0; syncTop();
-  T.dmeRate = null; T.ev = new Set();
-  GM.hidden = true; GM.picks = []; GM.found = false; GM.hexNM = pickHexSize(); GM.hover = null;
-  GM.msg = (lv === 'easy' ? 'Hidden. Your tuned aids reach it.' : 'Hidden. Your frequencies are scrambled: dial the nearby beacons first.') + ` Read the EHSI and click the right ${GM.hexNM} NM hexagon.`;
-  GM.cls = ''; S.gstats.rounds++; save(); buildSide(); render();
-}
-function gameGuess(w){
-  if(!GM.hidden) return;
-  const h = hexOf(w), k = hexKey(h), a = hexOf(S.ac), c = hexCenter(h.q, h.r), d = dist(c, S.ac);
-  if(GM.picks.includes(k)) return;
-  const first = !GM.picks.length;
-  if(first) S.gstats.first.push(+d.toFixed(1));
-  if(k === hexKey(a)){ GM.found = true; GM.hidden = false; S.gstats.found++; GM.msg = 'Found it!' + (first ? ' First try.' : ` (${GM.picks.length + 1} tries)`); GM.cls = 'ok'; }
-  else { GM.picks.push(k); GM.cls = 'ko';
-    GM.msg = hexDist(h, a) === 1 ? `Close: it is in a hexagon next to this one (${d.toFixed(1)} NM from its centre).` : `Not there: the aircraft is ${d.toFixed(1)} NM from the centre of that hexagon.`; }
-  save(); buildSide(); render();
-}
-function gameReveal(){ if(!GM.hidden) return; GM.hidden = false; GM.msg = 'Here it was (green hexagon).'; GM.cls = ''; buildSide(); render(); }
-function gameClear(){ GM.hidden = false; GM.hexNM = 0; GM.picks = []; GM.msg = ''; GM.hover = null; }
-
-/* ---------------- side panel ---------------- */
-function buildSide(){
-  buildNavTable();
-  const el = $('side');
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
-  if(S.tab === 'learn'){
-    el.innerHTML = `<h2><span>LESSONS · ${Object.keys(S.done).length}/${LESSONS.length} DONE <button class="i" data-info="controls" aria-label="How to use the controls">i</button></span><button class="btn" id="resetL">RESET</button></h2>` + LESSONS.map((l, i) =>
-      `<div class="les${S.lesson === i ? ' on' : ''}${S.done[i] ? ' done' : ''}" data-l="${i}"><h3><span>${i+1}. ${l.t}${S.lesson === i ? ` <button class="i" data-info="lesson:${i}" aria-label="Why">i</button>` : ''}</span><i>${S.done[i] ? 'DONE ✓' : ''}</i></h3><p>${l.p}</p></div>`).join('');
-    el.querySelectorAll('.les').forEach(d => d.onclick = () => { S.lesson = +d.dataset.l; T.ev = new Set(); save(); buildSide(); });
-    $('resetL').onclick = () => { const d = defaultState(); Object.assign(S, {nav:d.nav, adf:d.adf, ecp:d.ecp, ac:d.ac, crs:d.crs, hdgBug:d.hdgBug, stations:d.stations, nextId:d.nextId, done:{}, lesson:0}); T.ev = new Set(); save(); buildSide(); render(); };
-    return;
-  }
-  if(S.tab === 'game'){
-    const g = S.gstats, avg = g.first.length ? (g.first.reduce((a,b)=>a+b,0)/g.first.length).toFixed(1) : '–';
-    const L = [['easy','Easy','Near the aids you have tuned'],['medium','Medium','Frequencies scrambled: dial the nearby aids'],['hard','Hard','Frequencies scrambled and beacons moved each round']];
-    el.innerHTML = `<h2><span>WHERE AM I? <button class="i" data-info="game" aria-label="Rules">i</button></span></h2>
-      <div class="lv">${L.map(([k,t,d]) => `<button data-lv="${k}" class="${GM.level === k ? 'on' : ''}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
-      <div class="row"><button class="btn on" id="gNew">${GM.hidden ? 'NEW POSITION' : 'HIDE THE AIRCRAFT'}</button>${GM.hidden ? '<button class="btn warn" id="gShow">SHOW ME</button>' : ''}</div>
-      ${GM.msg ? `<div class="gmsg ${GM.cls}">${GM.msg}</div>` : ''}
-      <div class="stats">Rounds ${g.rounds} · found ${g.found} · average first click ${avg} NM <button class="btn" id="gReset" style="margin-left:6px">RESET</button></div>`;
-    el.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { GM.level = b.dataset.lv; buildSide(); });
-    $('gNew').onclick = gameNew;
-    if($('gShow')) $('gShow').onclick = gameReveal;
-    $('gReset').onclick = () => { S.gstats = {rounds:0, found:0, first:[]}; save(); buildSide(); };
-    return;
-  }
-  el.innerHTML = `<h2><span>ADD A BEACON <button class="i" data-info="map" aria-label="How the model works">i</button></span></h2><div class="row">${['VOR','VOR/DME','NDB','ILS','ILS/DME'].map(t => `<button class="btn${T.placing === t ? ' on' : ''}" data-add="${t}">+ ${t}</button>`).join('')}</div>
-    <div class="note">Then click the map to place it. Edit frequencies, idents, DME and runway courses in the table under the map.</div>`;
-  el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { T.placing = b.dataset.add; buildSide(); render(); });
-}
 
 /* ---------------- beacon table under the map ---------------- */
 function parseFreq(st, txt){
@@ -1007,7 +1079,6 @@ function parseFreq(st, txt){
 }
 function buildNavTable(){
   const el = $('navtab'); if(!el) return;
-  if(S.tab !== 'sand'){ el.innerHTML = ''; return; }
   const typ = st => st.type === 'NDB' ? 'NDB' : st.type + (st.dme ? '/DME' : '');
   el.innerHTML = `<table><thead><tr><th>TYPE</th><th>IDENT</th><th>FREQ</th><th>DME</th><th>RWY CRS</th><th>GS °</th><th></th></tr></thead><tbody>${S.stations.map(st => `<tr data-id="${st.id}" class="${T.sel === st.id ? 'sel' : ''}">
     <td><span class="tp">${typ(st)}</span></td>
@@ -1042,71 +1113,189 @@ function markNavSel(){ document.querySelectorAll('#navtab tr[data-id]').forEach(
     save(); render();
   });
 })();
+/* ---------------- press and hold: one step per click, then faster the longer you hold ---------------- */
+let rep = null;
+const holdRate = t => 5 + 14*t*t;                      /* steps per second after t seconds */
+function startRepeat(fn, cap){ stopRepeat(); const t0 = performance.now(); let acc = 0, prev = t0 + 350;
+  rep = {to: setTimeout(function go(){ const now = performance.now(); acc += Math.min(cap || 90, holdRate((now - t0)/1000))*Math.min(.2, (now - prev)/1000); prev = now;
+    const n = Math.floor(acc); if(n){ acc -= n; fn(n); } rep.to = setTimeout(go, 40); }, 350)}; }
+function stopRepeat(){ if(rep){ clearTimeout(rep.to); rep = null; } }
+const capPtr = (el, e) => { try{ el.setPointerCapture(e.pointerId); }catch(_){} };
+T.actTimer = [0,0,0];
+function holdAct(i, on){
+  clearTimeout(T.actTimer[i]);
+  if(on && boxOf(i).actMode){ T.actHold[i] = 0; actToggle(i); return; }   /* second press: back to normal (FCOM item 7) */
+  if(on){ T.actHold[i] = performance.now(); T.actTimer[i] = setTimeout(() => { T.actHold[i] = 0; actToggle(i); }, 2000); }
+  else T.actHold[i] = 0;
+}
+function bindUnit(svg, i){
+  const dirOf = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) < r.width/2 ? -1 : 1; };
+  svg.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, b = boxOf(i);
+    const pk = i < 2 ? PWR.nav : PWR.adf;
+    if(c === 'freq'){ const ring = e.target.dataset.ring || 'o', d = dirOf(e, el.querySelector('[data-ring="o"]'));
+      knob(i, ring, d); T.kRot[i] += 12*d; (()=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}})();
+      startRepeat(n => { for(let j = 0; j < n; j++) knob(i, ring, d); T.kRot[i] += 12*d; render(); }, 25); }
+    else if(c === 'tog'){ const r = el.getBoundingClientRect(), up = (e.clientY - r.top) < r.height/2; T.tog[i] = up ? 1 : -1; setTimeout(() => { T.tog[i] = 0; render(); }, 220); up ? xfr(i) : mem(i); }
+    else if(c === 'sto') sto(i);
+    else if(c === 'test') test(i);
+    else if(c === 'actpb'){ holdAct(i, true); (()=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}})(); }
+    else if(c === 'pos') power(i, el.dataset.p);
+    else if(c === 'pwr'){ const k = pk.pos.indexOf(b.pwr), n = clamp(k + dirOf(e, el), 0, pk.pos.length-1); power(i, pk.pos[n]); }
+    render();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => svg.addEventListener(ev, () => { holdAct(i, false); stopRepeat(); }));
+  svg.addEventListener('wheel', e => {
+    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, dir = e.deltaY < 0 ? 1 : -1;
+    if(c === 'freq'){ e.preventDefault(); knob(i, e.target.dataset.ring || 'o', dir); T.kRot[i] += 12*dir; render(); }
+    else if(c === 'pwr'){ e.preventDefault(); const pk = i < 2 ? PWR.nav : PWR.adf, k = pk.pos.indexOf(boxOf(i).pwr); power(i, pk.pos[clamp(k + dir, 0, pk.pos.length-1)]); }
+  }, {passive:false});
+}
+function bindKnobs(svg, turn, cap){
+  svg.addEventListener('pointerdown', e => { const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, r = el.getBoundingClientRect(), dir = (e.clientX - r.left) < r.width/2 ? -1 : 1;
+    turn(c, dir); capPtr(svg, e); startRepeat(n => turn(c, dir*n), cap); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => svg.addEventListener(ev, () => { stopRepeat(); save(); }));
+  svg.addEventListener('wheel', e => { const el = e.target.closest('[data-c]'); if(!el) return; e.preventDefault(); turn(el.dataset.c, e.deltaY < 0 ? 1 : -1); }, {passive:false});
+}
+function pressPb(k){
+  if(k === 'HDG' || k === 'NAV' || k === 'APP' || k === 'BC') latPb(k); else if(k === 'IAS' || k === 'VS' || k === 'ALT') vertPb(k);
+  else ({BANK:bankPb, STBY:stbyPb, AP:apPb, YD:ydPb, CPL:cplPb, RESET:clearDisc, QD:quickDisc, GA:gaPb})[k]();
+  save(); render();
+}
+function buildUnits(){
+  const ib = k => `<button class="i" data-info="${k}" aria-label="Explain">i</button>`, u = (t, k, h, c) => `<div class="u ${c || ''}"><div class="ul">${t} ${k ? ib(k) : ''}</div>${h}</div>`;
+  $('glare').innerHTML = u('NAV 1', 'nav', navBoxSVG(0)) + `<div class="gc">${u('ADU', 'adu', aduSVG())}<div class="gr">${u('', 'crs', crsHdgSVG())}${u('', 'afcs', afcsSVG())}${u('', 'alt', altCrsSVG())}</div></div>` + u('NAV 2', 'nav', navBoxSVG(1));
+  $('pedestal').innerHTML = u('EFIS CONTROL PANEL', 'ecp', ecpSVG(), 'g1') + u('ADF', 'adf', adfBoxSVG(), 'g2') + u('POWER', 'power', powerSVG(), 'g3') + u('CONTROL WHEEL', 'yoke', wheelSVG(), 'g4');
+  [0,1,2].forEach(i => bindUnit($('nb'+i), i)); buildInstr();
+  $('ecp').addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-c]'); if(!el) return; const c = el.dataset.c, E = S.ecp[S.side];
+    if(c === 'fullarc') E.mode = E.mode === 'FULL' ? 'ARC' : 'FULL'; else if(c === 'gsttg') E.gspd = !E.gspd;
+    else if(c === 'b1' || c === 'b2'){ const P = BRGPOS[c].pos;
+      if(el.dataset.p) E[c] = el.dataset.p; else { const r = el.getBoundingClientRect(), down = (e.clientY - r.top) > r.height/2, k = P.indexOf(E[c]); E[c] = P[clamp(k + (down ? 1 : -1), 0, 2)]; }
+      if(c === 'b2' && E.b2 === 'ADF2') toast('ADF 2 is disabled: this aircraft has a single ADF. Use ADF 1 instead, on the left BRG knob (blue pointer).'); }
+    save(); render(); });
+  const crsT = (i, n, r) => { S.crs[i] = w360(S.crs[i] + n) || 360; T.kRot[r] += 8*Math.sign(n); render(); };
+  bindKnobs($('crshdg'), (c, n) => { if(c === 'crs1') crsT(0, n, 3); else { hdgKnob(n); render(); } });
+  bindKnobs($('altcrs'), (c, n) => { if(c === 'crs2') crsT(1, n, 5); else { altKnob(n); T.kRot[6] += 8*Math.sign(n); render(); } });
+  bindKnobs($('asi'), (c, n) => { S.spdBug = clamp(S.spdBug + n, 90, 250); render(); });
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-pb]'); if(!b) return; const k = b.dataset.pb;
+    if(k === 'TCS'){ tcs(true); render(); const up = () => { tcs(false); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); save(); render(); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); } else pressPb(k); });
+  /* pitch wheel: upper half = nose down, lower half = nose up */
+  const pw = $('afcs').querySelector('[data-c="pw"]'), pwT = n => { wheel(n); T.pwRot = (T.pwRot || 0) - 3*Math.sign(n); render(); };
+  pw.addEventListener('pointerdown', e => { const r = pw.getBoundingClientRect(), d = (e.clientY - r.top) < r.height/2 ? -1 : 1; pwT(d); capPtr(pw, e); startRepeat(n => pwT(d*n), 25); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => pw.addEventListener(ev, () => { stopRepeat(); save(); }));
+  pw.addEventListener('wheel', e => { e.preventDefault(); pwT(e.deltaY < 0 ? -1 : 1); }, {passive:false});
+  $('rmi').addEventListener('pointerdown', e => { const b = e.target.closest('[data-c]'); if(!b) return; const q = S.rmi[S.side], k = b.dataset.c; q[k] = q[k] === 'VOR' ? 'ADF' : 'VOR'; save(); render(); });
+  /* power lever: drag, or PageUp / PageDown */
+  const P = $('power'); let dragPl = false; const setPl = e => { const r = P.getBoundingClientRect(), y = (e.clientY - r.top)/r.height*160; S.pw.pl = clamp((128 - y)/100, 0, 1); if(S.pw.pl > .97) S.pw.pl = 1; if(S.pw.pl < .03) S.pw.pl = 0; render(); };
+  P.addEventListener('pointerdown', e => { const b = e.target.closest('[data-c]'); if(!b) return; if(b.dataset.c === 'pwm'){ S.pw.lim = S.pw.lim === 'CLB' ? 'CRZ' : 'CLB'; render(); } else { dragPl = true; capPtr(P, e); setPl(e); } });
+  P.addEventListener('pointermove', e => { if(dragPl) setPl(e); }); ['pointerup','pointercancel'].forEach(v => P.addEventListener(v, () => { dragPl = false; save(); }));
+  P.addEventListener('wheel', e => { e.preventDefault(); S.pw.pl = clamp(S.pw.pl + (e.deltaY < 0 ? .01 : -.01), 0, 1); render(); }, {passive:false});
+  /* stick */
+  const Y = $('yoke'); let st = false; const setSt = e => { const r = Y.getBoundingClientRect(), x = (e.clientX - r.left)/r.width*210, y = (e.clientY - r.top)/r.height*160; T.hx = clamp((x - 68)/42, -1, 1); T.hy = clamp((y - 80)/42, -1, 1); };
+  const hint = () => { if(A().ap && !T.tcs) toast('The autopilot is flying. Press AP DISC, or hold TCS, to fly by hand.'); };
+  Y.addEventListener('pointerdown', e => { if(!e.target.closest('[data-c="stick"]')) return; st = true; capPtr(Y, e); setSt(e); hint(); render(); });
+  Y.addEventListener('pointermove', e => { if(st) setSt(e); }); ['pointerup','pointercancel'].forEach(v => Y.addEventListener(v, () => { if(st){ st = false; T.hx = T.hy = 0; } }));
+  const KEY = {ArrowLeft:['hx',-1], ArrowRight:['hx',1], ArrowUp:['hy',-1], ArrowDown:['hy',1]}, typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  addEventListener('keydown', e => { if(typing(e) || e.metaKey || e.ctrlKey) return; if(KEY[e.key]){ e.preventDefault(); if(!e.repeat) hint(); T[KEY[e.key][0]] = KEY[e.key][1]; }
+    else if(e.key === 't' && !e.repeat) tcs(true); else if(e.key === 'PageUp' || e.key === 'PageDown'){ e.preventDefault(); S.pw.pl = clamp(S.pw.pl + (e.key === 'PageUp' ? .02 : -.02), 0, 1); } });
+  addEventListener('keyup', e => { if(KEY[e.key]) T[KEY[e.key][0]] = 0; else if(e.key === 't') tcs(false); });
+  addEventListener('blur', () => { T.hx = T.hy = 0; if(T.tcs) tcs(false); stopRepeat(); });
+}
+function renderUnits(now){
+  [0,1,2].forEach(i => {
+    const b = boxOf(i), nav = i < 2, fmt = nav ? navFmt : (t => (t/10).toFixed(1));
+    const off = b.pwr === 'OFF', testing = T.test[i] > now, st = T.sto[i];
+    let up = fmt(b.act), lo = fmt(b.pre);
+    if(testing){ up = nav ? '888.88' : '1888.8'; lo = up; }
+    else if(st){ up = 'CH ' + (st.ch + 1); }
+    else if(nav && b.hld){ lo = fmt(b.dmeHeld); }
+    else if(b.actMode){ lo = nav ? '---.--' : '----.-'; }
+    const H = nav ? 34 : 33, R = nav ? 212 : 178, col = ORG;
+    $('nb'+i+'up').innerHTML = off ? '' : seg7(up, R, nav ? 40 : 33, H, col);
+    $('nb'+i+'lo').innerHTML = off ? '' : seg7(lo, R, nav ? 84 : 76, H, col);
+    const lit = (id, on) => { const el = $(id); if(el) el.style.opacity = (!off && on) ? 1 : 0; };
+    lit('nb'+i+'mem', testing || (b.memLit && !st && !b.actMode && !(nav && b.hld)));
+    lit('nb'+i+'rmt', testing);
+    if(nav) lit('nb'+i+'hld', testing || b.hld);
+    const mismatch = !off && b.tuned !== b.act, actOn = testing || (mismatch && Math.floor(now/250) % 2);
+    const actEls = [$('nb'+i+'act'), ...$('nb'+i).querySelectorAll('.actl')];
+    actEls.forEach(el => el.style.opacity = (!off && actOn) ? 1 : 0);
+    const pk = nav ? PWR.nav : PWR.adf, a = pk.ang[pk.pos.indexOf(b.pwr)];
+    const kc = nav ? [75,223] : [62,196], rr = nav ? 18 : 13;
+    $('nb'+i+'pwr').innerHTML = `<line x1="${kc[0]}" y1="${kc[1]}" x2="${posPt(kc[0],kc[1],rr,a)[0]}" y2="${posPt(kc[0],kc[1],rr,a)[1]}" stroke="${nav ? '#F2F2F2' : '#F2F2F2'}" stroke-width="3" stroke-linecap="round"/>`;
+    const fc = nav ? [213,207] : [180,170], ro = nav ? 33 : 26, ri = nav ? 19 : 13;
+    $('nb'+i+'kno').innerHTML = beadRing(fc[0], fc[1], ro, nav ? 20 : 18, nav ? '#3A3A3A' : '#5A5A5A', T.kRot[i]);
+    $('nb'+i+'kni').innerHTML = beadRing(fc[0], fc[1], ri, 10, nav ? '#555' : '#2E2E2E', -T.kRot[i]);
+    const lv = $('nb'+i+'lever');
+    if(nav) lv.setAttribute('transform', T.tog[i] ? `rotate(${T.tog[i] > 0 ? 0 : 180} 240 89)` : `scale(1 0.55) translate(0 ${89/0.55 - 89})`);
+    else lv.setAttribute('cy', 81 - T.tog[i]*6);
+    const ring = $('nb'+i+'actring'), circ = 2*Math.PI*(nav ? 13 : 11.5), p = T.actHold[i] ? Math.min(1, (now - T.actHold[i])/2000) : 0;
+    ring.setAttribute('stroke-dasharray', `${p*circ} ${circ}`);
+  });
+  /* ECP knobs */
+  ['b1','b2'].forEach(k => { const P = BRGPOS[k], cx = k === 'b1' ? 64 : 364, a = P.ang[P.pos.indexOf(S.ecp[S.side][k])];
+    $('e_'+k).innerHTML = `<line x1="${cx}" y1="117" x2="${posPt(cx,117,19,a)[0]}" y2="${posPt(cx,117,19,a)[1]}" stroke="#F2F2F2" stroke-width="3.5" stroke-linecap="round"/>`; });
+  $('crsBeads').innerHTML = beadRing(150, 148, 52, 20, '#B5B5B5', T.kRot[3]);
+  $('crs2Beads').innerHTML = beadRing(330, 148, 52, 20, '#B5B5B5', T.kRot[5]); $('altBeads').innerHTML = beadRing(126, 148, 52, 20, '#B5B5B5', T.kRot[6]);
+}
 
-/* ---------------- EHSI: tap to enlarge, tap outside to restore ---------------- */
-function ehsiBig(on){ $('ehsi').classList.toggle('big', on); $('ehsiBack').hidden = !on; }
-$('ehsi').addEventListener('click', () => { if(!$('ehsi').classList.contains('big')) ehsiBig(true); });
-$('ehsiBack').addEventListener('click', () => ehsiBig(false));
-document.addEventListener('keydown', e => { if(e.key === 'Escape') ehsiBig(false); });
-
-/* ---------------- top-level wiring ---------------- */
-$('tabs').onclick = e => { const t = e.target.dataset.t; if(t){ if(t !== 'game') gameClear(); S.tab = t; T.placing = null; save(); buildSide(); render(); } };
+/* ---------------- sounds ---------------- */
+let AC = null; addEventListener('pointerdown', () => { try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === 'suspended') AC.resume(); }catch(_){} }, {once:false, passive:true});
+function sound(k){ if(!S.snd || !AC || AC.state !== 'running') return; const t = AC.currentTime, tone = (f, a, d, ty, g) => { const o = AC.createOscillator(), v = AC.createGain(); o.type = ty || 'sine'; o.frequency.value = f; v.gain.setValueAtTime(g || .07, t + a); v.gain.setTargetAtTime(0, t + a + d*.8, d*.1); o.connect(v).connect(AC.destination); o.start(t + a); o.stop(t + a + d + .1); };
+  if(k === 'chord') [523,659,784].forEach(f => tone(f, 0, .75)); else if(k === 'cav') for(let r = 0; r < 2; r++) [392,523,659,784,659,784].forEach((f, i) => tone(f, r*.85 + i*.12, i === 5 ? .22 : .1, 'square', .035));
+  else if(k === 'shake') for(let i = 0; i < 24; i++) tone(70, i*.06, .035, 'sawtooth', .09); else if(k === 'clack') for(let i = 0; i < 12; i++) tone(1200, i*.12, .03, 'square', .04); }
+/* ---------------- navaid drawer ---------------- */
+function buildAdd(){ $('addrow').innerHTML = '<label>ADD</label>' + ['VOR','VOR/DME','NDB','ILS','ILS/DME'].map(t => `<button class="btn${T.placing === t ? ' on' : ''}" data-add="${t}">+ ${t}</button>`).join(''); }
+$('addrow').onclick = e => { const t = e.target.dataset.add; if(!t) return; T.placing = T.placing === t ? null : t; buildAdd(); render(); };
+/* ---------------- tap to enlarge ---------------- */
+function big(el){ ['eadi','ehsi'].forEach(k => $(k).classList.toggle('on', k === el)); $('bigBack').hidden = !el; }
+['eadi','ehsi'].forEach(k => $(k).addEventListener('click', () => { if(!$(k).classList.contains('on')) big(k); }));
+$('bigBack').addEventListener('click', () => big(null)); document.addEventListener('keydown', e => { if(e.key === 'Escape') big(null); });
+/* ---------------- top bar ---------------- */
+$('side').onclick = e => { const s = e.target.dataset.s; if(s !== undefined){ S.side = +s; if(A().cpl !== S.side) toast(`The AFCS is still coupled to the ${A().cpl ? 'F/O' : 'captain'} side (NAV ${A().cpl + 1}, CRS ${A().cpl + 1}). Press CPL to change it.`); save(); syncTop(); render(); } };
 $('sim').onclick = e => { const r = e.target.dataset.r; if(r !== undefined){ S.rate = +r; save(); syncTop(); } };
 $('theme').onclick = () => { S.theme = S.theme === 'day' ? 'night' : 'day'; save(); syncTop(); render(); };
+$('snd').onclick = () => { S.snd = !S.snd; save(); syncTop(); };
+$('fdsw').onclick = () => { S.fdSw = S.fdSw || [true, true]; S.fdSw[S.side] = !S.fdSw[S.side]; save(); syncTop(); render(); };
 $('zin').onclick = () => zoom(1.25); $('zout').onclick = () => zoom(0.8);
-$('center').onclick = () => { if(GM.hidden){ toast('The aircraft is hidden: find it first.'); return; } S.cam.x = S.ac.x; S.cam.y = S.ac.y; render(); };
-$('follow').onchange = e => { S.follow = e.target.checked; save(); };
-$('cov').onchange = e => { S.cov = e.target.checked; save(); render(); };
-$('geo').onchange = e => { S.geo = e.target.checked; save(); render(); };
-$('acHdg').oninput = e => { S.ac.hdg = +e.target.value; render(); };
-$('acAlt').oninput = e => { S.ac.alt = +e.target.value; render(); };
-$('acSpd').oninput = e => { S.ac.spd = +e.target.value; render(); };
+$('center').onclick = () => { S.follow = true; S.cam.x = S.ac.x; S.cam.y = S.ac.y; save(); render(); };
+$('clr').onclick = () => { T.trail = []; render(); };
+$('navT').onclick = () => { S.navOpen = !S.navOpen; if(!S.navOpen){ T.placing = null; T.sel = null; } save(); syncTop(); buildAdd(); buildNavTable(); render(); };
+$('cov').onchange = e => { S.cov = e.target.checked; save(); render(); }; $('geo').onchange = e => { S.geo = e.target.checked; save(); render(); };
+$('reset').onclick = () => { const d = defaultState(); ['ac','pw','af','crs','hdgBug','spdBug','cam','follow'].forEach(k => S[k] = d[k]); T.trail = []; clearDisc(); T.shaker = T.ovs = false; T.tcs = false; trimLevel(); repositioned(); save(); syncTop(); render(); };
 function syncTop(){
-  document.documentElement.dataset.theme = S.theme; $('theme').textContent = S.theme === 'day' ? 'DAY' : 'NIGHT';
-  document.querySelectorAll('#sim button').forEach(b => b.classList.toggle('on', +b.dataset.r === S.rate));
-  $('follow').checked = S.follow; $('cov').checked = S.cov; $('geo').checked = S.geo;
+  document.documentElement.dataset.theme = S.theme; $('theme').textContent = S.theme === 'day' ? 'DAY' : 'NIGHT'; $('snd').textContent = S.snd ? 'SOUND ON' : 'SOUND OFF';
+  document.querySelectorAll('#sim button').forEach(b => b.classList.toggle('on', +b.dataset.r === S.rate)); document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', +b.dataset.s === S.side));
+  $('cov').checked = S.cov; $('geo').checked = S.geo; $('navdrawer').hidden = !S.navOpen; $('navT').classList.toggle('on', S.navOpen); $('fdsw').classList.toggle('off', !!(S.fdSw && !S.fdSw[S.side]));
 }
-function render(){
-  $('acHdg').value = Math.round(S.ac.hdg) % 360; $('acHdgV').textContent = pad3(S.ac.hdg) + '°';
-  $('acAlt').value = S.ac.alt; $('acAltV').textContent = S.ac.alt;
-  $('acSpd').value = S.ac.spd; $('acSpdV').textContent = S.ac.spd;
-  renderUnits(performance.now()); renderEHSI(); renderMap(); checkLesson();
-}
-function checkLesson(){
-  if(S.tab !== 'learn') return;
-  const l = LESSONS[S.lesson]; if(l && !S.done[S.lesson] && l.ok()){ S.done[S.lesson] = true; save(); buildSide(); }
-}
-
-/* ---------------- main loop ---------------- */
-let last = performance.now(), lastR = 0, lastD = null, saveT = 0;
+/* ---------------- drawing and main loop ---------------- */
+function repositioned(){ T.dme = [null, null]; T.dmeRate = [null, null]; T.gsVs = null; }
+let want = true, wantMap = true;
+function render(){ want = wantMap = true; }
+function draw(mapToo){ renderUnits(performance.now()); renderADU(); renderEADI(); renderEHSI(); renderInstr(); renderPower(); renderYoke(); if(mapToo) renderMap(); }
+let last = performance.now(), lastDraw = 0, lastMap = 0, saveT = 0;
+function dmeRates(){ for(const i of [0,1]){ const o = navOut(i), d = !o.off && o.dme ? o.dme : null, p = T.dme[i];
+  if(!d){ T.dme[i] = null; T.dmeRate[i] = null; continue; } if(!p || p.id !== d.st.id){ T.dme[i] = {id:d.st.id, d:d.d, t:T.sim}; T.dmeRate[i] = null; continue; }
+  const dt = T.sim - p.t; if(dt >= 2){ const r = (d.d - p.d)/dt*3600; T.dmeRate[i] = T.dmeRate[i] == null ? r : T.dmeRate[i] + (r - T.dmeRate[i])*.6; T.dme[i] = {id:d.st.id, d:d.d, t:T.sim}; } } }
 function tick(now){
   const dt = Math.min(0.1, (now - last)/1000); last = now;
-  let dirty = false;
-  for(let i = 0; i < 3; i++){
-    const b = boxOf(i);
-    if(T.tuneAt[i] && now >= T.tuneAt[i]){ b.tuned = b.act; T.tuneAt[i] = 0; dirty = true; }
-    if(T.sto[i] && now - T.sto[i].t > 5000){ T.sto[i] = null; dirty = true; }
-    if(T.test[i] && now > T.test[i]){ T.test[i] = 0; dirty = true; }
-    if(T.actHold[i]) dirty = true;
-    if(b.tuned !== b.act) dirty = true;
+  for(let i = 0; i < 3; i++){ const b = boxOf(i);
+    if(T.tuneAt[i] && now >= T.tuneAt[i]){ b.tuned = b.act; T.tuneAt[i] = 0; want = true; }
+    if(T.sto[i] && now - T.sto[i].t > 5000){ T.sto[i] = null; want = true; } if(T.test[i] && now > T.test[i]){ T.test[i] = 0; want = true; }
+    if(T.actHold[i] || b.tuned !== b.act) want = true; }
+  if(S.rate > 0 && dt > 0){
+    if(!(drag && (drag.k === 'ac' || drag.k === 'rot'))) advance(dt*S.rate); dmeRates(); want = true;
+    const p = T.trail[T.trail.length-1]; if(!p || dist(p, S.ac) > .12){ T.trail.push({x:S.ac.x, y:S.ac.y}); if(T.trail.length > 4000) T.trail.splice(0, 1000); }
+    if(S.follow && !drag){ const [x,y] = toS(S.ac), mx = VW*.18, my = VH*.18; if(x < mx) S.cam.x -= (mx - x)/S.cam.s; if(x > VW - mx) S.cam.x += (x - VW + mx)/S.cam.s; if(y < my) S.cam.y += (my - y)/S.cam.s; if(y > VH - my) S.cam.y -= (y - VH + my)/S.cam.s; }
   }
-  if(S.rate > 0){
-    const t = dt * S.rate;
-    if(S.follow){ const d = w180(S.hdgBug - S.ac.hdg), m = 3*t; S.ac.hdg = w360(S.ac.hdg + clamp(d, -m, m)); }
-    const u = unit(S.ac.hdg), nm = S.ac.spd/3600*t;
-    S.ac.x += u.x*nm; S.ac.y += u.y*nm; dirty = true;
-  }
-  if(now - lastR > 500){
-    const o = navOut(0), d = (!o.off && o.dme) ? o.dme.d : null;
-    if(d != null && lastD != null && S.rate > 0) T.dmeRate = (d - lastD.d) / ((now - lastD.t)/1000 * S.rate) * 3600;
-    else if(S.rate === 0 || d == null) T.dmeRate = null;
-    lastD = d != null ? {d, t:now} : null; lastR = now; dirty = true;
-  }
-  if(dirty) render();
+  if(T.apFlash || T.msg) want = true;
+  if(want && now - lastDraw > 30){ const m = wantMap || now - lastMap > 95; want = wantMap = false; draw(m); lastDraw = now; if(m) lastMap = now; }
   if(now - saveT > 2000){ save(); saveT = now; }
   requestAnimationFrame(tick);
 }
-buildUnits(); buildSide(); syncTop(); render();
+T.trail = []; T.kRot = [0,0,0,0,0,0,0]; repositioned(); if(!S.ac.tas) trimLevel();
+buildUnits(); buildAdd(); buildNavTable(); syncTop(); draw(true);
 window.addEventListener('resize', render);
 requestAnimationFrame(tick);
 </script>
