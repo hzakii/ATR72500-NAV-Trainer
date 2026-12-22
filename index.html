@@ -79,6 +79,15 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
 .gmsg{border-radius:9px;padding:9px 10px;margin:8px 0;font-size:13px;background:var(--panel2)}
 .gmsg.ok{border:1px solid var(--green);color:var(--green)}.gmsg.ko{border:1px solid var(--amber)}
 .stats{font-family:'B612 Mono',monospace;font-size:11px;color:var(--dim)}
+.navtab table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+.navtab th{font-family:'B612 Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:var(--dim);font-weight:400;text-align:left;padding:4px;border-bottom:1px solid var(--line)}
+.navtab td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.navtab tr{cursor:pointer}.navtab tr.sel td{background:var(--panel2)}.navtab tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+.navtab input[type=text],.navtab input[type=number]{width:100%;min-width:52px;padding:3px 5px;font-size:12px}
+.navtab input.bad{border-color:#E5484D;color:#E5484D}
+.navtab .tp{font-family:'B612 Mono',monospace;font-size:10.5px;white-space:nowrap}
+.navtab td.act{white-space:nowrap;text-align:right}.navtab td.act button{border:1px solid var(--line);border-radius:6px;width:26px;height:24px;margin-left:3px}
+.navtab .err{font-family:'B612 Mono',monospace;font-size:10px;color:#E5484D}
 @media (max-width:1180px){.wrap{grid-template-columns:1fr}}
 @media (max-width:680px){.wrap{padding:6px}.unit.nav{width:46vw}.unit.adf{width:46vw}.unit.ecp{width:94vw}.unit.crs{width:40vw}#map{height:380px}}
 </style>
@@ -109,6 +118,7 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
     <label>GS kt</label><input type="range" id="acSpd" min="80" max="280" step="5"><span class="mono" id="acSpdV"></span>
    </div>
    <div class="row"><label><input type="checkbox" id="follow"> follow HDG bug</label><label><input type="checkbox" id="cov"> coverage</label><label><input type="checkbox" id="geo"> bearing lines</label></div>
+   <div id="navtab" class="navtab"></div>
   </section>
   <aside class="card" id="side"></aside>
  </div>
@@ -690,7 +700,7 @@ function renderMap(){
     pr(S.ecp.b1, C_B); pr(S.ecp.b2, C_G);
   }
   /* stations */
-  for(const st of S.stations){
+  for(const st of [...S.stations].sort((a, b) => (a.id === T.sel) - (b.id === T.sel))){
     const [x,y] = toS(st), sel = T.sel === st.id, col = sel ? C_A : 'currentColor';
     let g = `<g data-st="${st.id}" style="cursor:move;color:var(--txt)">`;
     if(st.type === 'VOR'){
@@ -747,9 +757,18 @@ map.addEventListener('pointerdown', e => {
   if(t.dataset.rot) drag = {k:'rot'};
   else if(t.dataset.crs) drag = {k:'crs', id:+t.dataset.crs};
   else if(t.closest('[data-ac]')) drag = {k:'ac', dx:w.x - S.ac.x, dy:w.y - S.ac.y};
-  else if(t.closest('[data-st]')){ const id = +t.closest('[data-st]').dataset.st, st = S.stations.find(q => q.id === id);
-    T.sel = id; drag = {k:'st', id, dx:w.x - st.x, dy:w.y - st.y}; buildSide(); }
-  else drag = {k:'pan', sx, sy, cx:S.cam.x, cy:S.cam.y};
+  else {
+    /* beacons under the pointer, in drawing order; a second click on the same spot picks the next one */
+    const cands = S.stations.filter(q => { const [qx,qy] = toS(q); return Math.hypot(qx - sx, qy - sy) <= 16; });
+    const hit = t.closest('[data-st]'), hs = hit ? S.stations.find(q => q.id === +hit.dataset.st) : null;
+    if(hs && !cands.includes(hs)) cands.push(hs);
+    if(cands.length){
+      const i = cands.findIndex(q => q.id === T.sel), pick = i >= 0 ? cands[i] : cands[cands.length - 1];
+      T.sel = pick.id; drag = {k:'st', id:pick.id, dx:w.x - pick.x, dy:w.y - pick.y, sx, sy, wasSel: i >= 0, cands: cands.map(q => q.id)};
+      markNavSel();
+      if(cands.length > 1 && !T.ovHint){ T.ovHint = true; toast(`${cands.length} beacons overlap here. Click again to pick the next one, or select it in the table under the map.`); }
+    } else drag = {k:'pan', sx, sy, cx:S.cam.x, cy:S.cam.y};
+  }
   map.setPointerCapture(e.pointerId); render();
 });
 map.addEventListener('pointermove', e => {
@@ -759,12 +778,16 @@ map.addEventListener('pointermove', e => {
   if(drag.k === 'pan'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 5) drag.moved = true; S.cam.x = drag.cx - (sx - drag.sx)/S.cam.s; S.cam.y = drag.cy + (sy - drag.sy)/S.cam.s; }
   else if(drag.k === 'ac'){ S.ac.x = w.x - drag.dx; S.ac.y = w.y - drag.dy; }
   else if(drag.k === 'rot'){ S.ac.hdg = Math.round(brg(S.ac, w)); }
-  else if(drag.k === 'st'){ const st = S.stations.find(q => q.id === drag.id); st.x = w.x - drag.dx; st.y = w.y - drag.dy; }
+  else if(drag.k === 'st'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 3) drag.moved = true;
+    if(drag.moved){ const st = S.stations.find(q => q.id === drag.id); st.x = w.x - drag.dx; st.y = w.y - drag.dy; } }
   else if(drag.k === 'crs'){ const st = S.stations.find(q => q.id === drag.id); st.crs = Math.round(w360(brg(w, st))); buildSide(); }
   render();
 });
 map.addEventListener('pointerup', e => {
   if(drag && drag.guess && !drag.moved){ const r = map.getBoundingClientRect(); gameGuess(toW(e.clientX - r.left, e.clientY - r.top)); }
+  /* a click (no drag) on the beacon that was already selected steps to the next overlapping one */
+  if(drag && drag.k === 'st' && !drag.moved && drag.wasSel && drag.cands.length > 1){
+    const j = drag.cands.indexOf(drag.id); T.sel = drag.cands[(j + 1) % drag.cands.length]; markNavSel(); render(); }
   drag = null; save(); });
 map.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1/1.15); }, {passive:false});
 function zoom(f){ S.cam.s = clamp(S.cam.s*f, 2, 40); render(); }
@@ -942,6 +965,7 @@ function gameClear(){ GM.hidden = false; GM.hexNM = 0; GM.picks = []; GM.msg = '
 
 /* ---------------- side panel ---------------- */
 function buildSide(){
+  buildNavTable();
   const el = $('side');
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
   if(S.tab === 'learn'){
@@ -965,36 +989,59 @@ function buildSide(){
     $('gReset').onclick = () => { S.gstats = {rounds:0, found:0, first:[]}; save(); buildSide(); };
     return;
   }
-  const st = S.stations.find(q => q.id === T.sel);
-  let h = `<h2><span>ADD A BEACON <button class="i" data-info="map" aria-label="How the model works">i</button></span></h2><div class="row">${['VOR','VOR/DME','NDB','ILS','ILS/DME'].map(t => `<button class="btn${T.placing === t ? ' on' : ''}" data-add="${t}">+ ${t}</button>`).join('')}</div>`;
-  if(st){
-    const nav = st.type !== 'NDB';
-    h += `<h2 style="margin-top:12px"><span>EDIT ${st.type}${st.dme ? '/DME' : ''}</span><button class="btn warn" id="del">DELETE</button></h2><div class="ed">
-      <div class="row"><label>IDENT</label><input type="text" id="eId" maxlength="4" value="${st.ident}"></div>
-      <div class="row"><label>FREQ</label><input type="text" id="eF" value="${nav ? navFmt(st.freq) : adfFmt(st.freq)}"><span class="mono" id="eFmsg" style="font-size:10px;color:var(--amber)"></span></div>
-      ${nav ? `<div class="row"><label>DME</label><input type="checkbox" id="eD" ${st.dme ? 'checked' : ''}></div>` : ''}
-      ${st.type === 'ILS' ? `<div class="row"><label>RWY CRS</label><input type="number" id="eC" min="1" max="360" value="${st.crs}"></div><div class="row"><label>GS °</label><input type="number" id="eG" min="2.5" max="4.5" step="0.1" value="${st.gs}"></div>` : ''}
-      <div class="note">${st.type === 'ILS' ? 'Drag the pink dot to turn the runway. LOC: 108.10–111.95, odd tenths.' : st.type === 'VOR' ? 'VOR: 108.00–117.95 (even tenths below 112).' : 'NDB: 190–1799 kHz.'}</div></div>`;
-  } else h += `<div class="note">Click a beacon on the map to edit it.</div>`;
-  el.innerHTML = h;
+  el.innerHTML = `<h2><span>ADD A BEACON <button class="i" data-info="map" aria-label="How the model works">i</button></span></h2><div class="row">${['VOR','VOR/DME','NDB','ILS','ILS/DME'].map(t => `<button class="btn${T.placing === t ? ' on' : ''}" data-add="${t}">+ ${t}</button>`).join('')}</div>
+    <div class="note">Then click the map to place it. Edit frequencies, idents, DME and runway courses in the table under the map.</div>`;
   el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { T.placing = b.dataset.add; buildSide(); render(); });
-  if(st){
-    $('del').onclick = () => { S.stations = S.stations.filter(q => q.id !== st.id); T.sel = null; save(); buildSide(); render(); };
-    $('eId').oninput = e => { st.ident = e.target.value.toUpperCase(); save(); render(); };
-    $('eF').onchange = e => {
-      const v = parseFloat(e.target.value), msg = $('eFmsg'); msg.textContent = '';
-      if(nav){ const f = Math.round(v*100);
-        if(!(f >= 10800 && f <= 11795 && f % 5 === 0)){ msg.textContent = 'invalid NAV frequency'; return; }
-        if(st.type === 'ILS' && !isLocF(f)){ msg.textContent = 'not a LOC frequency'; return; }
-        if(st.type === 'VOR' && isLocF(f)){ msg.textContent = 'that is a LOC frequency'; return; }
-        st.freq = f; }
-      else { const f = Math.round(v*10); if(!(f >= 1900 && f <= 17995)){ msg.textContent = 'out of range'; return; } st.freq = f; }
-      save(); render(); };
-    if($('eD')) $('eD').onchange = e => { st.dme = e.target.checked; save(); buildSide(); render(); };
-    if($('eC')) $('eC').onchange = e => { st.crs = w360(+e.target.value) || 360; save(); render(); };
-    if($('eG')) $('eG').onchange = e => { st.gs = clamp(+e.target.value, 2.5, 4.5); save(); render(); };
-  }
 }
+
+/* ---------------- beacon table under the map ---------------- */
+function parseFreq(st, txt){
+  const v = parseFloat(String(txt).replace(',', '.'));
+  if(!isFinite(v)) return {err:'not a number'};
+  if(st.type === 'NDB'){ const f = Math.round(v*10); return (f >= 1900 && f <= 17995) ? {f} : {err:'NDB: 190–1799 kHz'}; }
+  const f = Math.round(v*100);
+  if(!(f >= 10800 && f <= 11795 && f % 5 === 0)) return {err:'NAV: 108.00–117.95, .05 steps'};
+  if(st.type === 'ILS' && !isLocF(f)) return {err:'LOC: 108.10–111.95, odd tenths'};
+  if(st.type === 'VOR' && isLocF(f)) return {err:'that is a LOC frequency'};
+  return {f};
+}
+function buildNavTable(){
+  const el = $('navtab'); if(!el) return;
+  if(S.tab !== 'sand'){ el.innerHTML = ''; return; }
+  const typ = st => st.type === 'NDB' ? 'NDB' : st.type + (st.dme ? '/DME' : '');
+  el.innerHTML = `<table><thead><tr><th>TYPE</th><th>IDENT</th><th>FREQ</th><th>DME</th><th>RWY CRS</th><th>GS °</th><th></th></tr></thead><tbody>${S.stations.map(st => `<tr data-id="${st.id}" class="${T.sel === st.id ? 'sel' : ''}">
+    <td><span class="tp">${typ(st)}</span></td>
+    <td><input type="text" data-f="ident" value="${st.ident}" maxlength="4" aria-label="Ident"></td>
+    <td><input type="text" data-f="freq" value="${st.type === 'NDB' ? adfFmt(st.freq) : navFmt(st.freq)}" inputmode="decimal" aria-label="Frequency"><div class="err"></div></td>
+    <td>${st.type === 'NDB' ? '–' : `<input type="checkbox" data-f="dme" ${st.dme ? 'checked' : ''} aria-label="DME">`}</td>
+    <td>${st.type === 'ILS' ? `<input type="number" data-f="crs" min="1" max="360" value="${st.crs}" aria-label="Runway course">` : '–'}</td>
+    <td>${st.type === 'ILS' ? `<input type="number" data-f="gs" min="2.5" max="4.5" step="0.1" value="${st.gs}" aria-label="Glide slope">` : '–'}</td>
+    <td class="act"><button data-a="find" title="Show it on the map">◎</button><button data-a="del" title="Delete">✕</button></td></tr>`).join('')}</tbody></table>
+    <div class="note">Click a row to select a beacon (highlighted on the map). Where beacons overlap on the map, click again to pick the next one, then drag it.</div>`;
+}
+function markNavSel(){ document.querySelectorAll('#navtab tr[data-id]').forEach(r => { const on = +r.dataset.id === T.sel; r.classList.toggle('sel', on); if(on && document.activeElement && !r.contains(document.activeElement)) r.scrollIntoView({block:'nearest'}); }); }
+(function(){
+  const el = $('navtab'), stOf = e => { const r = e.target.closest('tr[data-id]'); return r ? S.stations.find(q => q.id === +r.dataset.id) : null; };
+  const select = st => { if(st && T.sel !== st.id){ T.sel = st.id; markNavSel(); renderMap(); } };
+  el.addEventListener('focusin', e => select(stOf(e)));
+  el.addEventListener('click', e => {
+    const st = stOf(e); if(!st) return; select(st);
+    const a = e.target.closest('[data-a]'); if(!a) return;
+    if(a.dataset.a === 'find'){ S.cam.x = st.x; S.cam.y = st.y; save(); render(); }
+    if(a.dataset.a === 'del'){ S.stations = S.stations.filter(q => q.id !== st.id); T.sel = null; save(); buildNavTable(); render(); }
+  });
+  el.addEventListener('input', e => { const st = stOf(e), f = e.target.dataset.f; if(st && f === 'ident'){ st.ident = e.target.value.toUpperCase(); save(); renderMap(); } });
+  el.addEventListener('change', e => {
+    const st = stOf(e), f = e.target.dataset.f; if(!st || !f) return;
+    if(f === 'freq'){ const r = parseFreq(st, e.target.value), msg = e.target.parentNode.querySelector('.err');
+      e.target.classList.toggle('bad', !!r.err); msg.textContent = r.err || '';
+      if(r.err) return; st.freq = r.f; e.target.value = st.type === 'NDB' ? adfFmt(st.freq) : navFmt(st.freq); }
+    if(f === 'dme'){ st.dme = e.target.checked; buildNavTable(); }
+    if(f === 'crs'){ st.crs = w360(Math.round(+e.target.value)) || 360; e.target.value = st.crs; }
+    if(f === 'gs'){ st.gs = clamp(+e.target.value || 3, 2.5, 4.5); e.target.value = st.gs; }
+    save(); render();
+  });
+})();
 
 /* ---------------- EHSI: tap to enlarge, tap outside to restore ---------------- */
 function ehsiBig(on){ $('ehsi').classList.toggle('big', on); $('ehsiBack').hidden = !on; }

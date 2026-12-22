@@ -6,7 +6,7 @@ A browser-based practice tool for the ATR 72-500 VHF NAV and ADF control boxes, 
 
 ## What you can do
 - Learn the NAV control box: XFR, MEM, STO, ACT, DME HOLD, and the ADF box (ANT / ADF / TONE), with 8 guided lessons that tick themselves off.
-- Place VOR, VOR/DME, NDB and ILS beacons on a map, drag the aircraft, and watch the EHSI: course deviation, TO/FROM, glideslope, DME, bearing pointers, GSPD/TTG.
+- Place VOR, VOR/DME, NDB and ILS beacons on a map (edit them in the table under the map), drag the aircraft, and watch the EHSI: course deviation, TO/FROM, glideslope, DME, bearing pointers, GSPD/TTG.
 - Fly the aircraft (×1, ×5, ×20) and follow the heading bug.
 - **Where am I?** The aircraft is hidden in one of the hexagons drawn over the map (5 NM at the default zoom); find it from the instruments and click the right hexagon. Easy, Medium (frequencies scrambled) and Hard (beacons moved each round).
 
