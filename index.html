@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-html[data-theme="day"]{--bg:#F4F2EC;--panel:#FFFFFF;--panel2:#EDEAE1;--line:#D9D4C6;--cyan:#0A7C99;--green:#157A43;--amber:#8F6710;--txt:#1E242B;--dim:#68727E;--map:#E9EEF2;--grid:#D3DBE2;--deck:#3A4048}
+:root{--bg:#0A0E13;--panel:#121926;--panel2:#0E141D;--line:#1D2938;--cyan:#3FC6E0;--green:#4ADE80;--amber:#EFB54A;--txt:#D9E1EA;--dim:#7E8CA0;--map:#0D1520;--grid:#172333;--deck:#1E2329;--proc:#B79BFF;color-scheme:dark}
+html[data-theme="day"]{--bg:#F4F2EC;--panel:#FFFFFF;--panel2:#EDEAE1;--line:#D9D4C6;--cyan:#0A7C99;--green:#157A43;--amber:#8F6710;--txt:#1E242B;--dim:#68727E;--map:#E9EEF2;--proc:#6B2FD0;color-scheme:light;--grid:#D3DBE2;--deck:#3A4048}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--txt)}
 body{font-family:'B612',sans-serif;font-size:13px;line-height:1.45}
@@ -57,6 +58,9 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
 .navtab .err{font-family:'B612 Mono',monospace;font-size:10px;color:#E5484D}
 
 [hidden]{display:none!important}
+.aptrow{display:flex;gap:6px;margin-bottom:6px}.aptrow select{font:12px 'B612',sans-serif;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:5px 6px;min-width:0}#aptSel{flex:0 1 150px}#procSel{flex:1 1 150px}.btn:disabled{opacity:.4;cursor:default}
+.procline{font-family:'B612 Mono',monospace;font-size:11px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:18px}
+.ml{paint-order:stroke;stroke:var(--map);stroke-width:3.5px;stroke-linejoin:round}
 .toast{left:auto;right:16px;bottom:14px;transform:none;max-width:min(460px,92vw)}
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .top h1{font-size:13px;letter-spacing:.05em;flex:1;min-width:170px}
@@ -78,7 +82,7 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
 .cell svg.big.on{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,94vw,calc(94vh*400/380));cursor:default;filter:drop-shadow(0 12px 32px rgba(0,0,0,.45))}
 #bigBack{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.35);cursor:zoom-out}
 .right{display:flex;flex-direction:column;gap:10px;min-width:0}
-#map{width:100%;height:max(270px,calc(100vh - 545px));display:block;background:var(--map);border-radius:9px;touch-action:none;cursor:grab}
+#map{width:100%;height:max(300px,calc(100vh - 605px));display:block;background:var(--map);border-radius:9px;touch-action:none;cursor:grab}
 .pedestal{background:var(--deck);border-radius:12px;padding:8px;display:grid;grid-template-columns:1.62fr 1fr;gap:6px 10px;align-items:end}
 .pedestal .u{min-width:0}.pedestal svg.unit{width:100%}.pedestal .g3 svg,.pedestal .g4 svg{max-height:158px}.pedestal .g2 svg{max-height:138px}.pedestal .g1 svg{max-height:124px}
 @media (max-width:1100px){.wrap{grid-template-columns:1fr}.deck{--u:1cqw}#map{height:380px}}
@@ -111,7 +115,9 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
  <div class="right">
   <section class="card">
    <h2><span>MAP <button class="i" data-info="map" aria-label="Explain the map">i</button></span><span class="row" style="margin:0"><button class="btn" id="navT">NAVAIDS</button><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="center">CENTER A/C</button><button class="btn" id="clr">CLEAR TRACK</button></span></h2>
+   <div class="aptrow"><select id="aptSel" aria-label="Airfield"></select><select id="procSel" aria-label="Procedure"></select><button class="btn" id="goStart" title="Put the aircraft at the start of the procedure">START</button><button class="btn" id="layer" title="Show or hide the procedure">LAYER</button></div>
    <svg id="map"></svg>
+   <div class="procline"><span id="procTxt"></span><button class="i" id="procI" data-info="proc" aria-label="Explain the procedure">i</button></div>
    <div id="navdrawer" hidden><div class="row" id="addrow"></div><div class="row"><label><input type="checkbox" id="cov"> ILS coverage</label><label><input type="checkbox" id="geo"> bearing lines</label></div><div id="navtab" class="navtab"></div></div>
   </section>
   <div class="pedestal" id="pedestal"></div>
@@ -157,11 +163,13 @@ function defaultState(){
       {id:2, type:'VOR', ident:'BRV', freq:11680, dme:false, x:-30, y:22},
       {id:3, type:'NDB', ident:'NB',  freq:3820,  x:12,  y:-15},
       {id:4, type:'ILS', ident:'IAL', freq:11030, dme:true, x:22, y:3, crs:270, gs:3.0, len:1.4}],
-    nextId:5
+    nextId:5, apt:'FREE', proc:'', layer:true, elev:0, free:null
   };
 }
 let S = Object.assign(defaultState(), store.get(SK, {}));
 ['nav','adf','ecp','ac','cam','af','pw','rmi','crs'].forEach(k => { if(!S[k]) S[k] = defaultState()[k]; });
+const NEW_USER = !(store.get(SK, {}) || {}).apt;      /* first visit, or saved before airfields existed */
+const fld = () => S.elev || 0, hgt = ac => Math.max(0, ac.alt - fld());
 const save = () => store.set(SK, S);
 
 /* transient (not saved) */
@@ -176,9 +184,9 @@ function locGeom(st){ const u = unit(st.crs); return {
 function receiveNav(freq, ac){
   let best = null;
   for(const st of S.stations){
-    if(st.freq !== freq || st.type === 'NDB') continue;
+    if(st.freq !== freq || st.off || st.type === 'NDB') continue;
     if(st.type === 'VOR'){
-      const d = dist(st, ac); if(d > Math.min(130, losNM(ac.alt))) continue;
+      const d = dist(st, ac); if(d > Math.min(130, losNM(hgt(ac)))) continue;
       if(!best || d < best.d) best = {st, d, kind:'VOR'};
     } else {
       const g = locGeom(st), d = dist(g.ant, ac), R = brg(g.ant, ac);
@@ -193,17 +201,17 @@ function receiveNav(freq, ac){
 function dmeFor(freq, ac){
   let best = null;
   for(const st of S.stations){
-    if(st.freq !== freq || !st.dme || st.type === 'NDB') continue;
+    if(st.freq !== freq || st.off || !st.dme || st.type === 'NDB') continue;
     const p = st.type === 'ILS' ? locGeom(st).gsa : st;
-    const h = dist(p, ac); if(h > Math.min(199, losNM(ac.alt))) continue;
-    const slant = Math.hypot(h, ac.alt/6076.1);
+    const h = dist(p, ac); if(h > Math.min(199, losNM(hgt(ac)))) continue;
+    const slant = Math.hypot(h, hgt(ac)/6076.1);
     if(!best || slant < best.d) best = {st, d:slant};
   }
   return best;
 }
 function receiveNdb(freq, ac){
   let best = null;
-  for(const st of S.stations){ if(st.type !== 'NDB' || st.freq !== freq) continue;
+  for(const st of S.stations){ if(st.type !== 'NDB' || st.off || st.freq !== freq) continue;
     const d = dist(st, ac); if(d > 75) continue; if(!best || d < best.d) best = {st, d}; }
   return best;
 }
@@ -211,10 +219,229 @@ function gsInfo(st, ac){
   const g = locGeom(st), d = dist(g.gsa, ac), R = brg(g.gsa, ac);
   const lat = Math.abs(w180(R - (st.crs + 180)));
   if(lat > 60 || d > 18) return null;
-  const elev = Math.atan2(ac.alt/6076.1, d) * R2D;
+  const elev = Math.atan2(hgt(ac)/6076.1, d) * R2D;
   const prot = d <= 10 && lat <= 8 && elev >= 0.45*st.gs && elev <= 1.75*st.gs;
   return {dev:(elev - st.gs)/0.35, elev, prot, d, lat};
 }
+
+/* ---------------- airfields: positions from the Algerian AIP (true lat/lon), drawn magnetic north up ---------------- */
+const dms = s => { const m = /^(\d{2,3})(\d{2})(\d{2}(?:\.\d+)?)([NSEW])$/.exec(s); return (+m[1] + m[2]/60 + m[3]/3600)*(/[SW]/.test(m[4]) ? -1 : 1); };
+const LL = t => { const [a, b] = t.split(' '); return /[NS]$/.test(a) ? [dms(a), dms(b)] : [+a, +b]; };
+const APT = {
+ DAAG:{name:'Algiers', v:2, elev:82, ref:'364127.59N 0031255.73E',
+  rwy:['05 364137.95N 0031312.74E 23 364246.55N 0031505.17E', '09 364131.42N 0031014.88E 27 364128.10N 0031235.80E'],
+  vor:['ALR 11250 364127.59N 0031255.73E', 'ZEM 11660 364742N 0033415E', 'SDM 11390 363747.69N 0025821.50E', 'BSA 11590 351955.7N 0041230.2E', 'TRB 11630 352051.92N 0013053.70E'],
+  ndb:['SMR 3700 364134.39N 0030523.54E', 'MAR 4160 364105.15N 0024655.78E', 'OA 3420 364651N 0032144E', 'BNA 3530 363904.67N 0033529.48E', 'CHE 3970 363605.11N 0021135.98E', 'BJA 4230 364255.6N 0050436.0E'],
+  ils:['AG 11030 23 231 3 364131.96N 0031303.06E', 'HB 10850 09 090 3 364127.78N 0031247.89E', 'AL 10950 27 270 3 364131.75N 0031001.84E']},
+ DAOO:{name:'Oran', v:1, elev:299, ref:'353645.53N 0003917.96W',
+  rwy:['07L 353659.91N 0003831.70W 25R 353744.21N 0003621.85W', '07R 353650.94N 0003827.10W 25L 353728.47N 0003637.04W'],
+  vor:['ORA 11400 353645.53N 0003917.96W', 'MOS 11220 355355.13N 0000810.67E', 'GRS 11310 351233.74N 0000856.09E n', 'TRB 11630 352051.92N 0013053.70E', 'BAY 11480 334235.30N 0010445.07E', 'TLM 11650 350054.07N 0012646.12W'],
+  ndb:['ON 4150 354252.56N 0002104.95W', 'HMB 4320 352146.50N 0005808.05W', 'CHE 3970 363605.11N 0021135.98E'],
+  ils:['OR 10990 25L 246 3 353647.0N 0003837.9W', 'RN 10870 25R 246 3 353656.03N 0003843.07W'],
+  fix:['BAHRI 361743N 0000409E', 'FAROS 353020N 0001826E']},
+ DAAT:{name:'Tamanrasset', v:1, elev:4518, ref:'224827.40N 0052647.50E',
+  rwy:['02 224749.71N 0052641.20E 20 224935.29N 0052727.30E', '08 224826.06N 0052522.07E 26 224840.77N 0052711.37E'],
+  vor:['TMS 11250 224827.40N 0052647.50E'], ndb:[],
+  ils:['TM 10850 20 201 3.28 224743N 0052639E', 'TA 10970 08 081 3 224841.93N 0052720.26E']},
+ DABC:{name:'Constantine', v:2, elev:2316, ref:'361735.75N 0063629.96E',
+  rwy:['13 361704.08N 0063653.34E 31 361607.98N 0063800.02E', '16 361716.9N 0063638.4E 34 361546N 0063721E'],
+  vor:['CSO 11550 361735.75N 0063629.96E', 'ANB 11350 364956.80N 0074852.50E', 'JIL 11790 364751.3N 0055231.7E', 'BTN 11570 354617.50N 0062037.66E', 'BIS 11500 344633.91N 0054549.43E', 'TBS 11450 352723.64N 0080407.05E'],
+  ndb:['CNE 3970 361125.09N 0064337.83E'],
+  ils:['CT 10930 31 314 3 361710.89N 0063645.23E', 'CNT 10830 34 337 3.15 361724.90N 0063634.50E']},
+ DABB:{name:'Annaba', v:2, elev:16, ref:'364956.80N 0074852.50E',
+  rwy:['05 364914.20N 0074824.04E 23 365000.08N 0074936.72E', '36 364909.02N 0074832.01E 18 365042.41N 0074846.07E'],
+  vor:['ANB 11350 364956.80N 0074852.50E', 'CSO 11550 361735.75N 0063629.96E', 'TBS 11450 352723.64N 0080407.05E'],
+  ndb:['BO 3920 364904.72N 0074808.79E'],
+  ils:['AN 10970 18 185 3 364859.20N 0074830.6E']},
+ DAUU:{name:'Ouargla', v:2, elev:499, ref:'315630N 0052500E',
+  rwy:['01 315420.43N 0052416.57E 19 315552.82N 0052447.81E', '36 315407.60N 0052459.91E 18 315545.10N 0052500.68E'],
+  vor:['OUR 11270 315630N 0052500E', 'HME 11470 314127.70N 0060830.88E', 'TGU 11320 330325.90N 0060519.68E', 'GHA 11490 322335.83N 0034640.37E'], ndb:[],
+  ils:['OG 10890 36 358 3 315554.60N 0052500.80E']},
+ DAUG:{name:'Ghardaia', v:1, elev:1512, ref:'322335.83N 0034640.37E',
+  rwy:['18 322418N 0034745E 36 322300.10N 0034740.60E', '12 322302.81N 0034742.09E 30 322209.25N 0034922.32E'],
+  vor:['GHA 11490 322335.83N 0034640.37E', 'OUR 11270 315630N 0052500E', 'HRM 11540 325614N 0032124E', 'MNA 11210 303330.77N 0025141.97E'], ndb:[],
+  ils:['GH 10950 30 301 3 322304.94N 0034733.15E'], fix:['NIMIR 321507N 0040243E']},
+ LEPA:{name:'Palma', v:2, elev:27, ref:'39.5647 2.74663',
+  rwy:['06L 39.5471 2.71073 24R 39.5625 2.74319', '06R 39.5413 2.73174 24L 39.5553 2.76153'],
+  vor:['JOA 11770 39.5647 2.74663', 'MJV 11330 39.4352 2.75829', 'POS 11640 39.9274 3.11458', 'CDP 11290 39.6977 3.43437'],
+  ndb:['PA 3080 39.5994 2.82118', 'CST 3510 39.6414 2.91562', 'ADX 3840 39.5494 2.39586', 'PTC 4010 39.4273 3.25672'], ils:[], todo:true}
+};
+/* distance and true bearing from the reference point, turned by the variation */
+function projector(a){ const [p0, l0] = LL(a.ref).map(v => v*D2R); return t => { const [p, l] = LL(t).map(v => v*D2R), dl = l - l0;
+  const c = Math.acos(Math.min(1, Math.sin(p0)*Math.sin(p) + Math.cos(p0)*Math.cos(p)*Math.cos(dl)));
+  const b = Math.atan2(Math.sin(dl)*Math.cos(p), Math.cos(p0)*Math.sin(p) - Math.sin(p0)*Math.cos(p)*Math.cos(dl))*R2D - a.v, d = c*R2D*60, u = unit(b); return {x:u.x*d, y:u.y*d}; }; }
+const aptCache = {};
+function aptGeo(id){
+  if(aptCache[id]) return aptCache[id];
+  const a = APT[id], P = projector(a), G = {id, a, pt:{}, thr:{}, rwys:[], st:[]}; let n = 1;
+  for(const r of a.rwy){ const q = r.split(' '), A = P(q[1] + ' ' + q[2]), B = P(q[4] + ' ' + q[5]); G.thr[q[0]] = A; G.thr[q[3]] = B; G.rwys.push({a:q[0], b:q[3], A, B}); }
+  for(const s of a.vor){ const q = s.split(' '), p = P(q[2] + ' ' + q[3]); G.pt[q[0]] = p; G.st.push({id:n++, type:'VOR', ident:q[0], freq:+q[1], dme:q[4] !== 'n', ...p}); }
+  for(const s of a.ndb){ const q = s.split(' '), p = P(q[2] + ' ' + q[3]); G.pt[q[0]] = p; G.st.push({id:n++, type:'NDB', ident:q[0], freq:+q[1], ...p}); }
+  for(const s of a.fix || []){ const q = s.split(' '); G.pt[q[0]] = P(q[1] + ' ' + q[2]); }
+  for(const s of a.ils){ const q = s.split(' '), t = G.thr[q[2]], ant = P(q[5] + ' ' + q[6]);
+    G.st.push({id:n++, type:'ILS', ident:q[0], freq:+q[1], dme:true, x:t.x, y:t.y, rwy:q[2], pcrs:+q[3], crs:Math.round(brg(t, ant)*10)/10, get tcrs(){ return this.crs; }, gs:+q[4], len:dist(t, ant)}); }
+  return aptCache[id] = G;
+}
+
+/* ---------------- procedures ---------------- */
+const NM_MIN = 3.1, RT = 1.05;              /* one minute and turn radius at about 185 kt TAS */
+const ft = m => Math.round(m*3.28084/10)*10;
+const at = (p, b, d) => ({x:p.x + unit(b).x*d, y:p.y + unit(b).y*d});
+const offR = (p, o, crs) => (p.x - o.x)*unit(crs).y - (p.y - o.y)*unit(crs).x;      /* right of the course line through o */
+function cross(p, trk, o, crs){ const u = unit(trk), v = unit(crs), k = u.x*v.y - u.y*v.x, d = {x:o.x - p.x, y:o.y - p.y}; const t = (d.x*v.y - d.y*v.x)/k; return {x:p.x + u.x*t, y:p.y + u.y*t, t}; }
+/* point of the line through o, on the approach side of course crs, at distance d from station s */
+function onFinal(o, crs, s, d){ const u = unit(crs + 180), w = {x:o.x - s.x, y:o.y - s.y}, b = w.x*u.x + w.y*u.y, c = w.x*w.x + w.y*w.y - d*d, t = -b + Math.sqrt(Math.max(0, b*b - c)); return {x:o.x + u.x*t, y:o.y + u.y*t}; }
+class Path {
+  constructor(p){ this.n = [{x:p.x, y:p.y}]; this.lab = []; this.hdg = null; this.err = null; }
+  get end(){ return this.n[this.n.length-1]; }
+  to(p, txt){ const e = this.end; if(this.n.length > 1) e.c = true; const b = brg(e, p), d = dist(e, p); this.hdg = b; if(txt !== null && d > 1.2) this.lab.push({x:(e.x+p.x)/2, y:(e.y+p.y)/2, b, d, t:txt || pad3(b) + '°'}); this.n.push({x:p.x, y:p.y}); return this; }
+  go(b, d, txt){ return this.to(at(this.end, b, d), txt === undefined ? pad3(b) + '°' : txt); }
+  sweep(dir, h1, R){ const s = dir === 'R' ? 1 : -1, h0 = this.hdg, C = at(this.end, h0 + 90*s, R); let a = w360((h1 - h0)*s); const n = Math.max(3, Math.ceil(a/8));
+    for(let i = 1; i <= n; i++){ const h = h0 + s*a*i/n, p = at(C, h - 90*s, R); this.n.push(p); } this.hdg = w360(h1); return this; }
+  turn(dir, h){ return this.sweep(dir, h, RT); }
+  /* turn that rolls out exactly on the course line through o */
+  join(dir, crs, o){ const s = dir === 'R' ? 1 : -1, sp = offR(this.end, o, crs), sn = offR(at(o, this.hdg + 90*s, 1), o, crs), R = sp/(s - sn); if(!(R > .3 && R < 6)) this.err = `join R=${R.toFixed(2)}`; return this.sweep(dir, crs, Math.max(.3, Math.min(6, R))); }
+  arc(c, r, b1, dir){ const s = dir === 'R' ? 1 : -1, b0 = brg(c, this.end), a = w360((b1 - b0)*s), n = Math.max(3, Math.ceil(a/4)); this.end.c = true;
+    for(let i = 1; i <= n; i++) this.n.push(at(c, b0 + s*a*i/n, r)); const m = at(c, b0 + s*a/2, r); this.lab.push({...m, b:b0 + s*a/2 + 90*s, d:9, t:`${r} DME`}); this.hdg = w360(b1 + 90*s); return this; }
+  /* corners flown as turns */
+  pts(){ const N = this.n, out = []; const L = [0]; for(let i = 1; i < N.length; i++) L.push(L[i-1] + dist(N[i-1], N[i]));
+    const pos = l => { let i = 1; while(i < N.length - 1 && L[i] < l) i++; const k = (l - L[i-1])/Math.max(1e-9, L[i] - L[i-1]); return {x:N[i-1].x + (N[i].x - N[i-1].x)*k, y:N[i-1].y + (N[i].y - N[i-1].y)*k}; };
+    let from = 0, last = 0; const cs = N.map((p, i) => p.c && i && i < N.length-1 ? i : 0).filter(Boolean); out.push(N[0]);
+    for(const i of cs){ const th = Math.abs(w180(brg(N[i], N[i+1]) - brg(N[i-1], N[i]))); if(th < 2) continue; const nx = cs.find(j => j > i), t = Math.min(RT*Math.tan(Math.min(th, 130)/2*D2R), (L[i] - last)*.48, ((nx ? L[nx] : L[N.length-1]) - L[i])*.48);
+      for(let j = from; j < N.length; j++) if(L[j] > last && L[j] < L[i] - t && j) out.push(N[j]);
+      const a = pos(L[i] - t), b = pos(L[i] + t); for(let k = 0; k <= 8; k++){ const q = k/8; out.push({x:(1-q)*(1-q)*a.x + 2*q*(1-q)*N[i].x + q*q*b.x, y:(1-q)*(1-q)*a.y + 2*q*(1-q)*N[i].y + q*q*b.y}); }
+      last = L[i] + t; from = i; }
+    for(let j = from; j < N.length; j++) if(L[j] > last) out.push(N[j]); return out; }
+}
+/* racetrack: fix, inbound course, turn side, altitude (m or 'FL50'), leg length */
+function hold(name, p, inb, dir, alt, o = {}){ const s = dir === 'R' ? 1 : -1, len = o.len || NM_MIN, pa = new Path(at(p, inb + 180, len)); pa.hdg = inb; pa.to(p, pad3(inb) + '°'); pa.sweep(dir, inb + 180, RT); pa.go(inb + 180, len); pa.sweep(dir, inb, RT); pa.n.forEach(q => q.c = false);
+  return {name, p, inb, dir, alt, max:o.max, path:pa, lab:{...at(at(p, inb + 180, len/2), inb + 90*s, RT)}}; }
+const altTxt = v => typeof v === 'string' ? v : ft(v) + ' ft';
+
+function buildProcs(id){
+  const G = aptGeo(id), a = G.a, S0 = k => G.pt[k], L = [], ils = r => G.st.find(s => s.type === 'ILS' && s.rwy === r), P = p => new Path(p);
+  const app = o => { L.push({k:'APP', ...o}); };
+  /* fixes on final: [label, distance, altitude m] measured from station st */
+  const fin = (o, crs, st, list) => list.map(([t, d, m]) => ({...onFinal(o, crs, S0(st), d), t, d, st, m}));
+  const loc = r => { const s = ils(r); return [s, s.tcrs]; };
+  const sid = (rwy, name, p, notes, o) => L.push({k:'SID', rwy, name, path:p, notes, dep:rwy.split('/')[0], ...o});
+
+  if(id === 'DAAG'){
+    const ALR = S0('ALR'), ZEM = S0('ZEM'), SDM = S0('SDM'), BNA = S0('BNA'), SMR = S0('SMR');
+    const hM = hold('MAR', S0('MAR'), 69, 'L', 1500, {max:220}), hZ = (c, m) => hold('ZEM', ZEM, c, 'R', 'FL50', {max:m || 230});
+    const ma = (from, h, d, dir) => P(from).to(at(from, h, d), null).turn(dir, 343 + (dir === 'L' ? -25 : 25));
+    const maR = (from, h, d, dir) => { const p = ma(from, h, d, dir); const x = cross(p.end, p.hdg, ALR, 343); if(x.t > 0) p.to(x, null); return p.to(at(ALR, 343, 13), 'R343'); };
+    { const [s, c] = loc('09'), x = cross(S0('MAR'), 69, s, c), f = [['IF', 14.8, 1066], ['FAF', 12.8, 1066], ['SDF', 6, 408], ['MAPt', 3.5]];
+      app({rwy:'09', name:'ILS / LOC 09', nav:['MAR', 'ALR', 'HB'], crs:90, hold:hM, path:P(S0('MAR')).to(x, '069°').to(s, '090°'), fix:fin(s, c, 'ALR', f), miss:maR(s, 90, 3, 'L'), min:'ILS DH 210 ft · LOC MDH 500 ft with SDF', ma:`Straight ahead to ${ft(304)} ft, then left to R343 ALR, climbing ${ft(1066)} ft`, date:'19 FEB 26'});
+      app({rwy:'09', name:'VOR 09', nav:['MAR', 'ALR'], crs:90, hold:hM, path:P(S0('MAR')).to(x, '069°').to(s, '090°'), fix:fin(s, c, 'ALR', f), miss:maR(s, 90, 3, 'L'), min:'MDH 600 ft with SDF', ma:`Straight ahead to ${ft(304)} ft, then left to R343 ALR, climbing ${ft(1066)} ft`, date:'19 FEB 26'}); }
+    { const [s, c] = loc('23'), x = cross(ZEM, 271, s, c), f = [['IF', 11, 700], ['FAF', 9, 700], ['', 6.1, 420], ['MAPt', 3.2]], o = {rwy:'23', crs:231, hold:hZ(248), fix:fin(s, c, 'ALR', f), ma:`Straight ahead to ${ft(200)} ft, then right (max 190 kt) to R343 ALR, climbing ${ft(750)} ft`};
+      app({...o, name:'ILS / LOC 23', nav:['ZEM', 'ALR', 'AG'], path:P(ZEM).to(x, '271°').to(s, '231°'), miss:maR(s, 231, 3, 'R'), min:'ILS DH 210 ft · LOC MDH 380 ft', date:'20 MAR 25'});
+      app({...o, name:'VOR 23', nav:['ZEM', 'ALR'], path:P(ZEM).to(x, '271°').to(s, '231°'), miss:maR(s, 231, 3, 'R'), min:'MDH 400 ft', date:'18 DEC 23'}); }
+    { const [s, c] = loc('27'), x = cross(ZEM, 227, s, c), o = {rwy:'27', crs:270, hold:hZ(227), fix:fin(s, c, 'ALR', [['IF', 9.7, 823], ['FAF', 7.2, 762], ['MAPt', 1.3]])};
+      app({...o, name:'ILS / LOC 27', nav:['ZEM', 'ALR', 'AL'], path:P(ZEM).to(x, '227°').to(s, '270°'), miss:maR(s, 270, 3, 'R'), min:'ILS DH 410 ft (210 ft with a 4 % climb) · LOC MDH 690 ft', ma:`Straight ahead to ${ft(280)} ft, then right (max 190 kt) to R343 ALR, climbing ${ft(750)} ft`, date:'20 MAR 25'});
+      app({...o, name:'VOR 27', nav:['ZEM', 'ALR'], path:P(ZEM).to(x, '227°').to(s, '270°'), miss:maR(s, 270, 3.9, 'R'), min:'MDH 760 ft', ma:`Straight ahead to 4 NM ALR, then right to R343 ALR, climbing ${ft(750)} ft`, date:'17 APR 25'}); }
+    { const p = P(ZEM).to(S0('OA'), '263°').to(ALR, '231°').to(at(ALR, 231, 6), 'R231').go(276, NM_MIN).join('L', 51, ALR).to(ALR, '051°');
+      app({rwy:'05', name:'VOR 05', nav:['ZEM', 'OA', 'ALR'], crs:51, hold:hZ(248, 170), path:p, fix:fin(ALR, 51, 'ALR', [['IF', 8, 700], ['FAF', 6, 700]]).concat({...ALR, t:'MAPt', st:'ALR', d:0}), miss:maR(ALR, 51, 3, 'L'), min:'MDH 460 ft', ma:`At ALR, left to R343 ALR, climbing ${ft(1066)} ft`, note:'Turn back within 9 NM of ALR, max 140 kt.', date:'19 FEB 26'}); }
+    /* departures */
+    const R = {'05':['C', '23', 51, 'L', 'turn left'], '23':['A', '05', 231, 'R', 'turn right'], '09':['D', '27', 90, 'L', 'at 1500 ft turn left'], '27':['B', '09', 270, 'R', 'at 1500 ft turn right']};
+    const b85 = p => { const x = cross(p.end, p.hdg, SDM, 85); return p.to(x, null).to(BNA, 'R085 SDM'); };
+    for(const r in R){ const [suf, opp, h, dir, how] = R[r], der = G.thr[opp], ini = () => { const p = P(der); p.go(h, r === '05' || r === '23' ? 1.2 : 1.6, null); return p; };
+      const rad = q => { const p = ini().turn(dir, q + (dir === 'L' ? -30 : 30)); return p.to(cross(p.end, p.hdg, ALR, q), null); }, I = how[0].toUpperCase() + how.slice(1), nav = ['ALR'];
+      const add = (n, p, t, nv, e) => sid(r, n, p, t, {nav:nv || nav, exit:e, date:'10 JUL 25'});
+      add('MOGIL 1' + suf, rad(358).to(at(ALR, 358, 40), 'R358'), `${I} to join R358 ALR.`, 0, 'MOGIL');
+      add('PECES 1' + suf, rad(16).to(at(ALR, 16, 40), 'R016'), `${I} to join R016 ALR.`, 0, 'PECES');
+      const bou = at(ALR, 16, 30), cel = at(ALR, 326, 30);
+      add('OTARO 1' + suf, rad(16).to(bou, 'R016').to(cross(bou, 55, ALR, 25), null).to(at(ALR, 25, 50), 'R025'), `${I} to join R016 ALR. At BOUGA (30 NM ALR) right to join R025 ALR.`, 0, 'OTARO');
+      add('BOURI 1' + suf, rad(16).to(bou, 'R016').go(54, 25), `${I} to join R016 ALR. At BOUGA (30 NM ALR) right, track 054° to join R045 ALR.`, 0, 'BOURI');
+      add('CHE 1' + suf, rad(326).to(cel, 'R326').to(S0('CHE'), '225°'), `${I} to join R326 ALR. At CELBA (30 NM ALR) left, track 225° to CHE.`, ['ALR', 'CHE']);
+      add('LABRO 1' + suf, rad(326).to(cel, 'R326').to(cross(cel, 248, ALR, 288), null).to(at(ALR, 288, 50), 'R288'), `${I} to join R326 ALR. At CELBA (30 NM ALR) left to join R288 ALR. The intercept heading drawn is an example.`, 0, 'LABRO');
+      add('SADAF 1' + suf, rad(326).to(at(ALR, 326, 45), 'R326'), `${I} to join R326 ALR.`, 0, 'SADAF');
+      const east = () => { let p; if(r === '23'){ p = P(der).to(at(ALR, 231, 4), 'R231').turn('R', 115); } else if(r === '27'){ p = P(der).to(SMR, '270°').turn('L', 115); } else { p = ini(); p.turn('L', 290); p.to(SMR, null); p.turn('L', 115); } return b85(p); };
+      const eT = r === '23' ? 'Runway axis over ALR, R231 to 4 NM ALR, right to intercept R085 SDM to BNA (FL70 minimum).' : r === '27' ? 'Runway axis to SMR, left to intercept R085 SDM to BNA (FL70 minimum).' : `${I} to SMR (FL40 minimum), then left to intercept R085 SDM to BNA (FL70 minimum).`, eN = ['ALR', 'SDM', 'SMR', 'BNA'];
+      add('BJA 1' + suf, east().to(S0('BJA'), '085°'), eT + ' Then 085° to BJA.', [...eN, 'BJA']);
+      add('BABOR 1' + suf, east().go(96, 40), eT + ' Then 096° to BABOR.', eN, 'BABOR');
+      add('TAGRO 1' + suf, east().go(109, 40), eT + ' Then 109° to TAGRO.', eN, 'TAGRO');
+      add('BSA 1' + suf, east().to(S0('BSA'), '157°'), eT + ' Then 157° to BSA.', [...eN, 'BSA']);
+      { const p = rad(343).to(at(ALR, 343, 10), 'R343'); p.hdg = 343; p.join('L', 146, ALR).to(ALR, 'R326').to(S0('BSA'), 'R147');
+        add('BSA 1' + {'05':'G', '23':'E', '09':'H', '27':'F'}[r], p, `${I} to join R343 ALR. At 10 NM ALR left, back on R326 to ALR (FL70 minimum), then R147 to BSA.`, ['ALR', 'BSA']); }
+    }
+  }
+  if(id === 'DAOO'){
+    const ORA = S0('ORA'), MOS = S0('MOS'), ON = S0('ON'), HMB = S0('HMB'), BAH = S0('BAHRI'), FAR = S0('FAROS');
+    const h34 = hold('MOS', MOS, 234, 'R', 990, {max:230}), h46 = hold('MOS', MOS, 246, 'R', 990, {max:230});
+    const axis = (s, c, d) => P(s).to(at(s, c, d || 7), null), m640 = `Straight ahead to ${ft(640)} ft`;
+    { const [s, c] = loc('25L'), x = cross(MOS, 234, s, c), xv = cross(MOS, 234, ORA, 248);
+      app({rwy:'25L', name:'ILS / LOC 25L', nav:['MOS', 'ORA', 'OR'], crs:246, hold:h34, path:P(MOS).to(x, '234°').to(s, '246°'), fix:fin(s, c, 'ORA', [['IF', 15, 990], ['FAF', 11.5, 990], ['MAPt', 3.8]]), miss:axis(s, c), min:'ILS DH 200 ft · LOC MDH 630 ft', ma:m640, date:'20 MAR 25'});
+      app({rwy:'25L', name:'VOR 25L', nav:['MOS', 'ORA'], crs:248, hold:h34, path:P(MOS).to(xv, '234°').to(at(ORA, 68, 2.3), '248°'), fix:fin(ORA, 248, 'ORA', [['IF', 15, 990], ['FAF', 11.5, 990], ['SDF', 8, 660], ['MAPt', 3.8]]), miss:P(at(ORA, 68, 2.3)).to(ORA, null).to(at(ORA, 246, 6), 'R246'), min:'MDH 680 ft with SDF', ma:`Over ORA, R246, climbing ${ft(640)} ft`, date:'20 MAR 25'}); }
+    { const [s, c] = loc('25R'); app({rwy:'25R', name:'ILS / LOC 25R', nav:['MOS', 'ORA', 'RN'], crs:246, hold:h46, path:P(MOS).to(onFinal(s, c, ORA, 26), null).to(s, '246°'), fix:fin(s, c, 'ORA', [['IF', 15, 990], ['FAF', 11.7, 990], ['', 9, 728], ['', 7, 534], ['MAPt', 3.6]]), miss:axis(s, c), min:'ILS DH 210 ft · LOC MDH 630 ft', ma:m640, date:'20 MAR 25'});
+      app({rwy:'25R', name:'VOR 25R', nav:['MOS', 'ORA'], crs:246, hold:h46, path:P(MOS).to(at(ORA, 66, 2.6), '246°'), fix:fin(ORA, 246, 'ORA', [['IF', 15, 990], ['FAF', 12, 990], ['SDF', 8, 630], ['MAPt', 3.5]]), miss:P(at(ORA, 66, 2.6)).to(at(ORA, 246, 5), 'R246'), min:'MDH 610 ft with SDF', ma:m640, date:'20 MAR 25'}); }
+    for(const [r, m] of [['07L', '330'], ['07R', '410']]) app({rwy:r, name:'VOR ' + r, nav:['MOS', 'ORA'], crs:66, hold:hold('MOS', MOS, 246, 'R', 990, {max:170}), path:P(MOS).to(ORA, '246°').to(at(ORA, 229, 5.5), '229°').join('R', 66, ORA).to(ORA, '066°'), fix:fin(ORA, 66, 'ORA', [['IF', 5.5], ['FAF', 4.5, 609], ['', 2, 366], ['MAPt', .3]]), miss:P(ORA).to(at(ORA, 66, 9), 'R066'), min:`MDH ${m} ft`, ma:`Straight ahead to ${ft(990)} ft`, date:'15 MAY 25'});
+    const h97 = d => { let lo = 0, hi = 80; for(let i = 0; i < 40; i++){ const m = (lo + hi)/2; dist(at(ON, 97, m), ORA) < d ? lo = m : hi = m; } return at(ON, 97, lo); }, HIL = h97(48), GOM = h97(43), CHE = S0('CHE');
+    const d07 = () => { const p = P(G.thr['25R']); p.to(at(ORA, 66, 16), 'R066'); return p; };
+    const d25 = () => { const p = P(G.thr['07R']); p.to(at(ORA, 231, 8), 'R231'); return p.join('R', 81, ORA).to(ORA, 'R261'); };
+    const t97 = (p, q) => { const x = at(ON, 97, 1.5); return p.to(x, null).to(q, 'QDR 097 ON'); }, up = 'R231 ORA (3000 ft by 8 NM ORA), right (max 230 kt) to intercept R261 inbound (max FL50), overhead ORA', o = (nav, exit) => ({nav, exit, date:'14 SEP 23', dep:null});
+    const both = [['07L/R', () => d07(), 'R066 ORA to 16 NM', 7], ['25L/R', () => d25().to(at(ORA, 66, 16), 'R066'), up + ', then R066 to 16 NM', 5]];
+    for(const [r, f, t, n] of both){ const D = {dep:n === 7 ? '07L' : '25L'};
+      sid(r, `${n}1 CHE`, t97(f(), HIL).to(CHE, '057°'), `${t}, then QDR 097 from ON to HILIL (48 NM ORA), then 057° to CHE.`, {...o(['ORA', 'ON', 'CHE']), ...D});
+      sid(r, `${n}1 TRB`, t97(f(), HIL).to(S0('TRB'), '106°'), `${t}, then QDR 097 from ON to HILIL (48 NM ORA), then 106° to TRB.`, {...o(['ORA', 'ON', 'TRB']), ...D});
+      sid(r, `${n}2 BAY`, t97(f(), GOM).to(S0('BAY'), '160°'), `${t}, then QDR 097 from ON to GOMRI (43 NM ORA), then 160° to BAY.`, {...o(['ORA', 'ON', 'BAY']), ...D});
+      sid(r, `${n}2 GRS`, t97(f(), GOM).to(FAR, null).to(S0('GRS'), '205°'), `${t}, then QDR 097 from ON to GOMRI (43 NM ORA), then FAROS and 205° to GRS.`, {...o(['ORA', 'ON', 'GRS']), ...D}); }
+    { const p = P(G.thr['25R']); p.go(66, 1.5, null).turn('L', 236).to(ORA, null).to(HMB, 'R225'); sid('07L/R', '73 HMB', p, 'Left turn back over ORA, then R225 to HMB (then TLM or OJD).', {...o(['ORA', 'HMB']), dep:'07L'}); }
+    { const p = P(G.thr['25R']); p.to(at(ORA, 66, 6.5), 'R066'); p.to(cross(at(ORA, 66, 6.5), 8, ORA, 40), '008°').to(BAH, 'R040'); sid('07L/R', '74 BAHRI', p, 'R066 ORA to 6.5 NM, left on track 008° to join R040 ORA to BAHRI.', {...o(['ORA']), dep:'07L'}); }
+    { const p = P(G.thr['07R']); p.to(ORA, null).to(HMB, 'R225'); sid('25L/R', '53 HMB', p, 'R225 ORA to HMB (then TLM or OJD).', {...o(['ORA', 'HMB']), dep:'25L'}); }
+    sid('25L/R', '54 BAHRI', d25().to(BAH, 'R040'), up + ', then R040 to BAHRI.', {...o(['ORA']), dep:'25L'});
+    const star = (n, p, t, nav) => L.push({k:'STAR', name:n, path:p.to(ORA, '246°'), notes:t + ' From MOS, 246° (R066 ORA) to ORA, or hold at MOS.', nav, hold:h46, date:'14 SEP 23'}), inb = r => P(at(MOS, r, 35)).to(MOS, 'R' + pad3(r));
+    star('BAHRI', P(BAH).to(MOS, 'R351'), 'R351 MOS inbound (BAHRI, HAMRA).', ['MOS', 'ORA']); star('LABRO', inb(29), 'R029 MOS inbound.', ['MOS', 'ORA']); star('CHE / DAHRA', inb(66), 'R066 MOS inbound.', ['MOS', 'ORA']);
+    star('TRB', P(S0('TRB')).to(MOS, 'R115'), 'R115 MOS inbound.', ['TRB', 'MOS', 'ORA']); star('BAY', P(at(FAR, brg(MOS, FAR), 25)).to(FAR, null).to(MOS, 'R160'), 'FAROS, then R160 MOS inbound.', ['BAY', 'MOS', 'ORA']); star('TARIK', inb(295), 'R295 MOS inbound.', ['MOS', 'ORA']);
+    L.push({k:'STAR', name:'HMB', path:P(at(HMB, 225, 15)).to(HMB, null).to(ORA, 'R225'), notes:'HMB, then R225 ORA inbound to ORA.', nav:['HMB', 'ORA'], date:'14 SEP 23'});
+  }
+  if(id === 'DABC'){
+    const C = S0('CSO'), top = at(C, 57, 19.5), hT = hold('TOPGI', top, 237, 'L', 2100, {max:230}), ma = s => P(s).to(C, null).to(at(C, 353, 12), 'R353'), mt = 'To CSO, then right to R353 CSO';
+    const rev = (h, d, pt, s, c, end, t) => P(C).to(at(C, h, d), 'R' + pad3(h)).go(pt, NM_MIN).join('R', c, s).to(end || s, t);
+    { const [s, c] = loc('34'), h = hold('CSO', C, 157, 'R', 2050, {max:280});
+      app({rwy:'34', name:'ILS / LOC 34 Y', nav:['CSO', 'CNT'], crs:337, hold:h, path:rev(157, 15, 112, s, c, 0, '337°'), fix:fin(s, c, 'CSO', [['FAF', 15, 2050], ['', 13, 1848], ['', 10, 1542]]), miss:ma(s), min:'ILS DH 250 ft · LOC MDH 495 ft', ma:mt, note:'Procedure turn at 15 DME CSO: 112° for 1 min, max 140 kt.', date:'15 MAY 25'});
+      const i = onFinal(s, c, C, 19.5);
+      app({rwy:'34', name:'ILS / LOC 34 Z (DME arc)', nav:['CSO', 'CNT'], crs:337, hold:hT, path:P(at(C, 57, 24)).to(top, '237°').arc(C, 19.5, brg(C, i), 'R').to(s, '337°'), fix:fin(s, c, 'CSO', [['IF', 19.5, 2100], ['FAF', 15.5, 2100], ['', 13.5, 1897], ['', 11.5, 1694], ['', 9.5, 1491]]), miss:ma(s), min:'ILS DH 250 ft · LOC MDH 495 ft', ma:mt, note:'Lead radial 150 CSO.', date:'15 MAY 25'});
+      app({rwy:'34', name:'VOR 34', nav:['CSO'], crs:337, hold:h, path:rev(157, 13.5, 112, C, 337, at(C, 157, 2), '337°'), fix:fin(C, 337, 'CSO', [['IF', 16.2], ['', 13.5, 1788], ['FAF', 10, 1640], ['SDF', 5, 1060], ['MAPt', 2]]), miss:ma(at(C, 157, 2)), min:'MDH 580 ft with SDF', ma:mt, note:'Procedure turn at 13.5 DME CSO: 112° for 1 min.', date:'20 MAR 25'}); }
+    { const [s, c] = loc('31'), h = hold('CSO', C, 134, 'R', 2050, {max:280}), i = onFinal(s, c, C, 19.5);
+      app({rwy:'31', name:'ILS / LOC 31 Y', nav:['CSO', 'CT'], crs:314, hold:h, path:rev(134, 10, 89, s, c, 0, '314°'), fix:fin(s, c, 'CSO', [['IF', 13, 1580], ['FAF', 11, 1580], ['', 9, 1381], ['', 7, 1187]]), miss:ma(s), min:'ILS DH 210 ft · LOC MDH 500 ft', ma:mt, note:'Procedure turn at 10 DME CSO: 089° for 1 min, max 140 kt.', date:'15 MAY 25'});
+      app({rwy:'31', name:'ILS / LOC 31 Z (DME arc)', nav:['CSO', 'CT'], crs:314, hold:hT, path:P(at(C, 57, 24)).to(top, '237°').arc(C, 19.5, brg(C, i), 'R').to(s, '314°'), fix:fin(s, c, 'CSO', [['IF', 19.5, 2100], ['FAF', 16.5, 2100], ['', 14.3, 1906], ['', 12.3, 1712], ['', 10.3, 1518], ['MAPt', 3.5]]), miss:ma(s), min:'ILS DH 250 ft · LOC MDH 500 ft', ma:mt, note:'Lead radial 127 CSO.', date:'chart in force'});
+      app({rwy:'31', name:'VOR 31', nav:['CSO'], crs:313, hold:h, path:P(C).to(at(C, 119, 11), '119°').join('R', 313, C).to(at(C, 133, 2), '313°'), fix:fin(C, 313, 'CSO', [['IF', 11, 1467], ['FAF', 9, 1467], ['', 7, 1248], ['', 5, 1030], ['MAPt', 2]]), miss:ma(at(C, 133, 2)), min:'MDH 530 ft', ma:mt, date:'chart in force'}); }
+  }
+  if(id === 'DAAT'){
+    const V = S0('TMS'), hT = m => hold('TMS', V, 218, 'R', 2880, {max:m});
+    { const [s, c] = loc('20'), i = onFinal(s, c, V, 15);
+      app({rwy:'20', name:'ILS / LOC 20 (DME arc)', nav:['TMS', 'TM'], crs:201, hold:hT(230), path:P(V).to(at(V, 302, 15), 'R302').arc(V, 15, brg(V, i), 'R').to(s, '201°'), fix:fin(s, c, 'TMS', [['', 10.4, 2194], ['IF', 8.7, 2030], ['FAF', 7.2, 2030], ['', 5.2, 1810], ['', 2.2, 1492]]), miss:P(s).to(at(s, c, 5.5), null).turn('R', 332).to(at(V, 302, 12), null), min:'ILS DH 210 ft · LOC MDH 600 ft', ma:`Straight ahead to 4 NM TMS, then right to R302 TMS, climbing ${ft(2880)} ft`, note:`R302 to 13 DME, right onto the 15 DME arc (${ft(2420)} ft minimum), lead radial 011, max 185 kt. Glide slope 3.28°.`, date:'29 FEB 24'}); }
+    { const c = 15; app({rwy:'02', name:'VOR/DME 02', nav:['TMS'], crs:15, hold:hT(170), path:P(V).to(at(V, 211, 10), 'R211').join('L', c, V).to(at(V, 195, 2), '015°'), fix:fin(V, c, 'TMS', [['IF', 10, 2160], ['FAF', 8.5, 2160], ['', 6, 1910], ['', 4, 1711], ['MAPt', 2]]), miss:P(at(V, 195, 2)).to(V, null).go(15, 1, null).turn('L', 258).to(at(V, 288, 12), 'R288'), min:'MDH 560 ft', ma:`Left to R288 TMS, climbing ${ft(2880)} ft`, date:'AIP chart IAC 2'}); }
+    { const [s, c] = loc('08'), h = hold('ASKEM', at(V, 230, 20), 230, 'L', 2150, {max:230, len:5}), arc = (e, crs, t) => { const q = at(V, 230, 20), p = P(V).to(q, 'R230'); p.turn('L', 50); p.go(50, 2.7).to(at(V, 229, 15), null); const i = onFinal(e, crs, V, 15); return p.arc(V, 15, brg(V, i), 'R'); };
+      const o = {rwy:'08', hold:h, note:`IAF ASKEM: R230 TMS at 15 DME. The racetrack runs from 15 to 20 DME; leave it at 17 DME for the 15 DME arc. Lead radial 253.`, ma:`Straight ahead to ${ft(1800)} ft, then right (max 200 kt) to R230 TMS`, date:'chart in force'};
+      const mi = q => P(q).go(81, 2.5, null).turn('R', 270).to(at(V, 230, 9), null);
+      app({...o, name:'ILS / LOC 08 (DME arc)', nav:['TMS', 'TA'], crs:81, path:arc(s, c).to(s, '081°'), fix:fin(s, c, 'TMS', [['IF', 13, 2150], ['FAF', 9.3, 2150], ['', 8.1, 2029], ['', 5.9, 1840], ['MAPt', 2.8]]), miss:mi(s), min:'ILS DH 210 ft · LOC MDH 450 ft'});
+      app({...o, name:'VOR/DME 08 (DME arc)', nav:['TMS'], crs:84, path:arc(V, 84).to(at(V, 264, 1.3), '084°'), fix:fin(V, 84, 'TMS', [['IF', 13, 2150], ['FAF', 9.2, 2150], ['MAPt', 2.8]]), miss:mi(at(V, 264, 1.3)), min:'MDH 580 ft'}); }
+  }
+  if(id === 'DABB'){
+    const V = S0('ANB'), back = (q, h, d) => P(q).to(at(V, h, d), null).turn('L', h - 160).to(V, null);
+    { const [s, c] = loc('18'); app({rwy:'18', name:'ILS / LOC 18', nav:['ANB', 'AN'], crs:185, hold:hold('ANB', V, 5, 'R', 1500, {max:230}), path:P(V).to(at(V, 5, 8), 'R005').go(50, NM_MIN).join('L', c, s).to(s, '185°'), fix:fin(s, c, 'ANB', [['IF', 11, 716], ['FAF', 8, 716], ['', 6, 522], ['', 4, 328], ['MAPt', .8]]), miss:back(s, 185, 3), min:'ILS DH 210 ft · LOC MDH 320 ft', ma:`Straight ahead to 3 NM ANB, then left (max 220 kt) to ANB, climbing ${ft(1500)} ft`, note:'Procedure turn at 8 DME ANB: 050° for 1 min.', date:'15 MAY 25'}); }
+    app({rwy:'18', name:'VOR/DME 18', nav:['ANB'], crs:187, hold:hold('ANB', V, 7, 'R', 1400, {max:170}), path:P(V).to(at(V, 20, 9.5), '020°').join('L', 187, V).to(at(V, 7, 1), '187°'), fix:fin(V, 187, 'ANB', [['IF', 9.5, 716], ['FAF', 8, 716], ['', 6, 522], ['', 4, 328], ['MAPt', 2]]), miss:back(at(V, 7, 1), 187, 2.8), min:'MDH 400 ft', ma:`R187 to 2.8 NM ANB, then left to ANB, climbing ${ft(1400)} ft`, date:'chart in force'});
+    app({rwy:'23', name:'VOR 23', nav:['ANB'], crs:235, hold:hold('ANB', V, 75, 'R', 1500, {max:170}), path:P(V).to(at(V, 64, 3*NM_MIN), '064° 3 min').join('L', 235, V).to(at(V, 55, .8), '235°'), fix:[{...at(V, 55, 9), t:'', m:740}], miss:back(at(V, 55, .8), 235, 3), min:'MDH 430 ft', ma:`R235 to 600 ft, then left to ANB, climbing ${ft(1500)} ft`, date:'chart in force'});
+  }
+  if(id === 'DAUU'){
+    const V = S0('OUR'), up = `then right to OUR, climbing ${ft(1050)} ft`;
+    { const [s, c] = loc('36'); app({rwy:'36', name:'ILS / LOC 36', nav:['OUR', 'OG'], crs:358, hold:hold('OUR', V, 178, 'R', 1050, {max:230}), path:P(V).to(at(V, 178, 8), 'R178').go(133, NM_MIN).join('R', c, s).to(s, '358°'), fix:fin(s, c, 'OUR', [['IF', 10.4, 749], ['FAF', 8.4, 749], ['', 6.4, 555], ['', 4.4, 361], ['MAPt', 2.4]]), miss:P(s).to(V, null).go(358, 1.5, null).turn('R', 150).to(V, null), min:'ILS DH 210 ft · LOC MDH 320 ft', ma:'Straight ahead to OUR, ' + up, note:'Procedure turn at 8 DME OUR: 133° for 1 min.', date:'15 MAY 25'}); }
+    app({rwy:'36', name:'VOR/DME 36', nav:['OUR'], crs:357, hold:hold('OUR', V, 155, 'R', 1050, {max:170}), path:P(V).to(at(V, 164, 9.4), '164°').join('R', 357, V).to(at(V, 177, 2.4), '357°'), fix:fin(V, 357, 'OUR', [['IF', 9.4, 749], ['FAF', 8.4, 749], ['', 6.4, 555], ['', 4.4, 361], ['MAPt', 2.4]]), miss:P(at(V, 177, 2.4)).to(V, null).go(357, 1.5, null).turn('R', 150).to(V, null), min:'MDH 380 ft', ma:'To OUR, ' + up, date:'AIP chart IAC 5'});
+    app({rwy:'18', name:'VOR 18', nav:['OUR'], crs:177, hold:hold('OUR', V, 22, 'R', 1050, {max:170}), path:P(V).to(at(V, 11, 2*NM_MIN), '011° 2 min').join('L', 177, V).to(V, '177°'), fix:[{...at(V, 357, 5.5), t:'', m:600}], miss:P(V).go(177, 4, null).turn('R', 340).to(V, null), min:'MDH 480 ft', ma:`Straight ahead to ${ft(450)} ft above the field, then right to OUR`, date:'chart in force'});
+  }
+  if(id === 'DAUG'){
+    const V = S0('GHA'), N = S0('NIMIR'), [s, c] = loc('30'), m = `climbing ${ft(1380)} ft`;
+    app({rwy:'30', name:'ILS / LOC 30', nav:['GHA', 'GH'], crs:301, hold:hold('NIMIR', N, 301, 'R', 1300, {max:220}), path:P(at(N, 121, 5)).to(N, null).to(s, '301°'), fix:fin(s, c, 'GHA', [['IF', 11, 934], ['FAF', 7.7, 934], ['', 5.7, 740], ['MAPt', 4.1]]), miss:P(s).to(at(s, c, 6), null).turn('L', 100).to(V, null), min:'ILS DH 210 ft · LOC MDH 460 ft', ma:`Straight ahead to ${ft(1080)} ft, then left to GHA, ${m}`, note:'IAF NIMIR at 16 DME GHA.', date:'19 FEB 26'});
+    app({rwy:'30', name:'VOR 30', nav:['GHA'], crs:301, hold:hold('GHA', V, 121, 'R', 1380, {max:220}), path:P(V).to(at(V, 121, 2*NM_MIN), 'R121 2 min').go(76, NM_MIN).join('R', 301, V).to(at(V, 121, 1), '301°'), fix:[{...at(V, 121, 7.5), t:'', m:910}], miss:P(at(V, 121, 1)).to(V, null).go(301, NM_MIN, null).turn('L', 100).to(V, null), min:'MDH 540 ft', ma:`R301 for 1 min, then left to GHA, ${m}`, note:'Outbound 2 min, then 076° for 1 min.', date:'18 MAY 23'});
+  }
+  /* holds on their own */
+  const seen = {}; for(const p of [...L]) if(p.hold){ const h = p.hold, k = `${h.name} ${pad3(h.inb)}°`; if(!seen[k]){ seen[k] = 1; L.push({k:'HOLD', name:k, hold:h, nav:h.name === 'TOPGI' ? ['CSO'] : h.name === 'ASKEM' ? ['TMS'] : h.name === 'NIMIR' ? ['GHA', 'GH'] : [h.name], date:p.date}); } }
+  L.forEach(p => p.id = [p.k, p.rwy || '', p.name].join('|'));
+  return L;
+}
+const procCache = {}; const procs = id => APT[id] ? procCache[id] || (procCache[id] = buildProcs(id)) : [];
 
 /* ---------------- what each radio is delivering now ---------------- */
 function navOut(i){
@@ -351,7 +578,7 @@ function latPb(k){
   if(k === 'APP') a.gsArm = true; else { a.gsArm = false; if(a.vert === 'GS') setVert(null); }
   if(a.lat !== want){ a.latArm = want; if(a.lat === 'VOR' || a.lat === 'LOC' || a.lat === 'BC') setLat(null); }
   const r = receiveNav(f.tuned, S.ac);
-  if(loc && r && Math.abs(w180(S.crs[a.cpl] - r.st.crs)) > 3) say(`CRS ${a.cpl + 1} is ${String(S.crs[a.cpl]).padStart(3,'0')}°, the localizer front course is ${String(r.st.crs).padStart(3,'0')}°: the AFCS steers on the selected course. Set it first.`);
+  if(loc && r && Math.abs(w180(S.crs[a.cpl] - r.st.crs)) > 3) say(`CRS ${a.cpl + 1} is ${String(S.crs[a.cpl]).padStart(3,'0')}°, the localizer front course is ${String(r.st.pcrs || r.st.crs).padStart(3,'0')}°: the AFCS steers on the selected course. Set it first.`);
 }
 function vertPb(k){
   const a = A(), ac = S.ac;
@@ -382,7 +609,7 @@ function courseGeom(side){
   const f = S.nav[side]; if(f.pwr === 'OFF' || T.test[side]) return null; const r = receiveNav(f.tuned, S.ac); if(!r) return null;
   const c = S.crs[side], st = r.st;
   if(r.kind === 'VOR'){ const dx = S.ac.x - st.x, dy = S.ac.y - st.y, u = unit(c), rt = dx*u.y - dy*u.x, d = Math.hypot(dx, dy);
-    return {kind:'VOR', st, d, xt:rt, dots:Math.asin(clamp(rt/Math.max(d, .01), -1, 1))*R2D/5, cone: d < Math.max(.4, 1.2*S.ac.alt/6076.1)}; }
+    return {kind:'VOR', st, d, xt:rt, dots:Math.asin(clamp(rt/Math.max(d, .01), -1, 1))*R2D/5, cone: d < Math.max(.4, 1.2*hgt(S.ac)/6076.1)}; }
   const g = locGeom(st).ant, dx = S.ac.x - g.x, dy = S.ac.y - g.y, u = unit(st.crs), rt = dx*u.y - dy*u.x, d = Math.hypot(dx, dy);
   return {kind:'LOC', st, d, xt:rt, dots:Math.asin(clamp(rt/Math.max(d, .01), -1, 1))*R2D/1.25};
 }
@@ -430,7 +657,7 @@ function afcs(dt){
   else if(a.vert === 'ALTC') th = forVs(err*5);
   else if(a.vert === 'GA') th = 8;
   else if(a.vert === 'GS'){
-    if(gi && gi.d > .3){ const he = ac.alt - Math.tan(g.st.gs*D2R)*gi.d*6076.1; T.gsVs = -ac.tas*101.27*Math.tan(g.st.gs*D2R) - clamp(he*6, -1000, 1000); }
+    if(gi && gi.d > .3){ const he = ac.alt - fld() - Math.tan(g.st.gs*D2R)*gi.d*6076.1; T.gsVs = -ac.tas*101.27*Math.tan(g.st.gs*D2R) - clamp(he*6, -1000, 1000); }
     th = forVs(T.gsVs || 0);
   } else if(a.vert === 'IAS'){
     const h2 = casToTas(ac.ias, ac.alt + 200), k = 1 + F.V/G0*(h2 - ac.tas)*KT/(200*FT), ex = (F.T - F.D)/W_N;
@@ -460,7 +687,7 @@ function fly(dt){
   ac.gam = clamp(ac.gam + (f.L*Math.cos(ac.bank*D2R) - W_N*Math.cos(ac.gam*D2R))/(MASS*f.V)*R2D*dt, -30, 25);
   const dpsi = f.L*Math.sin(ac.bank*D2R)/(MASS*f.V*Math.cos(ac.gam*D2R))*R2D*dt; ac.hdg = w360(ac.hdg + dpsi); a.hErr -= dpsi;
   ac.tas = V2/KT; let h = ac.alt + V2*Math.sin(ac.gam*D2R)*dt/FT;
-  if(h <= 0 && ac.gam <= 0){ h = 0; ac.gam = 0; if(a.vert !== 'ALT' && ac.alt > 0){ if(a.vert !== 'GA'){ a.gsArm = false; a.alt = 0; setVert('ALT'); } say('0 ft: descent stopped. Landing is not simulated; climb away, or reposition the aircraft on the map.'); } if(hand && ac.pitch < alphaFor(f.q, 1)) ac.pitch = alphaFor(f.q, 1); }
+  if(h <= fld() && ac.gam <= 0){ h = fld(); ac.gam = 0; if(a.vert !== 'ALT' && ac.alt > fld()){ if(a.vert !== 'GA'){ a.gsArm = false; a.alt = fld(); setVert('ALT'); } say('Field elevation: descent stopped. Landing is not simulated; climb away, or reposition the aircraft on the map.'); } if(hand && ac.pitch < alphaFor(f.q, 1)) ac.pitch = alphaFor(f.q, 1); }
   if(h >= 25000 && ac.gam > 0){ h = 25000; ac.gam = 0; if(a.vert !== 'ALT'){ a.alt = 25000; setVert('ALT'); say('25000 ft: maximum altitude, ALT HOLD engaged.'); } }
   ac.alt = h; ac.ias = tasToCas(ac.tas, h);
   ac.vs += (V2*Math.sin(ac.gam*D2R)*FPM - ac.vs)*Math.min(1, dt/.6);
@@ -706,8 +933,8 @@ function renderEADI(){
   if(fdOn(a) || a.ap){ const L = 'M 62 54 H 44 M 50 49 L 44 54 L 50 59', Rr = 'M 78 54 H 96 M 90 49 L 96 54 L 90 59'; s += `<path d="${a.dual ? L + ' ' + Rr : a.cpl ? Rr : L}" fill="none" stroke="${C_G}" stroke-width="2"/>`; }
   s += f(360,262,T.msg ? 'AP MSG' : a.ap && !T.tcs ? 'AP ENG' : '', T.msg ? C_A : C_G, 'end');
   s += `<text x="40" y="282" font-size="13" ${F}><tspan fill="${C_B}">${200}</tspan><tspan fill="${C_W}" font-size="11"> DH</tspan></text>`;
-  if(ac.alt < 2500) s += `<text x="360" y="282" font-size="13" text-anchor="end" ${F}><tspan fill="${C_B}">${ac.alt < 1000 ? Math.round(ac.alt/5)*5 : Math.round(ac.alt/10)*10}</tspan><tspan fill="${C_W}" font-size="11"> RA</tspan></text>`;
-  if(ac.alt < 200 && ils) s += `<text x="${268}" y="282" fill="${C_A}" font-size="13" ${F}>DH</text>`;
+  const ra = hgt(ac); if(ra < 2500) s += `<text x="360" y="282" font-size="13" text-anchor="end" ${F}><tspan fill="${C_B}">${ra < 1000 ? Math.round(ra/5)*5 : Math.round(ra/10)*10}</tspan><tspan fill="${C_W}" font-size="11"> RA</tspan></text>`;
+  if(ra < 200 && ils) s += `<text x="${268}" y="282" fill="${C_A}" font-size="13" ${F}>DH</text>`;
   $('eadi').innerHTML = s;
   const l = $('apoff'), lit = T.apFlash && (T.apFlash === 1 || Math.floor(performance.now()/350) % 2); l.style.color = lit ? '#FF3B3B' : '#3a1414';
 }
@@ -902,6 +1129,7 @@ function renderMap(){
   for(let x = Math.floor(tl.x/step)*step; x <= br.x; x += step){ const [sx] = toS({x, y:0}); s += `<line x1="${sx}" y1="0" x2="${sx}" y2="${VH}" stroke="${grid}"/>`; }
   for(let y = Math.floor(br.y/step)*step; y <= tl.y; y += step){ const [,sy] = toS({x:0, y}); s += `<line x1="0" y1="${sy}" x2="${VW}" y2="${sy}" stroke="${grid}"/>`; }
   s += `<text x="${VW-12}" y="22" fill="${dim}" font-size="12" text-anchor="end" font-family="B612 Mono">N ↑ · grid ${step} NM</text>`;
+  boxes = [[VW - 190, 0, VW, 28]]; s += runwaysSVG();
   /* coverage */
   if(S.cov) for(const st of S.stations){ if(st.type !== 'ILS') continue;
     const g = locGeom(st), A = g.ant, back = st.crs + 180;
@@ -923,7 +1151,8 @@ function renderMap(){
     pr(EC.b1, C_B); pr(EC.b2, C_G);
   }
   /* stations */
-  for(const st of [...S.stations].sort((a, b) => (a.id === T.sel) - (b.id === T.sel))){
+  const use = locked() && curProc() ? curProc().nav : [], lay = [];
+  for(const st of [...S.stations].sort((a, b) => (a.id === T.sel) - (b.id === T.sel))){ if(use.length && st.type === 'ILS' && !use.includes(st.ident) && st.id !== T.sel && S.layer !== false) continue;
     const [x,y] = toS(st), sel = T.sel === st.id, col = sel ? C_A : 'currentColor';
     let g = `<g data-st="${st.id}" style="cursor:move;color:var(--txt)">`;
     if(st.type === 'VOR'){
@@ -937,13 +1166,17 @@ function renderMap(){
       const f = toS({x:st.x - u.x*10, y:st.y - u.y*10});
       g += `<line x1="${x}" y1="${y}" x2="${f[0]}" y2="${f[1]}" stroke="${C_M}" stroke-width="1.2" stroke-dasharray="6 4"/>`;
       const h = toS({x:st.x - u.x*3, y:st.y - u.y*3});
-      g += `<circle data-crs="${st.id}" cx="${h[0]}" cy="${h[1]}" r="7" fill="${C_M}" fill-opacity=".35" stroke="${C_M}" style="cursor:grab"><title>drag to turn the runway</title></circle>`;
+      if(!locked()) g += `<circle data-crs="${st.id}" cx="${h[0]}" cy="${h[1]}" r="7" fill="${C_M}" fill-opacity=".35" stroke="${C_M}" style="cursor:grab"><title>drag to turn the runway</title></circle>`;
       if(st.dme) g += `<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="none" stroke="${col}" stroke-width="1.5"/>`;
     }
-    const lab = st.type === 'NDB' ? adfFmt(st.freq) : navFmt(st.freq);
-    g += `<text x="${x+14}" y="${y-10}" fill="${col}" font-size="12" font-family="B612 Mono">${st.ident} ${lab}${st.type === 'ILS' ? ' RWY ' + String(Math.round(st.crs/10)%36||36).padStart(2,'0') : ''}</text></g>`;
-    s += g;
+    const lab = fqOf(st);
+    if(locked()) lay.push({st, x, y, col, k: st.id === T.sel ? 0 : use.includes(st.ident) ? 1 : st.type === 'ILS' ? 3 : 2}); else
+    g += `<text x="${x+14}" y="${y-10}" fill="${col}" font-size="12" font-family="B612 Mono">${st.ident} ${lab}${st.type === 'ILS' ? ' RWY ' + String(Math.round(st.crs/10)%36||36).padStart(2,'0') : ''}</text>`;
+    g += '</g>';
+    s += st.off ? g.replace('<g ', '<g opacity=".35" ') : g;
   }
+  let nl = ''; lay.sort((a, b) => a.k - b.k).forEach(q => { if(q.x > -40 && q.x < VW + 40 && q.y > -20 && q.y < VH + 20) nl += put(`${q.st.ident} ${fqOf(q.st)}${q.st.type === 'ILS' ? ' RWY ' + q.st.rwy : ''}${q.st.off ? ' OFF' : ''}`, q.x, q.y, q.st.id === T.sel ? 'var(--amber)' : 'var(--txt)', 12); });
+  s += procSVG() + `<g pointer-events="none">${nl}</g>`;
   /* flown track */
   if(T.trail.length > 1) s += T.trail.reduce((acc, p) => { if(!p) acc.push([]); else acc[acc.length-1].push(toS(p).map(v => v.toFixed(1)).join(',')); return acc; }, [[]]).filter(q => q.length > 1).map(q => `<polyline points="${q.join(' ')}" fill="none" stroke="${C_A}" stroke-width="2" stroke-opacity=".75" pointer-events="none"/>`).join('');
   /* aircraft */
@@ -953,6 +1186,92 @@ function renderMap(){
   s += `<line x1="${ax}" y1="${ay}" x2="${ax + u.x*42}" y2="${ay - u.y*42}" stroke="${C_A}" stroke-dasharray="3 3"/><circle data-rot="1" cx="${ax + u.x*42}" cy="${ay - u.y*42}" r="7" fill="${C_A}" fill-opacity=".4" stroke="${C_A}" style="cursor:grab"><title>drag to set heading</title></circle>`;
   if(T.placing) s += `<text x="12" y="22" fill="${C_A}" font-size="13" font-family="B612 Mono">Click the map to place the ${T.placing}</text>`;
   map.innerHTML = s;
+}
+/* ---------------- airfield and procedure selection ---------------- */
+const locked = () => S.apt !== 'FREE';
+const curProc = () => procs(S.apt).find(p => p.id === S.proc) || null;
+const fqOf = st => st.type === 'NDB' ? adfFmt(st.freq) : navFmt(st.freq);
+function loadApt(id, proc){
+  if(S.apt === 'FREE') S.free = {stations:S.stations, nextId:S.nextId};
+  S.apt = id; T.sel = null; T.placing = null; S.navOpen = S.navOpen && true;
+  if(id === 'FREE'){ const d = defaultState(), f = S.free || {stations:d.stations, nextId:d.nextId}; S.stations = f.stations; S.nextId = f.nextId; S.elev = 0; S.proc = ''; }
+  else {
+    const G = aptGeo(id), L = procs(id), P = L.find(p => p.id === proc) || L.find(p => p.k === 'APP'); S.elev = G.a.elev; S.stations = G.st.map(s => ({...s})); S.proc = P ? P.id : '';
+    /* boxes start on the main VOR; the rest of the tuning is the student's work */
+    const v = G.st.find(s => s.type === 'VOR'), i = G.st.filter(s => s.type === 'ILS'), n = G.st.filter(s => s.type === 'NDB'), v2 = G.st.filter(s => s.type === 'VOR')[1] || v;
+    [0, 1].forEach(k => Object.assign(S.nav[k], {pwr:'ON', act:v.freq, tuned:v.freq, pre:v2.freq, mem:[0,0,0,0], memLit:false, memIdx:-1, actMode:false, hld:false, dmeHeld:0}));
+    if(n.length) Object.assign(S.adf, {act:n[0].freq, tuned:n[0].freq, pre:(n[1] || n[0]).freq, mem:[0,0,0,0], memLit:false, memIdx:-1, actMode:false});
+  }
+  T.tuneAt = [0,0,0]; startFlight(); fillProc(); buildAdd(); buildNavTable(); save(); syncTop(); render();
+}
+/* where a procedure starts: 8 NM before the holding fix, over the departure end, or at the first point of the STAR */
+function startOf(p){
+  if(p.k === 'SID'){ const G = aptGeo(S.apt), q = p.path.n[0]; return {...q, hdg:Math.round(brg(G.thr[p.dep], q)), alt:Math.round((S.elev + 1500)/100)*100, ias:170}; }
+  if(p.k === 'STAR') return {...p.path.n[0], hdg:Math.round(brg(p.path.n[0], p.path.n[1])), alt:9000, ias:200};
+  const h = p.hold; return {...at(h.p, h.inb + 180, 8), hdg:h.inb, alt:h.alt === 'FL50' ? 5000 : Math.ceil(ft(h.alt)/100)*100, ias:170};
+}
+function startFlight(){
+  const d = defaultState(); ['ac','pw','af','crs','hdgBug','spdBug','cam','follow'].forEach(k => S[k] = d[k]); T.trail = []; clearDisc(); T.shaker = T.ovs = false; T.tcs = false;
+  if(locked()){ const p = curProc(), q = p ? startOf(p) : {x:-15, y:10, hdg:120, alt:4000, ias:170};
+    Object.assign(S.ac, {x:q.x, y:q.y, hdg:w360(q.hdg) || 360, alt:q.alt, ias:q.ias, tas:0}); S.hdgBug = w360(q.hdg) || 360; S.spdBug = q.ias; Object.assign(S.af, {presel:q.alt, alt:q.alt, ias:q.ias, hdgRef:S.hdgBug, hErr:0}); S.crs = [S.hdgBug, S.hdgBug]; }
+  trimLevel(S.ac.ias); repositioned(); if(locked()) fitProc(true);
+}
+function fitProc(withAc){
+  const p = curProc(); let q = []; if(p){ if(p.path) q = q.concat(p.path.pts()); if(p.hold) q = q.concat(p.hold.path.n); }
+  if(withAc || !q.length) q.push(S.ac); q.push({x:0, y:0});
+  if(p && (p.k === 'SID' || p.k === 'STAR')) q = q.filter(z => Math.hypot(z.x, z.y) < 60 || p.k === 'STAR');
+  const xs = q.map(z => z.x), ys = q.map(z => z.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), r = map.getBoundingClientRect(), w = r.width || 600, h = r.height || 320;
+  S.cam = {x:(x0 + x1)/2, y:(y0 + y1)/2, s:clamp(Math.min(w/(x1 - x0 + 8), h/(y1 - y0 + 6)), 2, 22)};
+}
+function fillProc(){
+  const L = procs(S.apt), G = {APP:'APPROACHES', SID:'DEPARTURES (SID)', STAR:'ARRIVALS (STAR)', HOLD:'HOLDS'}, el = $('procSel');
+  let h = locked() ? `<option value="">${L.length ? 'No procedure' : 'No charts loaded'}</option>` : '<option value="">Free map</option>';
+  for(const k of ['APP','SID','STAR','HOLD']){ const q = L.filter(p => p.k === k); if(!q.length) continue; const rw = [...new Set(q.map(p => p.rwy || ''))].sort();
+    for(const r of rw) h += `<optgroup label="${G[k]}${r ? ' · RWY ' + r : ''}">${q.filter(p => (p.rwy || '') === r).map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</optgroup>`; }
+  el.innerHTML = h; el.value = S.proc || ''; el.disabled = !L.length; $('aptSel').value = S.apt; procStrip();
+}
+function procStrip(){
+  const p = curProc(), el = $('procTxt'); $('layer').classList.toggle('on', S.layer !== false); $('layer').disabled = $('goStart').disabled = !p; $('procI').hidden = S.apt === 'FREE';
+  if(!p){ el.textContent = !locked() ? 'Free map: add your own beacons with NAVAIDS.' : APT[S.apt].todo ? 'Beacons and runways only: ILS and procedures not loaded yet.' : 'Choose a procedure to draw it on the map.'; return; }
+  const f = p.nav.map(i => { const s = S.stations.find(q => q.ident === i); return s ? `${i} ${fqOf(s)}` : i; });
+  el.textContent = [...f, p.crs ? 'CRS ' + pad3(p.crs) : ''].filter(Boolean).join(' · ');
+}
+function procInfo(){
+  const p = curProc(), a = APT[S.apt]; if(!a) return ['Free map', ''];
+  const src = a.todo ? 'Beacons and runways: OurAirports (public domain), not an official source.' : `Redrawn from the Algerian AIP${p ? ` (chart: ${p.date})` : ''}. Altitudes converted from metres to feet.`, li = (b, t) => t ? `<li><b>${b}:</b> ${t}</li>` : '';
+  let b = '<ul>';
+  if(p){ const h = p.hold; b += li('Route', p.notes); if(h) b += li('Hold', `${h.name}, inbound ${pad3(h.inb)}°, ${h.dir === 'R' ? 'right' : 'left'} turns, 1 min, ${altTxt(h.alt)} minimum${h.max ? `, max ${h.max} kt` : ''}`);
+    if(p.fix) b += li('Final', p.fix.filter(f => f.d !== undefined).map(f => `${f.t ? f.t + ' ' : ''}${f.d} NM ${f.st}${f.m ? ' ' + ft(f.m) + ' ft' : ''}`).join(' · ')); b += li('Minimum', p.min) + li('Missed approach', p.ma) + li('Note', p.note); if(p.exit) b += li('Exit point', p.exit); }
+  b += '</ul>'; if(a.todo) b += '<p>The ILS and procedures are not loaded yet.</p>';
+  b += `<p>Turns are drawn for about 185 kt TAS, category B. <b>START</b> puts the aircraft ${p && p.k === 'SID' ? 'over the departure end at 1500 ft above the field' : p && p.k === 'STAR' ? 'at the start of the arrival' : '8 NM before the holding fix'}; you tune the radios. In NAVAIDS, untick a beacon to fail it.</p>`;
+  return [`${a.name} ${S.apt}${p ? ' · ' + (p.k === 'SID' ? 'SID ' : p.k === 'STAR' ? 'STAR ' : p.k === 'HOLD' ? 'Hold ' : '') + p.name + (p.k === 'SID' ? ' (RWY ' + p.rwy + ')' : '') : ''}`, b + `<div class="ref">${src} Training only, not for navigation.</div>`];
+}
+/* ---- map layer ---- */
+let boxes = [];
+const FNT = 'font-family="B612 Mono"';
+function put(txt, x, y, col, size, opt){ /* first free position around the point, else no label */
+  const w = txt.length*size*.62, h = size*1.15, c = opt && opt.only ? [[x - w/2, y - h/2]] : [[x + 11, y - h - 2], [x + 11, y + 3], [x - w - 11, y - h - 2], [x - w - 11, y + 3], [x - w/2, y - h - 11], [x - w/2, y + 12]];
+  for(const [a, b] of c) if(a > 1 && b > 1 && a + w < VW - 1 && b + h < VH - 1 && !boxes.some(q => a < q[2] && a + w > q[0] && b < q[3] && b + h > q[1])){ boxes.push([a, b, a + w, b + h]); return `<text x="${a}" y="${b + h*.82}" fill="${col}" font-size="${size}" ${FNT} class="ml">${txt}</text>`; }
+  return '';
+}
+function runwaysSVG(){
+  if(!locked()) return ''; const w = Math.max(2.5, Math.min(7, S.cam.s*.18)); let s = '';
+  for(const r of aptGeo(S.apt).rwys){ const a = toS(r.A), b = toS(r.B); s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--txt)" stroke-width="${w}"/>`; }
+  return s;
+}
+function procSVG(){
+  const p = curProc(); if(!p || S.layer === false) return ''; const col = 'var(--proc)', pl = (q, d, w) => `<polyline points="${q.map(z => toS(z).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w || 2.4}" ${d ? `stroke-dasharray="${d}"` : ''} stroke-linejoin="round"/>`;
+  let s = '', t = '';
+  if(p.hold) s += pl(p.hold.path.n, '', p.k === 'STAR' ? 1.5 : 2.4); if(p.miss) s += pl(p.miss.pts(), '8 6', 2); if(p.path) s += pl(p.path.pts());
+  const lab = [...(p.path ? p.path.lab : []), ...(p.hold ? [p.hold.path.lab[0], p.hold.path.lab[1]] : [])];
+  const tri = (x, y, b) => `<path d="M 0 -6 L 4.5 5 L -4.5 5 Z" transform="translate(${x} ${y}) rotate(${b})" fill="${col}"/>`;
+  for(const l of lab) if(l && l.d*S.cam.s > 34){ const [x, y] = toS(at(l, l.b, Math.min(l.d*.22, 30/S.cam.s))); s += tri(x, y, l.b); }
+  for(const f of p.fix || []){ const [x, y] = toS(f); s += `<circle cx="${x}" cy="${y}" r="3.6" fill="var(--map)" stroke="${col}" stroke-width="2"/>`; }
+  for(const f of [...(p.fix || [])].sort((a, b) => !!b.t - !!a.t)){ const [x, y] = toS(f); t += put([f.t, f.d ? `D${f.d}` : '', f.m ? ft(f.m) : ''].filter(Boolean).join(' '), x, y, col, 11); }
+  if(p.hold){ const [x, y] = toS(p.hold.lab), h = p.hold; if(S.cam.s > 5) t += put(`${h.name} ${altTxt(h.alt)}`, x, y, col, 11); else t += put(altTxt(h.alt), x, y, col, 11); }
+  for(const l of lab) if(l && l.d*S.cam.s > 46){ const [x, y] = toS(l); t += put(l.t, x, y, col, 11.5); }
+  if(p.exit){ const [x, y] = toS(p.path.end); t += put('→ ' + p.exit, clamp(x, 60, VW - 60), clamp(y, 30, VH - 30), col, 12); }
+  return `<g pointer-events="none">${s}${t}</g>`;
 }
 /* map interaction */
 let drag = null;
@@ -984,7 +1303,7 @@ map.addEventListener('pointermove', e => {
   else if(drag.k === 'ac'){ if(!drag.moved){ drag.moved = true; T.trail.push(null); } S.ac.x = w.x - drag.dx; S.ac.y = w.y - drag.dy; repositioned(); }
   else if(drag.k === 'rot'){ S.ac.hdg = Math.round(brg(S.ac, w)); S.ac.bank = 0; S.af.hErr = w180(S.hdgBug - S.ac.hdg); if(!S.af.lat) syncBasicLat(); }
   else if(drag.k === 'st'){ if(Math.hypot(sx - drag.sx, sy - drag.sy) > 3) drag.moved = true;
-    if(drag.moved){ const st = S.stations.find(q => q.id === drag.id); st.x = w.x - drag.dx; st.y = w.y - drag.dy; } }
+    if(drag.moved && !locked()){ const st = S.stations.find(q => q.id === drag.id); st.x = w.x - drag.dx; st.y = w.y - drag.dy; } }
   else if(drag.k === 'crs'){ const st = S.stations.find(q => q.id === drag.id); st.crs = Math.round(w360(brg(w, st))); buildNavTable(); }
   render();
 });
@@ -1044,18 +1363,19 @@ function addStation(type, w){
    <li><b>ARC:</b> pointers outside ±45° are not shown; an off-scale heading bug becomes a small blue arrow.</li></ul>
    <div class="ref">FCOM DSC.34.4.2.2, 2.3, 2.12 · DSC.34.6.1.1</div><div class="live" id="popLive"></div>`],
  map:['Map and model', `<ul><li>Drag the aircraft to reposition it, its handle to change heading. Drag empty space to pan, wheel to zoom. <b>CENTER A/C</b> follows the aircraft again.</li>
-   <li><b>NAVAIDS</b> opens the beacon table: add, edit, move or delete. Coverage and bearing lines are there too.</li><li>The orange line is your flown track.</li>
+   <li>Choose an airfield, then a procedure. <b>START</b> places the aircraft, <b>LAYER</b> hides the drawing so you can fly from the instruments alone.</li><li><b>NAVAIDS</b> lists the beacons. Real ones are fixed and can be failed; on the <b>Free map</b> you add and move your own.</li><li>The orange line is your flown track.</li>
    <li>No wind, map north = magnetic north, standard pressure. Range: VOR/DME line of sight, NDB 75 NM, LOC ±10° to 25 NM and ±35° to 17 NM.</li><li>Deviation per dot is typical, not from the FCOM: VOR 5°, LOC 1.25°, GS 0.35°.</li>
    <li>Treating "no station" as a failed receiver on the EHSI is an assumption, and so is which window the knobs tune in HLD.</li>
-   <li>0 ft stops the descent, 25000 ft stops the climb. Take-off, landing, flaps, gear and icing are not modelled.</li></ul>`]
+   <li>Ground is flat at field elevation, which stops the descent; 25000 ft stops the climb. Take-off, landing, flaps, gear and icing are not modelled.</li></ul>`]
 };
+INFO.proc = procInfo;
 const POP = {key:null};
 function openPop(key){ POP.key = key; $('pop').hidden = false; fillPop(); }
 function fillPop(){
   const k = POP.key; if(!k) return;
   let t, b;
-  [t, b] = INFO[k];
-  if($('popT').textContent !== t || !$('popB').dataset.k || $('popB').dataset.k !== k){ $('popT').textContent = t; $('popB').innerHTML = b; $('popB').dataset.k = k; }
+  [t, b] = typeof INFO[k] === 'function' ? INFO[k]() : INFO[k];
+  if($('popT').textContent !== t || !$('popB').dataset.k || $('popB').dataset.k !== k || k === 'proc'){ $('popT').textContent = t; $('popB').innerHTML = b; $('popB').dataset.k = k; }
   const live = $('popLive'); if(live) live.innerHTML = T.readout || '';
 }
 function closePop(){ POP.key = null; $('pop').hidden = true; $('popB').dataset.k = ''; }
@@ -1080,6 +1400,7 @@ function parseFreq(st, txt){
 function buildNavTable(){
   const el = $('navtab'); if(!el) return;
   const typ = st => st.type === 'NDB' ? 'NDB' : st.type + (st.dme ? '/DME' : '');
+  if(locked()){ el.innerHTML = `<table><thead><tr><th>TYPE</th><th>IDENT</th><th>FREQ</th><th>RWY</th><th>CRS</th><th>GS °</th><th>ON</th><th></th></tr></thead><tbody>${S.stations.map(st => `<tr data-id="${st.id}" class="${T.sel === st.id ? 'sel' : ''}"><td><span class="tp">${typ(st)}</span></td><td><b>${st.ident}</b></td><td>${fqOf(st)}</td><td>${st.rwy || '–'}</td><td>${st.type === 'ILS' ? pad3(st.pcrs) : '–'}</td><td>${st.type === 'ILS' ? st.gs : '–'}</td><td><input type="checkbox" data-f="on" ${st.off ? '' : 'checked'} aria-label="In service"></td><td class="act"><button data-a="find" title="Show it on the map">◎</button></td></tr>`).join('')}</tbody></table><div class="note">Real beacons are fixed. Untick ON to put one out of service.</div>`; return; }
   el.innerHTML = `<table><thead><tr><th>TYPE</th><th>IDENT</th><th>FREQ</th><th>DME</th><th>RWY CRS</th><th>GS °</th><th></th></tr></thead><tbody>${S.stations.map(st => `<tr data-id="${st.id}" class="${T.sel === st.id ? 'sel' : ''}">
     <td><span class="tp">${typ(st)}</span></td>
     <td><input type="text" data-f="ident" value="${st.ident}" maxlength="4" aria-label="Ident"></td>
@@ -1107,6 +1428,7 @@ function markNavSel(){ document.querySelectorAll('#navtab tr[data-id]').forEach(
     if(f === 'freq'){ const r = parseFreq(st, e.target.value), msg = e.target.parentNode.querySelector('.err');
       e.target.classList.toggle('bad', !!r.err); msg.textContent = r.err || '';
       if(r.err) return; st.freq = r.f; e.target.value = st.type === 'NDB' ? adfFmt(st.freq) : navFmt(st.freq); }
+    if(f === 'on') st.off = !e.target.checked;
     if(f === 'dme'){ st.dme = e.target.checked; buildNavTable(); }
     if(f === 'crs'){ st.crs = w360(Math.round(+e.target.value)) || 360; e.target.value = st.crs; }
     if(f === 'gs'){ st.gs = clamp(+e.target.value || 3, 2.5, 4.5); e.target.value = st.gs; }
@@ -1263,11 +1585,16 @@ $('center').onclick = () => { S.follow = true; S.cam.x = S.ac.x; S.cam.y = S.ac.
 $('clr').onclick = () => { T.trail = []; render(); };
 $('navT').onclick = () => { S.navOpen = !S.navOpen; if(!S.navOpen){ T.placing = null; T.sel = null; } save(); syncTop(); buildAdd(); buildNavTable(); render(); };
 $('cov').onchange = e => { S.cov = e.target.checked; save(); render(); }; $('geo').onchange = e => { S.geo = e.target.checked; save(); render(); };
-$('reset').onclick = () => { const d = defaultState(); ['ac','pw','af','crs','hdgBug','spdBug','cam','follow'].forEach(k => S[k] = d[k]); T.trail = []; clearDisc(); T.shaker = T.ovs = false; T.tcs = false; trimLevel(); repositioned(); save(); syncTop(); render(); };
+$('reset').onclick = () => { startFlight(); save(); syncTop(); render(); };
+$('aptSel').innerHTML = Object.entries(APT).map(([k, a]) => `<option value="${k}">${a.name} ${k}</option>`).join('') + '<option value="FREE">Free map</option>';
+$('aptSel').onchange = e => { loadApt(e.target.value); e.target.blur(); };
+$('procSel').onchange = e => { S.proc = e.target.value; S.layer = true; fitProc(false); S.follow = false; procStrip(); save(); render(); e.target.blur(); };
+$('goStart').onclick = () => { startFlight(); procStrip(); save(); syncTop(); render(); };
+$('layer').onclick = () => { S.layer = S.layer === false; procStrip(); save(); render(); };
 function syncTop(){
   document.documentElement.dataset.theme = S.theme; $('theme').textContent = S.theme === 'day' ? 'DAY' : 'NIGHT'; $('snd').textContent = S.snd ? 'SOUND ON' : 'SOUND OFF';
   document.querySelectorAll('#sim button').forEach(b => b.classList.toggle('on', +b.dataset.r === S.rate)); document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', +b.dataset.s === S.side));
-  $('cov').checked = S.cov; $('geo').checked = S.geo; $('navdrawer').hidden = !S.navOpen; $('navT').classList.toggle('on', S.navOpen); $('fdsw').classList.toggle('off', !!(S.fdSw && !S.fdSw[S.side]));
+  $('cov').checked = S.cov; $('geo').checked = S.geo; $('navdrawer').hidden = !S.navOpen; $('addrow').hidden = locked(); $('navT').classList.toggle('on', S.navOpen); $('fdsw').classList.toggle('off', !!(S.fdSw && !S.fdSw[S.side]));
 }
 /* ---------------- drawing and main loop ---------------- */
 function repositioned(){ T.dme = [null, null]; T.dmeRate = [null, null]; T.gsVs = null; }
@@ -1294,8 +1621,8 @@ function tick(now){
   if(now - saveT > 2000){ save(); saveT = now; }
   requestAnimationFrame(tick);
 }
-T.trail = []; T.kRot = [0,0,0,0,0,0,0]; repositioned(); if(!S.ac.tas) trimLevel();
-buildUnits(); buildAdd(); buildNavTable(); syncTop(); draw(true);
+T.trail = []; T.kRot = [0,0,0,0,0,0,0]; repositioned(); if(!S.ac.tas) trimLevel(); if(!NEW_USER && S.apt !== 'FREE' && !APT[S.apt]) S.apt = 'FREE';
+buildUnits(); buildAdd(); buildNavTable(); if(NEW_USER) loadApt('DAAG', 'APP|23|ILS / LOC 23'); else fillProc(); syncTop(); draw(true);
 window.addEventListener('resize', render);
 requestAnimationFrame(tick);
 </script>
