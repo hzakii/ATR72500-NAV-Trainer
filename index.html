@@ -88,6 +88,16 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
 @media (max-width:1100px){.wrap{grid-template-columns:1fr}.deck{--u:1cqw}#map{height:380px}}
 @media (max-width:640px){.wrap{padding:5px}.cockpit{padding:5px}.glare{flex-wrap:wrap}.gc{order:-1;width:100%}.unit.nav{width:calc(46*var(--u))}.unit.crs{width:calc(23*var(--u))}.unit.afcs{width:calc(50*var(--u))}.unit.adu{width:calc(80*var(--u))}
  .main{grid-template-columns:1fr 1fr}.cell.ce,.cell.ch{grid-column:1/3;width:84%;justify-self:center}.cell.ce{order:-2}.cell.ch{order:-1}.pedestal{grid-template-columns:1fr 1fr}.pedestal .g1{grid-column:1/3}.pedestal .g2{order:3}}
+/* map hidden */
+.nomap #map,.nomap .card>h2,.nomap #navdrawer,.nomap #layer{display:none!important}
+.nomap .aptrow{flex-wrap:wrap}.procline button.i{flex:none}
+.wrap.full{--u:min(calc((100vw - 64px)/142),calc((100vh - 96px)/80));grid-template-columns:calc(25*var(--u)) calc(90*var(--u)) calc(25*var(--u));justify-content:center;max-width:none}
+.full .deck{--u:inherit}.full .right{display:none}
+.full .gc{flex-direction:row;align-items:flex-end;gap:calc(.8*var(--u))}
+.side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.side>.u{background:var(--deck);border-radius:12px;padding:5px 8px 8px}
+.side svg.unit{width:100%!important}.side .g2 svg.unit{width:76%!important}
+.side .card{padding:8px}.side .aptrow{margin:0}.side #aptSel,.side #procSel{flex:1 1 100%}.side #goStart{flex:1}
 </style>
 </head>
 <body>
@@ -95,11 +105,13 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
  <h1>ATR 72-500 · IFR TRAINER</h1>
  <div class="seg" id="side" role="group" aria-label="Seat"><button data-s="0">CAPT</button><button data-s="1">F/O</button></div>
  <div class="seg" id="sim"><button data-r="0">PAUSE</button><button data-r="1">×1</button><button data-r="5">×5</button><button data-r="20">×20</button></div>
+ <button class="btn" id="mapT">HIDE MAP</button>
  <button class="btn" id="reset">RESET FLIGHT</button><button class="btn" id="snd">SOUND</button><button class="btn" id="theme">DAY</button>
 </div>
 <div id="pop" class="pop" hidden><div class="popc" role="dialog" aria-modal="true"><div class="poph"><b id="popT"></b><button class="btn" id="popX">CLOSE</button></div><div id="popB" class="popb"></div></div></div>
 <div id="toast" class="toast" role="status" hidden></div><div id="bigBack" hidden></div>
-<div class="wrap">
+<div class="wrap" id="wrap">
+ <div class="side" id="sideL" hidden></div>
  <div class="cockpit"><div class="deck">
   <div class="glare" id="glare"></div>
   <div class="strip"><span class="apoff" id="apoff">AP/OFF</span><button class="fdsw" id="fdsw">FD BARS</button></div>
@@ -122,6 +134,7 @@ button.i{display:inline-flex;align-items:center;justify-content:center;width:17p
   </section>
   <div class="pedestal" id="pedestal"></div>
  </div>
+ <div class="side" id="sideR" hidden></div>
 </div>
 <script>
 'use strict';
@@ -1363,7 +1376,7 @@ function addStation(type, w){
    <li><b>ARC:</b> pointers outside ±45° are not shown; an off-scale heading bug becomes a small blue arrow.</li></ul>
    <div class="ref">FCOM DSC.34.4.2.2, 2.3, 2.12 · DSC.34.6.1.1</div><div class="live" id="popLive"></div>`],
  map:['Map and model', `<ul><li>Drag the aircraft to reposition it, its handle to change heading. Drag empty space to pan, wheel to zoom. <b>CENTER A/C</b> follows the aircraft again.</li>
-   <li>Choose an airfield, then a procedure. <b>START</b> places the aircraft, <b>LAYER</b> hides the drawing so you can fly from the instruments alone.</li><li><b>NAVAIDS</b> lists the beacons. Real ones are fixed and can be failed; on the <b>Free map</b> you add and move your own.</li><li>The orange line is your flown track.</li>
+   <li>Choose an airfield, then a procedure. <b>START</b> places the aircraft, <b>LAYER</b> hides the drawing.</li><li><b>HIDE MAP</b> (top bar) gives the whole screen to the instruments. Your track is still recorded: show the map again to compare it with the procedure.</li><li><b>NAVAIDS</b> lists the beacons. Real ones are fixed and can be failed; on the <b>Free map</b> you add and move your own.</li><li>The orange line is your flown track.</li>
    <li>No wind, map north = magnetic north, standard pressure. Range: VOR/DME line of sight, NDB 75 NM, LOC ±10° to 25 NM and ±35° to 17 NM.</li><li>Deviation per dot is typical, not from the FCOM: VOR 5°, LOC 1.25°, GS 0.35°.</li>
    <li>Treating "no station" as a failed receiver on the EHSI is an assumption, and so is which window the knobs tune in HLD.</li>
    <li>Ground is flat at field elevation, which stops the descent; 25000 ft stops the climb. Take-off, landing, flaps, gear and icing are not modelled.</li></ul>`]
@@ -1580,6 +1593,16 @@ $('sim').onclick = e => { const r = e.target.dataset.r; if(r !== undefined){ S.r
 $('theme').onclick = () => { S.theme = S.theme === 'day' ? 'night' : 'day'; save(); syncTop(); render(); };
 $('snd').onclick = () => { S.snd = !S.snd; save(); syncTop(); };
 $('fdsw').onclick = () => { S.fdSw = S.fdSw || [true, true]; S.fdSw[S.side] = !S.fdSw[S.side]; save(); syncTop(); render(); };
+/* map hidden: on a wide screen the side panels move around the instruments; on a narrow one only the map goes */
+function layout(){
+  const off = !!S.mapOff, full = off && innerWidth > 1100, w = $('wrap'); w.classList.toggle('nomap', off); $('mapT').textContent = off ? 'SHOW MAP' : 'HIDE MAP'; $('mapT').classList.toggle('on', off);
+  if(full === w.classList.contains('full')) return; w.classList.toggle('full', full); $('sideL').hidden = $('sideR').hidden = !full;
+  const n1 = $('nb0').closest('.u'), n2 = $('nb1').closest('.u'), g = [1,2,3,4].map(k => document.querySelector('.u.g' + k)), card = map.closest('.card');
+  if(full){ $('sideL').append(n1, g[0], g[2], card); $('sideR').append(n2, g[1], g[3]); }
+  else { $('glare').prepend(n1); $('glare').append(n2); $('pedestal').append(...g); $('pedestal').before(card); }
+}
+function toggleMap(){ S.mapOff = !S.mapOff; layout(); if(!S.mapOff){ const r = map.getBoundingClientRect(); VW = r.width || VW; VH = r.height || VH; const [x, y] = toS(S.ac); if(x < 0 || y < 0 || x > VW || y > VH){ S.cam.x = S.ac.x; S.cam.y = S.ac.y; } } save(); render(); }
+$('mapT').onclick = e => { toggleMap(); e.target.blur(); };
 $('zin').onclick = () => zoom(1.25); $('zout').onclick = () => zoom(0.8);
 $('center').onclick = () => { S.follow = true; S.cam.x = S.ac.x; S.cam.y = S.ac.y; save(); render(); };
 $('clr').onclick = () => { T.trail = []; render(); };
@@ -1600,7 +1623,7 @@ function syncTop(){
 function repositioned(){ T.dme = [null, null]; T.dmeRate = [null, null]; T.gsVs = null; }
 let want = true, wantMap = true;
 function render(){ want = wantMap = true; }
-function draw(mapToo){ renderUnits(performance.now()); renderADU(); renderEADI(); renderEHSI(); renderInstr(); renderPower(); renderYoke(); if(mapToo) renderMap(); }
+function draw(mapToo){ renderUnits(performance.now()); renderADU(); renderEADI(); renderEHSI(); renderInstr(); renderPower(); renderYoke(); if(mapToo && !S.mapOff) renderMap(); }
 let last = performance.now(), lastDraw = 0, lastMap = 0, saveT = 0;
 function dmeRates(){ for(const i of [0,1]){ const o = navOut(i), d = !o.off && o.dme ? o.dme : null, p = T.dme[i];
   if(!d){ T.dme[i] = null; T.dmeRate[i] = null; continue; } if(!p || p.id !== d.st.id){ T.dme[i] = {id:d.st.id, d:d.d, t:T.sim}; T.dmeRate[i] = null; continue; }
@@ -1622,8 +1645,8 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 T.trail = []; T.kRot = [0,0,0,0,0,0,0]; repositioned(); if(!S.ac.tas) trimLevel(); if(!NEW_USER && S.apt !== 'FREE' && !APT[S.apt]) S.apt = 'FREE';
-buildUnits(); buildAdd(); buildNavTable(); if(NEW_USER) loadApt('DAAG', 'APP|23|ILS / LOC 23'); else fillProc(); syncTop(); draw(true);
-window.addEventListener('resize', render);
+buildUnits(); buildAdd(); buildNavTable(); if(NEW_USER) loadApt('DAAG', 'APP|23|ILS / LOC 23'); else fillProc(); syncTop(); layout(); draw(true);
+window.addEventListener('resize', () => { layout(); render(); });
 requestAnimationFrame(tick);
 </script>
 </body>

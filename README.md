@@ -7,6 +7,7 @@ A browser-based practice tool: fly an ATR 72-500 on instruments with the AFCS, t
 ## What you can do
 - Choose an airfield with its real beacons: Algiers, Oran, Tamanrasset, Constantine, Annaba, Ouargla, Ghardaia. Palma has beacons and runways only.
 - Draw a procedure on the map: approaches and holds, plus SIDs (Algiers, Oran) and STARs (Oran). START places the aircraft, LAYER hides the drawing.
+- Press HIDE MAP to give the whole screen to the instruments and fly without looking at the map. SHOW MAP brings it back, with the flown track.
 - Fly with the AFCS: HDG, NAV (VOR / LOC), APP, BC, IAS, VS, ALT, automatic ALT SEL, GA, TCS and CPL, with the ADU and EADI annunciations.
 - Set the power yourself (no autothrottle), or disconnect the autopilot and follow the flight director by hand.
 - Switch between the CAPT and F/O sides (NAV 1 / CRS 1 / DME 1 or NAV 2 / CRS 2 / DME 2).
